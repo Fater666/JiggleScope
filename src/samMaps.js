@@ -6,6 +6,13 @@ import {inflateSync} from 'three/addons/libs/fflate.module.js'
 const imageSizes={torsoD:4096,limbsD:4096,decal:4096,veins:4096,limbsS:160,mask:1024,torsoCompare:1024,limbsCompare:2048}
 const bcFormats={torsoN:'DXT5',limbsN:'DXT5',torsoS:'DXT1',torsoG:'DXT1',limbsG:'DXT1'}
 const masks=new Set(['mask','torsoCompare','limbsCompare'])
+// Clean synthetic 1×1 fallbacks when optional proprietary game maps or compare
+// masks are omitted (e.g. the public CC-only texture pack).
+const solidFallbacks={
+  mask:[255,255,255,255],torsoCompare:[255,255,255,255],limbsCompare:[255,255,255,255],
+  torsoN:[128,128,128,255],limbsN:[128,128,128,255],
+  torsoS:[64,64,64,255],torsoG:[36,36,36,255],limbsG:[36,36,36,255]
+}
 
 function bytes(str){
   if(Uint8Array.fromBase64)return Uint8Array.fromBase64(str)
@@ -108,11 +115,17 @@ async function decode(pack,resolution,native){
   try{
     // Decode sequentially to bound temporary memory during JPEG/PNG upload.
     for(const key of Object.keys(imageSizes)){
-      sources[key]=await decodeImage(pack.images[key],resolution,key)
+      const entry=pack.images?.[key]
+      if(entry)sources[key]=await decodeImage(entry,resolution,key)
+      else if(solidFallbacks[key])sources[key]={solid:solidFallbacks[key]}
+      else throw Error('Missing skin image: '+key)
     }
     for(const [key,format] of Object.entries(bcFormats)){
-      sources[key]=readSurface(pack.compressed[key],format,resolution,native)
-      if(!native||resolution>=4096)await new Promise(resolve=>setTimeout(resolve,0))
+      const entry=pack.compressed?.[key]
+      if(entry){
+        sources[key]=readSurface(entry,format,resolution,native)
+        if(!native||resolution>=4096)await new Promise(resolve=>setTimeout(resolve,0))
+      }else sources[key]={solid:solidFallbacks[key]}
     }
     return sources
   }catch(e){
@@ -123,6 +136,16 @@ async function decode(pack,resolution,native){
 
 function sampler(key,source,resolution,native){
   let texture
+  if(source.solid){
+    texture=new T.DataTexture(new Uint8Array(source.solid),1,1)
+    texture.colorSpace=T.NoColorSpace
+    texture.name=key
+    texture.magFilter=T.LinearFilter
+    texture.minFilter=T.LinearFilter
+    if(!masks.has(key))texture.wrapS=texture.wrapT=T.RepeatWrapping
+    texture.needsUpdate=true
+    return texture
+  }
   if(source.bitmap){
     texture=new T.Texture(source.bitmap)
     texture.colorSpace=source.linear||key==='veins'?T.NoColorSpace:T.SRGBColorSpace
@@ -247,7 +270,9 @@ export async function loadSamMaps(renderer,quality='auto'){
     if(disposed)throw Error('Inactive texture view')
     for(const [name,source] of Object.entries(sources))textures[name]=sampler(name,source,resolution,native)
     veins=veinSelector(pack,textures.veins,sources.veins,resolution)
-    return {textures,profile:pack.profile,resolution,oil,selectVeinStyle:veins.select,dispose:release}
+    const hasNormals=Boolean(pack.compressed?.torsoN&&pack.compressed?.limbsN)
+    const hasCompareMasks=Boolean(pack.images?.torsoCompare&&pack.images?.limbsCompare)
+    return {textures,profile:pack.profile,resolution,oil,hasNormals,hasCompareMasks,selectVeinStyle:veins.select,dispose:release}
   }catch(e){
     release()
     throw e

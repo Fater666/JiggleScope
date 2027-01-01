@@ -583,12 +583,12 @@ export function ui(p,change,apply,phone){
    const blocks=[p.BreastControl&&usesVam(p)?nativeHelp:helpText]
    if(p.TittyMagic?.enabled&&usesVam(p))blocks.unshift('<p><strong>TittyMagic</strong>　关节柔软度控制整体摆动，软体柔软度控制表层局部形变，反应速度偏移调整回弹节奏；修改体型或柔软度后自动重新校准。</p>')
    if(globalThis.jigglePhysX)blocks.push('<p><strong>双物理引擎 &amp; 神经布料</strong>　可在「体积保持」与浏览器版 PhysX 5.12 间实时切换或开启 A/B 同步对比；支持 WebGPU 的设备可启用 NeDO 神经网络布料求解。</p>')
-   if(globalThis.jiggleMaps)blocks.push('<p><strong>本地扩展素材</strong>　当前离线文件已载入可选的本机贴图与外观扩展包，可在「皮肤 / 服装」面板调节次表面散射、青筋、精油及配套衣物。</p>')
+   if(globalThis.jiggleMaps)blocks.push('<p><strong>社区 CC 皮肤与外观</strong>　内置 PetaZwega Sam 皮肤与贴花（CC BY）、SCAMP 12 款青筋（CC BY）、Korisaki 17 款胸贴（CC BY）及 SupaRioAmateur Geoshell 精油（CC BY-NC-SA），可在「组件 → 皮肤 / 服装」自由开关与调节。</p>')
    blocks.push(`<div class="helpLinks">
      <a href="https://x.com/ChengBroth67598" target="_blank" rel="noopener noreferrer">X · @ChengBroth67598</a>
      <a href="https://github.com/Fater666/JiggleScope" target="_blank" rel="noopener noreferrer">GitHub · JiggleScope</a>
    </div>
-   <p style="font-size:11px;color:var(--muted);margin-top:8px">JiggleScope 基于 dubiousvibecoder/JiggleLab 改编，集成 Three.js、PhysX 与 NeDO WebGPU 布料求解；所有计算均在本地浏览器完成。第三方依赖与衍生模型数据遵循各自原许可协议。</p>`)
+   <p style="font-size:11px;color:var(--muted);margin-top:8px">JiggleScope 基于 dubiousvibecoder/JiggleLab 改编，代码采用 MIT，衍生模型与社区材质采用 CC BY-NC-SA 4.0（详见 LICENSE-ASSETS.md 与 THIRD_PARTY_NOTICES.md）。所有计算均在本地浏览器完成。</p>`)
    article.innerHTML=blocks.join('')
    open('使用说明 · JiggleScope')
  }

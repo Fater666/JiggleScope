@@ -17,7 +17,7 @@ export function skinPanel(p,resetControl,sync){
   wrapper.before(marker)
   const maps=!!globalThis.jiggleMaps
   const options=[new Option(maps?'暖色素模 · HS':'皮肤 · HS 散射','hs')]
-  options[0].title='Hunting-Succubus · High Performance Subsurface Scattering Skin Beta 2 · 网页适配'
+  options[0].title='屏幕空间次表面散射皮肤材质'
   if(maps)options.push(new Option('Sam 贴图 · HS','samSkin'))
   for(const option of options)select.add(option,1)
   const box=document.createElement('div')

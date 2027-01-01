@@ -4,8 +4,11 @@ import {checkOil} from './tools/oil-pack.mjs'
 import {build} from 'esbuild'
 import {existsSync,readFileSync as read,writeFileSync,mkdirSync,readdirSync,copyFileSync} from 'node:fs'
 
-const skins=process.argv.includes('--local-textures')||process.argv.includes('--sam-skin')
+const localTextures=process.argv.includes('--local-textures')||process.argv.includes('--sam-skin')
+const noTextures=process.argv.includes('--no-textures')
 const volumeOnly=process.argv.includes('--volume')||process.argv.includes('--milk')
+const publicCC=!localTextures&&!noTextures&&!volumeOnly&&existsSync('assets/cc-packs/sam-skin-cc.json')
+const skins=localTextures||publicCC
 const study=skins||!volumeOnly
 const milk=true
 
@@ -97,28 +100,39 @@ let output=page
   .replace('<html lang="zh-CN">','<html lang="zh-CN" data-milk>')
 
 if(skins){
-  const pack=read(process.env.SAM_MAPS||'.research/hs-skin/textures/maps.json','utf8')
+  const skinPath=localTextures
+    ?(process.env.SAM_MAPS||'.research/hs-skin/textures/maps.json')
+    :'assets/cc-packs/sam-skin-cc.json'
+  const pack=read(skinPath,'utf8')
   if(pack.includes('<'))throw Error('Invalid texture pack')
-  if(!pack.includes('"veinStyles":'))throw Error('Texture pack needs SCAMP Breast Veins 1.1. Rebuild with tools/pack-sam-textures.py.')
-  output=output.replace('</head>',()=>'<script id="surface-pack" type="application/json">'+pack+'</script>\n</head>')
-  const outfitPath=process.env.AOFIE_OUTFIT||'.research/aofie-outfit.json'
-  if(existsSync(outfitPath)){
-    const outfit=read(outfitPath,'utf8')
-    const {scene,top,bottom}=JSON.parse(outfit)
-    if(outfit.includes('<')||scene!=='Lox.Aofie_V2.2.var')throw Error('Invalid Aofie outfit pack')
-    if(![...top.slots,...bottom.slots].every(s=>s.BumpMapST&&s.SpecTexST&&s.specColor&&s.subColor))
-      throw Error('Aofie material parameters are missing. Rebuild with tools/pack-aofie-outfit.py.')
-    output=output.replace('</head>',()=>'<script id="outfit-pack" type="application/json">'+outfit+'</script>\n</head>')
+  if(!pack.includes('"veinStyles":'))throw Error('Texture pack needs SCAMP Breast Veins 1.1.')
+  output=output.replace('</head>',()=>
+    '<!-- Sam diffuse & torso decal by PetaZwega (CC BY 4.0; torso decals credit IP / Switch & PetaZwega). SCAMP Breast Veins 1.1 by SCAMP (CC BY 4.0). https://hub.virtamate.com/resources/scamps-breast-veins.10428/ -->\n'+
+    '<script id="surface-pack" type="application/json">'+pack+'</script>\n</head>')
+  if(localTextures){
+    const outfitPath=process.env.AOFIE_OUTFIT||'.research/aofie-outfit.json'
+    if(existsSync(outfitPath)){
+      const outfit=read(outfitPath,'utf8')
+      const {scene,top,bottom}=JSON.parse(outfit)
+      if(outfit.includes('<')||scene!=='Lox.Aofie_V2.2.var')throw Error('Invalid Aofie outfit pack')
+      if(![...top.slots,...bottom.slots].every(s=>s.BumpMapST&&s.SpecTexST&&s.specColor&&s.subColor))
+        throw Error('Aofie material parameters are missing. Rebuild with tools/pack-aofie-outfit.py.')
+      output=output.replace('</head>',()=>'<script id="outfit-pack" type="application/json">'+outfit+'</script>\n</head>')
+    }
   }
-  const pastiesPath=process.env.KORISAKI_PASTIES||'.research/pasties.json'
+  const pastiesPath=localTextures
+    ?(process.env.KORISAKI_PASTIES||'.research/pasties.json')
+    :'assets/cc-packs/pasties-cc.json'
   if(existsSync(pastiesPath)){
     const data=read(pastiesPath,'utf8')
     checkPasties(data)
     output=output.replace('</head>',()=>
-      '<!-- Pasties v2 by Korisaki (CC BY). https://hub.virtamate.com/resources/pasties.19880/ -->\n'+
+      '<!-- Pasties v2 by Korisaki (CC BY 4.0). https://hub.virtamate.com/resources/pasties.19880/ -->\n'+
       '<script id="pasties-pack" type="application/json">'+data+'</script>\n</head>')
   }
-  const oilPath=process.env.GEOSHELL_OIL||'.research/geoshell-oil.json'
+  const oilPath=localTextures
+    ?(process.env.GEOSHELL_OIL||'.research/geoshell-oil.json')
+    :'assets/cc-packs/geoshell-oil-cc.json'
   if(existsSync(oilPath)){
     const data=read(oilPath,'utf8')
     checkOil(data)
@@ -128,25 +142,29 @@ if(skins){
   }
 }
 
-const provenance=`<!-- Derived upper-body numeric geometry & physics presets:
-     PetaZwega Milk Truck Arrival 2.1 (CC BY-NC) & Sam (CC BY), Mango Moon Priestess (CC BY-NC-SA),
-     Lox Aofie V2 (CC BY-NC-SA), MeshedVR PresetsPack.2 (CC BY).
-     ${skins?'Optional local texture packs embedded for personal machine use only. Do not redistribute private packs.':'Public map-free build. No external texture images embedded.'} -->\n`
+const provenance=`<!-- Code: MIT License. Derived 3D geometry & bundled CC assets: CC BY-NC-SA 4.0 (see LICENSE-ASSETS.md & THIRD_PARTY_NOTICES.md).
+     PetaZwega Milk Truck Arrival 2.1 (CC BY-NC) & Sam.10 (CC BY), SCAMP Breast Veins 1.1 (CC BY),
+     Korisaki Pasties v2 (CC BY), SupaRioAmateur Geoshell Oily Skin (CC BY-NC-SA),
+     Mango Moon Priestess (CC BY-NC-SA), Lox Aofie V2 (CC BY-NC-SA), MeshedVR PresetsPack.2 (CC BY).
+     ${localTextures?'Local private build with full local caches. Do not redistribute proprietary game files.':publicCC?'Public CC build (no proprietary game BC maps, commercial plugin masks, or BY-ND garments).':'Map-free build.'} -->\n`
 output=output.replace('<!-- JiggleScope',provenance+'<!-- JiggleScope')
 
-if(skins){
+if(localTextures){
   writeFileSync('JiggleScope-Textures.html',output)
   writeFileSync('JiggleScope-Luna.html',output
     .replace('<html lang="zh-CN" data-milk>','<html lang="zh-CN" data-milk data-luna>')
     .replace('<title>JiggleScope · 实时软组织与布料模拟</title>','<title>JiggleScope · Luna 轻托研究</title>'))
-  console.log('Built local texture editions: JiggleScope-Textures.html, JiggleScope-Luna.html')
+  console.log('Built local full editions: JiggleScope-Textures.html, JiggleScope-Luna.html')
 }else if(volumeOnly){
   writeFileSync('JiggleScope-Volume.html',output)
   console.log('Built lightweight volume edition: JiggleScope-Volume.html')
+}else if(noTextures){
+  writeFileSync('JiggleScope-Lite.html',output)
+  console.log('Built map-free PhysX edition: JiggleScope-Lite.html')
 }else{
   writeFileSync('JiggleScope.html',output)
   mkdirSync('dist',{recursive:true})
   for(const name of readdirSync('src/icons'))copyFileSync('src/icons/'+name,'dist/'+name)
   writeFileSync('dist/index.html',output)
-  console.log('Built public edition: JiggleScope.html, dist/index.html')
+  console.log('Built public CC edition: JiggleScope.html, dist/index.html')
 }

@@ -1,14 +1,15 @@
 # Third-Party Notices & Attributions
 
-JiggleScope's original source code and modifications are released under the [MIT License](LICENSE).
-This project also builds upon upstream work, open-source libraries, and derived numerical study datasets that retain their own respective licenses and terms.
+JiggleScope uses a **dual-license structure**:
+- **Source code**: [MIT License](LICENSE)
+- **Bundled 3D geometry caches & community texture/accessory packs** (`src/*Data.js`, `reference/`, `assets/cc-packs/`): [CC BY-NC-SA 4.0](LICENSE-ASSETS.md)
 
 ---
 
 ## Upstream Project
 
 - **JiggleLab** by [dubiousvibecoder](https://github.com/dubiousvibecoder/JiggleLab) (base commit `fc46484707b152d2a1f06779612667ff322a928a`)
-  - JiggleScope is adapted from JiggleLab with an updated workbench UI, dual-solver integration, WebGPU neural cloth support, and additional preset/comparison tooling.
+  - JiggleScope is adapted from JiggleLab with a redesigned workbench UI, dual-solver integration, WebGPU neural cloth support, and community CC material packs.
 
 ---
 
@@ -29,14 +30,8 @@ This project also builds upon upstream work, open-source libraries, and derived 
 
 ---
 
-## Derived Numerical Geometry & Study Presets
+## Community Creative Commons Assets
 
-The numeric geometry caches and preset parameters under `src/*Data.js` and `reference/` contain compressed vertex offsets, joint centers, and physics presets adapted from community resources. **No original `.var` archives, proprietary scene scripts, DLLs, or third-party texture images are distributed in this repository.**
+Full creator credits, original resource URLs, licenses, and modification notes for all bundled CC assets (`PetaZwega`, `IP / Switch`, `SCAMP`, `Korisaki`, `SupaRioAmateur`, `Mustard`, `Nagoonimation`, `Lox`, `Mango`, `MeshedVR`, `VaMDeV`, `Ren`, `Jackaroo`) are maintained in [LICENSE-ASSETS.md](LICENSE-ASSETS.md).
 
-These derived numerical datasets remain subject to their original creators' terms:
-
-- **Lox — Aofie V2**: CC BY-NC-SA (`src/aofieData.js`, `src/aofieFullData.js`, `src/aofieLightsData.js`, `src/studySurfaceData.js`, `src/vamNodesData.js`)
-- **PetaZwega — Milk Truck Arrival 2.1 (CC BY-NC) & Sam (CC BY)**: `src/milkData.js`, `reference/Preset_Milk Truck Arrival Default Physics.vap`
-- **Mango — Moon Priestess / Luna (CC BY-NC-SA) & PetaZwega — Sam REDUX (CC BY)**: `src/vamLooksData.js`
-- **MeshedVR — PresetsPack 2 (CC BY, credits: VaMDeV, Ren, Jackaroo)**: `src/figureData.js`, `src/figureFullData.js`, `src/nativeTorsoData.js`
-- **Optional local-only packs (excluded from this repository)**: Scripts under `tools/` can optionally pack user-supplied local assets (e.g., SCAMP Breast Veins CC BY, Korisaki Pasties v2 CC BY, SupaRioAmateur Geoshell Oily Skin CC BY-NC-SA) for private local builds only. Do not redistribute third-party texture packs without permission.
+**No proprietary Virt-A-Mate game texture bundles (`RenTina`), `PC`-licensed plugins (`Hunting-Succubus`), `.var` archives, DLLs, or `CC BY-ND` garments (`xxxa.LooseCropTop`) are distributed in this repository.**

@@ -5,3 +5,4 @@
 *.vap -text -whitespace
 tools/physx/LICENSE-*.txt -text -whitespace
 src/*Data.js -diff linguist-generated=true
+assets/cc-packs/*.json -diff linguist-generated=true

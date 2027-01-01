@@ -6,7 +6,7 @@ import {looks} from '../src/vamLooksData.js'
 
 import {samPack} from './sam-pack.mjs'
 
-const {html,data,oil}=samPack(readFileSync(process.argv[2]||'JiggleScope.html','utf8'))
+const {html,data,ccPublic,oil}=samPack(readFileSync(process.argv[2]||'JiggleScope.html','utf8'))
 if(oil)assert.ok(html.includes('Geoshell Oily Skin by SupaRioAmateur (CC BY-NC-SA)'))
 assert.match(html,/<html lang="zh-CN" data-milk(?: data-luna)?>/)
 assert.match(html,/PetaZwega/)
@@ -19,5 +19,5 @@ const scripts=Array.from(html.matchAll(/<script>([\s\S]*?)<\/script>/gi))
 assert.equal(scripts.length,1)
 new Script(scripts[0][1])
 console.log('JiggleScope standalone verified. One embedded executable script. No external dependencies.',
- data?'13 active maps, 11 alternate vein styles and 65 native BC levels.':'No embedded character maps.')
+ data?(ccPublic?'CC BY Sam skin + 12 SCAMP veins (no proprietary BC maps or HS masks).':'13 active maps, 11 alternate vein styles and 65 native BC levels.'):'No embedded character maps.')
 if(oil)console.log('Geoshell Oily Skin preset, source normal map and UVs verified.')

@@ -15,10 +15,13 @@ export function checkOil(text){
     [8,-.969,10,1,.3,2,-1,1,1])
   assert.equal(params.customTexture_BumpMap,normal.name)
   assert.ok(normal.name.endsWith('G2F Geoshell RainGen_Combo_Normal.png'))
-  assert.deepEqual([normal.mime,normal.size,normal.linear],['image/png',8192,true])
+  assert.ok(['image/png','image/webp'].includes(normal.mime),'Unexpected Geoshell mime')
+  assert.ok([2048,8192].includes(normal.size),'Unexpected Geoshell size')
+  assert.equal(normal.linear,true)
   const digest=data=>createHash('sha256').update(data,'base64').digest('hex')
-  assert.equal(digest(normal.data),
+  if(normal.size===8192)assert.equal(digest(normal.data),
     '807742bcb77f500dd66ff603e6b50ad2d5a45a380a86b76dacd40f4b4f51aadb','Unexpected Geoshell normal map')
+  else assert.ok(Buffer.from(normal.data,'base64').length>100000,'Unexpected compressed Geoshell normal map')
   // Pin the corner order as well as the size. A reordered chart would silently
   // scramble the tangent frame even with the correct number of UVs.
   assert.equal(digest(uv),

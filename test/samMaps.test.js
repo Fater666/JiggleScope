@@ -263,3 +263,24 @@ test('rapid style changes skip obsolete queued images and bound concurrent PNG d
   maps.dispose()
   assert.deepEqual(counts(),[1,11,11])
 })
+
+test('CC-public skin pack synthesizes clean fallbacks without proprietary BC maps or HS masks',async t=>{
+  const {pack,renderer,counts}=fixture(t)
+  pack.edition='cc-public'
+  delete pack.images.mask
+  delete pack.images.torsoCompare
+  delete pack.images.limbsCompare
+  pack.compressed={}
+  const maps=await loadSamMaps(renderer(true))
+  assert.deepEqual(counts(),[1,5,0])
+  assert.equal(maps.hasNormals,false)
+  assert.equal(maps.hasCompareMasks,false)
+  assert.equal(Object.keys(maps.textures).length,13)
+  assert.equal(maps.textures.mask.isDataTexture,true)
+  assert.equal(maps.textures.torsoN.isDataTexture,true)
+  assert.equal(maps.textures.torsoS.isDataTexture,true)
+  assert.equal(maps.textures.torsoG.isDataTexture,true)
+  assert.equal(maps.textures.limbsG.isDataTexture,true)
+  maps.dispose()
+  assert.deepEqual(counts(),[1,5,5])
+})

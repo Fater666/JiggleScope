@@ -35,7 +35,7 @@ const illumination=`
   uniform vec3 key,skinTint,specTint,subTint;
   uniform float mainPower,fillPower,specPower,diffOffset,diffBump,specBump;
   uniform float glossPower,specOffset,fresnel,glossOffset,veinStrength;
-  uniform bool freckles,bumps;
+  uniform bool freckles,bumps,skinBumps;
 
   vec3 mappedNormal(vec3 n,vec3 dx,vec3 dy,vec2 du,vec2 dv,vec4 nm){
     vec2 xy=2.*vec2(nm.r*nm.a,nm.g)-1.;
@@ -79,7 +79,7 @@ const illumination=`
       vessels.a*=1.-marks.a;
     }
     vec3 nd=n,ns=n;
-    if(bumps){
+    if(skinBumps){
       vec4 nm=arm?textureGrad(limbsN,uv,du,dv):textureGrad(torsoN,uv,du,dv);
       vec3 mapped=mappedNormal(n,dx,dy,du,dv,nm);
       nd=normalize(mix(n,mapped,diffBump));
@@ -171,19 +171,19 @@ const composeFragment=illumination+`
     #include <colorspace_fragment>
   }`
 
-export function samShader({textures,profile,oil}){
+export function samShader({textures,profile,oil,hasNormals=true}){
   const p=profile.params,vec=a=>new T.Vector3().fromArray(a)
   const values={...textures,
     skinTint:vec(p['Skin Color']),specTint:vec(p['Specular Color']),subTint:vec(p['Subsurface Color']),
     specPower:p['Specular Intensity'],diffOffset:p['Diffuse Texture Offset'],
     diffBump:p['Diffuse Bumpiness'],specBump:p['Specular Bumpiness'],
-    veinStrength:0,freckles:true,bumps:true,specOffset:0,glossOffset:0,fresnel:0,glossPower:0,
+    veinStrength:0,freckles:true,bumps:true,skinBumps:hasNormals,specOffset:0,glossOffset:0,fresnel:0,glossPower:0,
     torsoMask:textures.mask,limbsMask:textures.mask,oilNormal:null,oilAlpha:0,
     oilExponent:0,oilPower:0,oilFresnel:0,oilSpecBump:0,oilDiffuseBump:0}
   const uniforms=Object.fromEntries(Object.entries(values).map(([k,value])=>[k,{value}]))
   let last
   function apply({samDecal=true,samNormals=true,samMask=false,samGloss=profile.glossControl,samVeins=samMapDefaults.samVeins,samOil=0}){
-    uniforms.freckles.value=samDecal;uniforms.bumps.value=samNormals
+    uniforms.freckles.value=samDecal;uniforms.bumps.value=samNormals;uniforms.skinBumps.value=hasNormals&&samNormals
     // Swap mask inputs instead of reserving three slots. Including oil and
     // the scatter buffer, the display pass still fits 14 texture units.
     uniforms.torsoMask.value=samMask?textures.torsoCompare:textures.mask

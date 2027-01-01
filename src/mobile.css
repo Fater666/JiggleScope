@@ -33,7 +33,7 @@
 #touchActions button{width:42px;height:42px}
 #touchActions .selected{background:var(--mint);color:#132b29}
 @media(min-width:901px) and (pointer:fine){#touchActions{display:none}}
-@media(max-width:1180px){.xLink{width:36px;padding:0;justify-content:center}.xLink span{display:none}}
+@media(max-width:860px){.xLink{width:36px;padding:0;justify-content:center}.xLink span{display:none}}
 @media(max-width:1020px){#wardrobe{font-size:0;gap:0}}
 @media(max-width:900px),(max-height:540px){
  :root{--edge:10px;--head:52px;--dock:60px;--pad:env(safe-area-inset-bottom,0px)}

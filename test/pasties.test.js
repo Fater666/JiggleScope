@@ -4,7 +4,7 @@ import {existsSync,readFileSync} from 'node:fs'
 import * as T from 'three'
 import {testRuntime} from '../tools/physx/node-runtime.mjs'
 
-const path=process.env.KORISAKI_PASTIES||'.research/pasties.json'
+const path=process.env.KORISAKI_PASTIES||(existsSync('assets/cc-packs/pasties-cc.json')?'assets/cc-packs/pasties-cc.json':'.research/pasties.json')
 const available=existsSync(path)
 if(available)globalThis.jiggleMaps={pasties:{textContent:readFileSync(path,'utf8')}}
 const local=available?test:test.skip
