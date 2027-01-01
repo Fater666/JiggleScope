@@ -59,10 +59,10 @@ export function editNumber(input,output){
   const name=input.getAttribute('aria-label')
   output.tabIndex=0
   output.setAttribute('role','button')
-  output.setAttribute('aria-label','输入'+name)
+  output.setAttribute('aria-label','Enter '+name)
   output.classList.add('editableValue')
   const rail=+input.max,limit=entryMax[input.id]??rail
-  output.title='点击输入数值（'+input.min+'–'+limit+'）'
+  output.title='Click to type a value ('+input.min+'–'+limit+')'
   if(limit>rail){
     input.addEventListener('pointerdown',()=>{input.dragMax=+input.max})
     const release=()=>{input.dragMax=0;rangePosition(input,+input.value,rail)}
@@ -78,7 +78,7 @@ export function editNumber(input,output){
     field.type='number'
     field.inputMode=Number(input.step)<1?'decimal':'numeric'
     field.className='parameterNumber'
-    field.setAttribute('aria-label',name+'数值')
+    field.setAttribute('aria-label',name+' value')
     for(const key of ['min','step','value'])field[key]=input[key]
     field.max=limit
     output.hidden=true

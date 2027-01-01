@@ -11,7 +11,7 @@ export function video(compare){
   }
   if(!format.length){
     start.disabled=format.hidden=true
-    status.textContent='当前浏览器不支持录像。'
+    status.textContent='Video recording is not supported in this browser.'
   }
   function finish(error){
     if(!session)return
@@ -21,9 +21,9 @@ export function video(compare){
     session=null
     stop.hidden=true
     start.disabled=format.disabled=$('compare').disabled=$('closeB').disabled=false
-    start.textContent='开始录像'
+    start.textContent='Start Recording'
     if(error||!parts.length){
-      status.textContent='录像失败，请更换格式或浏览器后重试。'
+      status.textContent='Recording failed. Try another format or browser.'
       notice(status.textContent)
       return
     }
@@ -32,7 +32,7 @@ export function video(compare){
     save.href=url=URL.createObjectURL(blob)
     save.download='JiggleScope-'+Date.now()+'.'+(mime.includes('mp4')?'mp4':'webm')
     save.hidden=false
-    status.textContent='录像已完成 · '+(blob.size/1048576).toFixed(2)+' MB'
+    status.textContent='Recording saved · '+(blob.size/1048576).toFixed(2)+' MB'
     notice(status.textContent)
     save.click()
   }
@@ -46,7 +46,7 @@ export function video(compare){
     if(session)return
     const output=document.createElement('canvas')
     const second=compare.capture()
-    if($('compareView')&&!second){notice('正在加载模型 B…');return}
+    if($('compareView')&&!second){notice('Loading model B…');return}
     const scale=Math.min(1,1920/(view.width*(second?2:1)),1080/view.height)
     output.width=2*Math.ceil(view.width*scale*(second?2:1)/2)
     output.height=2*Math.ceil(view.height*scale/2)
@@ -61,9 +61,9 @@ export function video(compare){
       recorder.start()
       stop.hidden=stop.disabled=false
       start.disabled=format.disabled=$('compare').disabled=$('closeB').disabled=true
-      start.textContent='录像中…'
+      start.textContent='Recording…'
       session.timer=setTimeout(()=>stop.click(),60000)
-      status.textContent='点击视图中的「停止录像」即可保存。'
+      status.textContent='Click "Stop Recording" in the viewport to save.'
     }catch{finish(true)}
   }
   return ()=>{

@@ -40,7 +40,7 @@ export function neckline(id,hem,apex,opening){
   }
 }
 
-export const decals={cross:'交叉形',heart:'心形',star:'星形',flower:'花形',circle:'圆形',diamond:'菱形',butterfly:'蝴蝶形'}
+export const decals={cross:'Cross',heart:'Heart',star:'Star',flower:'Flower',circle:'Circle',diamond:'Diamond',butterfly:'Butterfly'}
 export function patchShape(name,size,apex){
   const r=size*.5
   return (px,py,pz)=>{

@@ -102,9 +102,9 @@ body.bench{--mint:#67e7ca;--panel:clamp(368px,28vw,432px);--muted:#aab6c5;--line
 .bench .personTree .shortcut>div,.bench .personTree .shortcut .editableValue{font-size:13px}
 .bench .personTree .shortcut .editableValue{min-width:63px}
 .bench .personTree .shortcut:has(input[type=range]:disabled){opacity:.45;pointer-events:none}
-.benchNav:has(#page-components:not([hidden])) button{font-size:14px;min-width:0;padding-inline:0;white-space:nowrap}
+.benchNav:has(#page-components:not([hidden])) button{font-size:13px;flex:1 1 auto;min-width:0;padding-inline:3px;white-space:nowrap}
 @media(max-width:390px){
- .benchNav:has(#page-components:not([hidden])) button{font-size:13px}
+ .benchNav:has(#page-components:not([hidden])) button{font-size:12px;padding-inline:2px}
  .personTree .treeChildren{padding-left:14px}
  .treeChildren>.treeBranch:before{left:-14px;width:11px}
 }

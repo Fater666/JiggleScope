@@ -6,14 +6,23 @@ import {TorsoFrame} from '../src/motion.js'
 import {sampleTorso} from '../src/torsoClips.js'
 import {positionRig} from '../src/hips.js'
 import {aofieStart,ranges,sections,presets,presetLabels} from '../src/settings.js'
-import {sectionNames} from '../src/labelsZh.js'
+import {sectionNames} from '../src/labels.js'
 import {softnessValues,readSoftness,softnessStep,softnessKeys} from '../src/softness.js'
 import {configurationLink,readConfiguration} from '../src/share.js'
 
-test('Chinese parameter labels cover every section, range and preset',()=>{
-  for(const [,section] of sections)assert.match(sectionNames[section],/\p{Script=Han}/u,section)
-  for(const [key,[name]] of Object.entries(ranges))assert.match(name,/\p{Script=Han}/u,key)
-  for(const key of Object.keys(presets))assert.ok(presetLabels[key],key)
+test('English parameter labels cover every section, range and preset',()=>{
+  for(const [,section] of sections){
+    assert.ok(sectionNames[section],section)
+    assert.doesNotMatch(sectionNames[section],/\p{Script=Han}/u,section)
+  }
+  for(const [key,[name]] of Object.entries(ranges)){
+    assert.ok(name,key)
+    assert.doesNotMatch(name,/\p{Script=Han}/u,key)
+  }
+  for(const key of Object.keys(presets)){
+    assert.ok(presetLabels[key],key)
+    assert.doesNotMatch(presetLabels[key],/\p{Script=Han}/u,key)
+  }
 })
 
 test('the softness control preserves the original settings and round-trips fine controls',()=>{

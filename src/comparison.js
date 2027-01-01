@@ -40,16 +40,16 @@ export function comparison(panels,getConfig,follow,draw,restart){
   const section=document.createElement('details')
   section.dataset.studio=''
   section.id='output'
-  section.innerHTML=`<summary><i></i>对比与录像<i></i></summary>
-    <div class="line"><button class="box" id="compare">对比 A / B</button><button class="box" id="bendCompare">弯腰对比</button><label id="syncRow" hidden><input type="checkbox" id="linkMotion"> 同步动作</label></div>
-    <p id="compareHint" hidden>B 可单独设置。同步时，B 跟随 A 的动作和时间。取消同步后，B 恢复独立播放。</p>
-    <div class="line"><button class="box" id="video">开始录像</button><select id="format" aria-label="录像格式"></select></div>
-    <p id="videoStatus" role="status">仅录制模型画面，不含控件和声音，最长 60 秒。</p>
-    <a id="download" hidden>保存录像</a>`
+  section.innerHTML=`<summary><i></i>Compare &amp; Record<i></i></summary>
+    <div class="line"><button class="box" id="compare">Compare A / B</button><button class="box" id="bendCompare">Bend Compare</button><label id="syncRow" hidden><input type="checkbox" id="linkMotion"> Sync motion</label></div>
+    <p id="compareHint" hidden>B can be configured separately. When synced, B follows A's motion and clock. Uncheck to let B play independently.</p>
+    <div class="line"><button class="box" id="video">Start Recording</button><select id="format" aria-label="Recording format"></select></div>
+    <p id="videoStatus" role="status">Records only the model viewport (no UI or audio), up to 60 seconds.</p>
+    <a id="download" hidden>Save Video</a>`
   const compareNodes=document.createElement('button')
   compareNodes.id='compareNodes'
   compareNodes.className='box'
-  compareNodes.textContent='同步对比两种绑定'
+  compareNodes.textContent='Compare Bindings'
   section.querySelector('#compareHint').before(compareNodes)
   $('settings').prepend(section)
   icon(section.querySelector('i'),'expand');icon(section.querySelector('i:last-child'),'down')
@@ -136,10 +136,10 @@ export function comparison(panels,getConfig,follow,draw,restart){
       }
       if(bend)Object.assign(frame.initialB,{mode:'bend',freq:.55})
       if(compareBinding)frame.initialB.binding=frame.initialB.binding==='vam'?'grid':'vam'
-      frame.title='模型 B'
+      frame.title='Model B'
       // All markup comes from the static page. Configuration is passed
       // separately and never interpolated into the document.
-      frame.srcdoc='<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">'+
+      frame.srcdoc='<!doctype html><html lang="en"><head><meta charset="utf-8">'+
         document.querySelector('link[rel=canonical]').outerHTML+document.querySelector('style').outerHTML+'</head><body class="peer">'+
         template.innerHTML+script.outerHTML+'</body></html>'
       $('stage').append(frame)
@@ -149,25 +149,25 @@ export function comparison(panels,getConfig,follow,draw,restart){
     document.body.classList.toggle('solverPair',solverPair)
     document.body.classList.toggle('supportPair',supportPair)
     document.body.classList.toggle('gravityPair',gravityPair)
-    $('compareGravity').textContent=gravityPair?'关闭重力对比':'重力对比'
+    $('compareGravity').textContent=gravityPair?'Close Gravity Compare':'Gravity Compare'
     $('compareGravity').setAttribute('aria-pressed',String(gravityPair))
     $('compareGravity').hidden=!!getConfig().BreastControl||!!frame&&!gravityPair||!usesVam(getConfig())||getConfig().jointMode!=='joint'
     $('compareJoints').hidden=!!frame&&(!jointPair||gravityPair)
-    $('compareJoints').textContent=jointPair?'关闭对比':'新旧对比'
+    $('compareJoints').textContent=jointPair?'Close Compare':'Joint Compare'
     $('compareJoints').setAttribute('aria-pressed',String(jointPair))
-    $('compare').textContent=frame?'关闭 B':'对比 A / B'
+    $('compare').textContent=frame?'Close B':'Compare A / B'
     $('bendCompare').hidden=!!frame
     $('closeB').hidden=!frame
     $('syncRow').hidden=$('compareHint').hidden=!frame||jointPair||supportPair
     compareNodes.hidden=!!frame
     $('linkMotion').checked=!!frame&&(compareBinding||matching||jointPair||solverPair||supportPair)
     if($('compareSolvers')){
-      $('compareSolvers').textContent=solverPair?'关闭对比':'同人对比'
+      $('compareSolvers').textContent=solverPair?'Close Compare':'Compare'
       $('compareSolvers').disabled=!!frame&&!solverPair
       $('compareSolvers').classList.toggle('selected',solverPair)
       if(solverPair)$('syncRow').hidden=$('compareHint').hidden=true
     }
-    $('compareFigures').textContent=frame?'关闭对比':'同步对比'
+    $('compareFigures').textContent=frame?'Close Compare':'Compare'
     $('compareFigures').classList.toggle('selected',!!frame)
     $('peerFigure').disabled=!!frame&&!matching
     if(!frame&&$('peerFigure').value===getConfig().figure)$('peerFigure').value=referenceFigure(getConfig().figure)

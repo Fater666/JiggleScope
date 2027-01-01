@@ -6,18 +6,18 @@ const fixed=(v,n)=>Number(v.toFixed(n))||0
 const precision=step=>Math.round(-Math.log10(step))
 const suffix=unit=>unit==='°'?unit:unit?' '+unit:''
 const groups=[
-  ['角度与行程',['up','down','target','base','yaw','yawLimit','distance']],
-  ['关节物理',['spring','damper','axialK','axialD','lateralK','lateralD','cog','inertiaX','inertiaY']],
-  ['软体物理',['on','collide','pressure','distortion','depth','fatK','fatD','fatMass','radius','inset','feedback','threshold','maxFeedback']],
-  ['方向重力',['link',...gravityKeys]],
-  ['受力形变',['shape','shapeUp','shapeFront','shapeBack']]
+  ['Angles & Limits',['up','down','target','base','yaw','yawLimit','distance']],
+  ['Joint Physics',['spring','damper','axialK','axialD','lateralK','lateralD','cog','inertiaX','inertiaY']],
+  ['Soft Physics',['on','collide','pressure','distortion','depth','fatK','fatD','fatMass','radius','inset','feedback','threshold','maxFeedback']],
+  ['Directional Gravity',['link',...gravityKeys]],
+  ['Force Morphing',['shape','shapeUp','shapeFront','shapeBack']]
 ]
 const bound=(v,a,b)=>Math.min(b,Math.max(a,v))
 export function tittyPanel(host,p,resetControl,changed){
   const root=document.createElement('section')
   root.id='tittyMagic'
   root.innerHTML=`<div class="tmHeading"><label for="tm-enabled">TittyMagic</label>
-    <span>1.3.9</span><input id="tm-enabled" aria-label="启用 TittyMagic" type="checkbox"></div>
+    <span>1.3.9</span><input id="tm-enabled" aria-label="Enable TittyMagic" type="checkbox"></div>
     <div id="tmFields"></div>`
   host.prepend(root)
   const active=root.querySelector('#tm-enabled'),fields=root.querySelector('#tmFields')
@@ -61,7 +61,7 @@ export function tittyPanel(host,p,resetControl,changed){
       const field=document.createElement('input')
       field.type='number';field.step='any'
       field.className='parameterNumber'
-      field.setAttribute('aria-label',label+(isOffset?'偏移':'数值'))
+      field.setAttribute('aria-label',label+(isOffset?' offset':' value'))
       field.min=min-(isOffset?base:0)
       field.max=max-(isOffset?base:0)
       field.value=isOffset?fixed(cal.applied[key],6):fixed(offset?cal.value[key]:p.TittyMagic[key],precision(step))
@@ -87,12 +87,12 @@ export function tittyPanel(host,p,resetControl,changed){
       field.focus();field.select()
     }
     if(out){
-      out.setAttribute('aria-label','输入'+label)
+      out.setAttribute('aria-label','Enter '+label)
       out.onclick=()=>edit(out,false)
       out.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();out.click()}}
     }
     if(delta){
-      delta.setAttribute('aria-label','输入'+label+'偏移')
+      delta.setAttribute('aria-label','Enter '+label+' offset')
       delta.onclick=()=>edit(delta,true)
     }
     parent.append(box)
@@ -125,19 +125,19 @@ export function tittyPanel(host,p,resetControl,changed){
       const locked=!opts.on&&(key==='soft'||key==='distance'||(groups[2][1].includes(key)&&key!=='on'))
       input.disabled=locked;box.classList.toggle('inactive',locked)
       reset.disabled=locked||Math.abs(n-defaults[key])<1e-9
-      reset.title=offset?'清零'+spec.label+'偏移':'重置'+spec.label
+      reset.title=offset?'Clear '+spec.label+' offset':'Reset '+spec.label
       if(flag){input.checked=n;continue}
       const digits=precision(step),v=offset?cal.value[key]:n
       const text=v.toFixed(digits)+suffix(unit)
       rangePosition(input,v,max)
       out.textContent=text
-      out.title=offset?'输入校准值与偏移的和':'点击输入数值'
+      out.title=offset?'Enter calibrated base + offset':'Click to type a value'
       out.tabIndex=locked?-1:0
       input.setAttribute('aria-valuetext',text)
       if(delta){
         delta.disabled=locked
-        delta.textContent='偏移 '+(fixed(n,digits)>0?'+':'')+fixed(n,digits).toFixed(digits)
-        delta.title='基值 '+base.toFixed(digits)+'，偏移范围 '+(min-base).toFixed(digits)+' 至 '+(max-base).toFixed(digits)
+        delta.textContent='Δ '+(fixed(n,digits)>0?'+':'')+fixed(n,digits).toFixed(digits)
+        delta.title='Base '+base.toFixed(digits)+', offset range '+(min-base).toFixed(digits)+' to '+(max-base).toFixed(digits)
         box.title=name+' · '+delta.title
       }
     }

@@ -43,7 +43,7 @@ try{
     assert.deepEqual(profile,{figure,model:figure,solver:'physx',binding:'vam',region:'breasts',
       mode:'rest',garment:'sport',finish:'samSkin'})
     assert.equal(await scope.locator('#physicsSource').textContent(),looks[figure].name)
-    assert.equal(await scope.locator('#solverInfo strong').first().textContent(),'左侧主关节')
+    assert.equal(await scope.locator('#solverInfo strong').first().textContent(),'Left primary joint')
     assert.equal(physics[mass],source==='luna'?.788706:1.13)
     for(const [block,fields] of Object.entries(looks[source].physics)){
       for(const [key,value] of Object.entries(fields)){
@@ -66,7 +66,7 @@ try{
   await page.goto(url)
   await checkStart()
   await el('presets').click()
-  await page.getByText('Sam · 轻托',{exact:true}).click()
+  await page.getByText('Sam · Light Support',{exact:true}).click()
   await page.locator('#view[data-model="sam-torso"][data-garment="sport"]').waitFor()
   assert.equal(await el('BreastControl-targetRotationX').inputValue(),'8')
   assert.equal(await el('BreastControl-spring').inputValue(),'40')
@@ -75,7 +75,7 @@ try{
     ['Luna','luna',{'BreastControl-targetRotationX':5}]
   ]){
     await el('presets').click()
-    await page.getByText(name+' · 轻托',{exact:true}).click()
+    await page.getByText(name+' · Light Support',{exact:true}).click()
     await checkLook(figure,figure,page,overrides)
     await el('engine').selectOption('lab')
     await page.locator('#view[data-solver="lab"][data-garment="sport"][data-material="sam"]').waitFor()

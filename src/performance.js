@@ -32,12 +32,12 @@ export const defaults={
   rightX:-24,rightY:-35,rightZ:7,rightPole:0,rightHand:0,rightFootX:-10,rightFootY:0,rightFootZ:0,rightToe:0
 }
 export const joints={
-  torso:{spine:['弯腰',-25,65],twist:['扭转',-55,55],lean:['侧弯',-35,35],drop:['髋部下沉',0,42],look:['转头',-75,75],nod:['点头',-35,40]}
+  torso:{spine:['Bend',-25,65],twist:['Twist',-55,55],lean:['Side lean',-35,35],drop:['Hip drop',0,42],look:['Head turn',-75,75],nod:['Head nod',-35,40]}
 }
 for(const side of ['left','right']){
   const fields=(keys)=>Object.fromEntries(Object.entries(keys).map(([k,v])=>[side+k,v]))
-  joints[side]=fields({X:['左右位置',-75,75],Y:['高度',-45,74],Z:['前后位置',-48,60],Pole:['肘部旋转',-105,105],Hand:['手腕弯曲',-55,55]})
-  joints[side+'Foot']=fields({FootX:['左右位置',-50,50],FootY:['抬脚高度',0,70],FootZ:['前后位置',-70,70],Toe:['脚踝俯仰',-24,55]})
+  joints[side]=fields({X:['Left / right',-75,75],Y:['Height',-45,74],Z:['Front / back',-48,60],Pole:['Elbow roll',-105,105],Hand:['Wrist bend',-55,55]})
+  joints[side+'Foot']=fields({FootX:['Left / right',-50,50],FootY:['Foot lift',0,70],FootZ:['Front / back',-70,70],Toe:['Ankle pitch',-24,55]})
 }
 const bounds=Object.assign({},...Object.values(joints))
 export function cleanPose(values){

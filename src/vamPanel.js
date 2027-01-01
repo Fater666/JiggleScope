@@ -10,13 +10,13 @@ export function vamPanel(container,p,resetControl,changed,notice){
   panel.id='vamPhysics'
   panel.hidden=true
   panel.addEventListener('input',event=>event.stopPropagation())
-  panel.innerHTML=`<div class="physicsTabs" role="group" aria-label="VaM 胸部物理">
-    <button type="button" aria-pressed="true" title="F Breast Physics 1">关节物理 1</button>
-    <button type="button" aria-pressed="false" title="F Breast Physics 2">软体物理 2</button>
+  panel.innerHTML=`<div class="physicsTabs" role="group" aria-label="VaM Breast Physics">
+    <button type="button" aria-pressed="true" title="F Breast Physics 1">Joint Physics 1</button>
+    <button type="button" aria-pressed="false" title="F Breast Physics 2">Soft Physics 2</button>
     </div>
     <div id="BreastControl" aria-label="F Breast Physics 1"></div>
     <div id="BreastPhysicsMesh" aria-label="F Breast Physics 2" hidden></div>
-    <div id="vamFiles"><button class="box" type="button">导入参数</button><button class="box" type="button">导出参数</button><input type="file" accept=".json,.vap" hidden></div>`
+    <div id="vamFiles"><button class="box" type="button">Import</button><button class="box" type="button">Export</button><input type="file" accept=".json,.vap" hidden></div>`
   container.querySelector('#contactTest').before(panel)
   const showMagic=tittyPanel(panel,p,resetControl,changed)
   const rawTabs=panel.querySelector('.physicsTabs')
@@ -37,11 +37,11 @@ export function vamPanel(container,p,resetControl,changed,notice){
     grid.className='vamValues'
     section.append(grid)
     const regional=document.createElement('details'),groupGrid=document.createElement('div')
-    regional.innerHTML='<summary>分区倍率</summary>'
+    regional.innerHTML='<summary>Zone Multipliers</summary>'
     regional.append(groupGrid);groupGrid.className='vamValues'
     if(id==='BreastPhysicsMesh')section.append(regional)
     if(milkEdition&&id==='BreastControl'){
-      regional.querySelector('summary').textContent='其他轴向'
+      regional.querySelector('summary').textContent='Other Axes'
       section.append(regional)
     }
     for(const [key,[label,name,ref,min,max,step,unit='']] of Object.entries(fields)){
@@ -85,8 +85,8 @@ export function vamPanel(container,p,resetControl,changed,notice){
   }
   const [load,save]=panel.querySelectorAll('#vamFiles button')
   const file=panel.querySelector('#vamFiles input')
-  load.title='读取 .vap 或单人物场景中的 BreastControl 和 BreastPhysicsMesh'
-  save.title='导出当前支持的两个物理参数块，不包含人物外观'
+  load.title='Load BreastControl and BreastPhysicsMesh from a .vap or single-person scene'
+  save.title='Export supported breast physics blocks (excludes appearance)'
   load.onclick=()=>file.click()
   file.onchange=async()=>{
     const source=file.files[0]
@@ -103,9 +103,9 @@ export function vamPanel(container,p,resetControl,changed,notice){
       if(p.TittyMagic)values.TittyMagic=magic||{...p.TittyMagic,enabled:false}
       Object.assign(p,values)
       changed()
-      notice(magic?'已导入 TittyMagic 参数':'已导入 VaM 胸部物理参数')
+      notice(magic?'Imported TittyMagic settings':'Imported VaM breast physics')
     }catch(error){
-      notice(error.message==='multiple'?'请使用单个人物的参数文件':'没有可读取的 VaM 参数，或数值超出范围')
+      notice(error.message==='multiple'?'Use a single-person preset file':'No readable VaM parameters found, or values are out of range')
     }
   }
   save.onclick=()=>{
@@ -125,9 +125,9 @@ export function vamPanel(container,p,resetControl,changed,notice){
     if(!show)return
     showMagic()
     const magic=!!p.TittyMagic?.enabled
-    load.title=p.TittyMagic?'读取单人物的 TittyMagic 插件参数或 VaM 原版参数':'读取 .vap 或单人物场景中的 BreastControl 和 BreastPhysicsMesh'
-    save.title=p.TittyMagic?'导出当前的 TittyMagic 参数和原版参数块':'导出当前支持的两个物理参数块，不包含人物外观'
-    if(milkEdition&&!magic)save.title='导出 VaM 胸部物理 .vap（含辅助碰撞器）'
+    load.title=p.TittyMagic?'Load TittyMagic plugin settings or native VaM physics from a single-person file':'Load BreastControl and BreastPhysicsMesh from a .vap or single-person scene'
+    save.title=p.TittyMagic?'Export current TittyMagic and native physics blocks':'Export supported breast physics blocks (excludes appearance)'
+    if(milkEdition&&!magic)save.title='Export VaM breast physics .vap (with auxiliary colliders)'
     rawTabs.hidden=magic
     for(const [k,section] of sections.entries())section.hidden=magic||tabs[k].getAttribute('aria-pressed')!=='true'
     if(magic)return
@@ -138,7 +138,7 @@ export function vamPanel(container,p,resetControl,changed,notice){
       const automatic=key==='softVerticesColliderRadius'&&p[id].softVerticesUseAutoColliderRadius
       const inactive=p.engine==='physx'&&(id==='geometry'||/^position(Spring|Damper)[XY]$/.test(key))
       const disabled=inactive||id==='BreastPhysicsMesh'&&key!=='on'&&!p[id].on
-      if(inactive)el.title=id==='geometry'?'辅助碰撞层暂未移植，保留导入值':'VaM 主关节此方向已锁定，保留导入值'
+      if(inactive)el.title=id==='geometry'?'Auxiliary colliders are not yet ported; imported value is preserved':'Locked on the VaM primary joint; imported value is preserved'
       reset.disabled=disabled||automatic||value===defaults[id][key]
       input.disabled=disabled||automatic
       el.classList.toggle('inactive',disabled||automatic)

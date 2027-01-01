@@ -9,10 +9,10 @@ export function milkPanel(p,change,sync,resetControl,notice){
   const host=document.createElement('section')
   host.id='milkScene'
   host.innerHTML=`<div class="row"><strong id="physicsSource"></strong><span id="milkRate"></span></div>
-    <div class="row presetRow"><label title="切换人物时保留当前物理设置"><input type="checkbox" id="milkLock">锁定物理</label>
-    <button class="box" type="button" id="milkRestore" title="应用 PetaZwega 的原版 .vap 并关闭 TittyMagic">恢复原参数</button></div>
+    <div class="row presetRow"><label title="Keep current physics settings when switching figures"><input type="checkbox" id="milkLock">Lock physics</label>
+    <button class="box" type="button" id="milkRestore" title="Apply PetaZwega's original .vap and disable TittyMagic">Restore Preset</button></div>
     <div id="samControls"></div>
-    <label id="samImprintRow" title="保留场景保存时的左右前压值，供对照"><input type="checkbox" id="samImprint">保留存档压痕</label>`
+    <label id="samImprintRow" title="Keep the saved scene's front-press values for reference"><input type="checkbox" id="samImprint">Keep saved imprint</label>`
   document.getElementById('settings').prepend(host)
   const syncSolver=globalThis.jigglePhysX?solverPanel(host,p,change,sync):null
   const lock=host.querySelector('#milkLock'),controls=host.querySelector('#samControls')
@@ -25,11 +25,11 @@ export function milkPanel(p,change,sync,resetControl,notice){
     p.TittyMagic={...p.TittyMagic,enabled:false}
     if(key==='sam')p.milkLock=true
     sync()
-    notice('已载入 '+title.textContent+' 原参数')
+    notice('Loaded '+title.textContent+' original preset')
   }
   const imprint=host.querySelector('#samImprint')
   const rows=[]
-  for(const [key,name] of [['samShape','胸形'],['samFat','体脂']]){
+  for(const [key,name] of [['samShape','Breast Shape'],['samFat','Body Fat']]){
     const row=document.createElement('div')
     row.className='setting'
     const {value,mapping}=milk.sliders[key]
@@ -57,8 +57,8 @@ export function milkPanel(p,change,sync,resetControl,notice){
     lock.checked=p.milkLock
     const key=source()
     title.textContent=looks[key]?.name??'Milk Truck Arrival 2.1'
-    restore.title='应用 '+title.textContent+' 的原版物理参数并关闭 TittyMagic'
-    host.querySelector('#milkRate').textContent=p.hz+' Hz · 上限 2'
+    restore.title='Apply '+title.textContent+' original physics preset and disable TittyMagic'
+    host.querySelector('#milkRate').textContent=p.hz+' Hz · max 2'
     controls.hidden=imprint.parentNode.hidden=p.figure!=='sam'
     imprint.checked=!!p.samImprint
     for(const {key,el,out,reset,value} of rows){

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -11,118 +11,118 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 <link rel="manifest" href="site.webmanifest">
 <!-- /site-icons -->
-<title>JiggleScope · 实时软组织与布料模拟</title>
+<title>JiggleScope · Real-Time Soft Tissue &amp; Neural Cloth Simulator</title>
 <!-- JiggleScope (https://github.com/Fater666/JiggleScope) by @ChengBroth67598 (https://x.com/ChengBroth67598)
      Adapted from JiggleLab by dubiousvibecoder (https://github.com/dubiousvibecoder/JiggleLab).
      See THIRD_PARTY_NOTICES.md for open-source library licenses and derived asset attributions. -->
 <link rel="canonical" href="https://fater666.github.io/JiggleScope/">
 <meta name="author" content="@ChengBroth67598">
-<meta name="description" content="JiggleScope · 实时 3D 软组织与神经网络布料物理模拟器，支持 Three.js、WebGL 2、PhysX 与 WebGPU NeDO，全程在浏览器本地运行。">
+<meta name="description" content="JiggleScope — Real-time 3D soft-tissue and neural cloth physics simulator running locally in the browser with Three.js, WebGL 2, PhysX, and WebGPU NeDO.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="JiggleScope">
 <meta property="og:url" content="https://fater666.github.io/JiggleScope/">
-<meta property="og:title" content="JiggleScope · 实时软组织与布料模拟">
-<meta property="og:description" content="实时 3D 软组织与神经网络布料物理模拟器，支持双求解器对比与手势实时交互，纯浏览器本地运行。">
+<meta property="og:title" content="JiggleScope · Real-Time Soft Tissue &amp; Neural Cloth Simulator">
+<meta property="og:description" content="Real-time 3D soft-tissue and neural cloth physics simulator with dual-solver A/B comparison and direct gesture controls, running locally in the browser.">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:site" content="@ChengBroth67598">
 <meta name="twitter:creator" content="@ChengBroth67598">
-<meta name="twitter:title" content="JiggleScope · 实时软组织与布料模拟">
-<meta name="twitter:description" content="实时 3D 软组织与神经网络布料物理模拟器，支持 Three.js + WebGL 2 + PhysX + WebGPU NeDO。">
+<meta name="twitter:title" content="JiggleScope · Real-Time Soft Tissue &amp; Neural Cloth Simulator">
+<meta name="twitter:description" content="Real-time 3D soft-tissue and neural cloth physics simulator powered by Three.js, WebGL 2, PhysX, and WebGPU NeDO.">
 <style>/*css*/</style>
 </head>
 <body>
 <header>
   <div class="logo"><svg width="35" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round">
   <path d="M3 18Q8 3 18 9T33 8M3 24Q8 9 18 15T33 14M3 30Q8 15 18 21T33 20"/></svg>JiggleScope</div>
-  <select id="region" aria-label="模拟部位"></select>
-  <button class="box" hidden id="settingsB">B · 设置</button>
+  <select id="region" aria-label="Simulation region"></select>
+  <button class="box" hidden id="settingsB">B · Settings</button>
   <div class="spacer"></div><div id="live"><i></i><span id="fps">— FPS</span></div>
-  <button class="box" id="install" aria-label="安装 JiggleScope" title="安装 JiggleScope" hidden>
+  <button class="box" id="install" aria-label="Install JiggleScope" title="Install JiggleScope" hidden>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg>
-    <span>安装</span>
+    <span>Install</span>
   </button>
-  <button class="box" id="wardrobe" title="服装"><i data-i="shirt"></i>服装</button>
-  <button class="box" id="presets"><i data-i="bookmark"></i>预设<i data-i="down"></i></button>
-  <a class="box xLink" id="xAccount" href="https://x.com/ChengBroth67598" target="_blank" rel="noopener noreferrer" title="作者 X (@ChengBroth67598)" aria-label="作者 X 账号 @ChengBroth67598"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>@ChengBroth67598</span></a>
-  <button data-i="help" id="help" title="使用帮助与关于"></button>
+  <button class="box" id="wardrobe" title="Wardrobe"><i data-i="shirt"></i>Outfit</button>
+  <button class="box" id="presets"><i data-i="bookmark"></i>Presets<i data-i="down"></i></button>
+  <a class="box xLink" id="xAccount" href="https://x.com/ChengBroth67598" target="_blank" rel="noopener noreferrer" title="Author on X (@ChengBroth67598)" aria-label="Author X account @ChengBroth67598"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>@ChengBroth67598</span></a>
+  <button data-i="help" id="help" title="Help &amp; About"></button>
 </header>
 <main>
-  <section id="stage" aria-label="交互模型">
+  <section id="stage" aria-label="Interactive model">
     <canvas id="view"></canvas>
     <output id="figureBadge" class="glass"></output>
     <button class="box" hidden id="closeB">A / B ×</button>
-    <button class="box" hidden id="stopVideo">● 停止录像</button>
+    <button class="box" hidden id="stopVideo">● Stop Recording</button>
     <div id="top">
-      <label class="glass select"><i data-i="box"></i><select id="camera" aria-label="相机视角"><option value="default">透视</option><option value="custom" hidden>自由视角</option><option value="front">正面</option><option id="portraitOption" value="portrait" hidden>面部特写</option><option value="side">侧面</option><option value="raised">斜俯视</option><option value="opposite">另一侧</option><option value="back">背面</option><option value="top">俯视</option></select><i data-i="down"></i></label>
+      <label class="glass select"><i data-i="box"></i><select id="camera" aria-label="Camera view"><option value="default">Perspective</option><option value="custom" hidden>Custom</option><option value="front">Front</option><option id="portraitOption" value="portrait" hidden>Portrait</option><option value="side">Side</option><option value="raised">High angle</option><option value="opposite">Other side</option><option value="back">Back</option><option value="top">Top</option></select><i data-i="down"></i></label>
       <div class="glass row" id="display">
-        <button id="surface" class="selected" title="表面" data-i="sphere"></button>
-        <button id="wire" title="物理网格" data-i="mesh"></button>
-        <button id="heat" title="应变分布" data-i="heat"></button>
-        <button id="paths" title="最近一秒的运动轨迹" data-i="paths"></button>
-        <button id="vectors" title="受力方向" data-i="vectors"></button>
+        <button id="surface" class="selected" title="Surface" data-i="sphere"></button>
+        <button id="wire" title="Physics mesh" data-i="mesh"></button>
+        <button id="heat" title="Strain map" data-i="heat"></button>
+        <button id="paths" title="Motion paths (last second)" data-i="paths"></button>
+        <button id="vectors" title="Force vectors" data-i="vectors"></button>
       </div>
     </div>
     <div class="glass" id="touchActions" hidden>
-      <button id="lock" aria-pressed="false" title="固定接触点"><i data-i="pin"></i></button>
-      <button id="release" title="松开"><i data-i="close"></i></button>
-      <button data-z="2" title="躯干前移"><i data-i="plus"></i></button>
-      <button data-z="-2" title="躯干后移"><i data-i="minus"></i></button>
+      <button id="lock" aria-pressed="false" title="Pin contact"><i data-i="pin"></i></button>
+      <button id="release" title="Release"><i data-i="close"></i></button>
+      <button data-z="2" title="Move torso forward"><i data-i="plus"></i></button>
+      <button data-z="-2" title="Move torso backward"><i data-i="minus"></i></button>
     </div>
     <canvas id="axes" width="176" height="176"></canvas>
     <div id="tools" class="glass">
-      <button data-tool="orbit" title="旋转模型（1），右键拖动环绕观察" data-i="orbit" class="selected"></button>
-      <button data-tool="move" title="移动躯干（2），按住 Shift 旋转" data-i="move"></button>
+      <button data-tool="orbit" title="Rotate model (1), right-drag to orbit camera" data-i="orbit" class="selected"></button>
+      <button data-tool="move" title="Move torso (2), hold Shift to rotate" data-i="move"></button>
       <hr>
-      <button data-tool="grab" title="抓取软组织（3）" data-i="grab"></button>
-      <button data-tool="press" title="按压（4）" data-i="press"></button>
-      <button data-tool="hand" title="手掌挤压（5）" data-i="hand"></button>
-      <button data-tool="fabric" title="拉起布料（6）" aria-label="拉起布料" data-i="shirt"></button>
-      <button data-tool="slide" title="滑动布料（7）" aria-label="滑动布料" data-i="slide"></button>
-      <button data-tool="remove" title="解开搭扣、肩带或移除外衣和胸贴（8）" aria-label="移除外衣和胸贴">
+      <button data-tool="grab" title="Grab tissue (3)" data-i="grab"></button>
+      <button data-tool="press" title="Press (4)" data-i="press"></button>
+      <button data-tool="hand" title="Palm squeeze (5)" data-i="hand"></button>
+      <button data-tool="fabric" title="Pull cloth (6)" aria-label="Pull cloth" data-i="shirt"></button>
+      <button data-tool="slide" title="Slide cloth (7)" aria-label="Slide cloth" data-i="slide"></button>
+      <button data-tool="remove" title="Undo clasps, straps, or remove garment &amp; pasties (8)" aria-label="Remove garment and pasties">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="1.8">
           <path d="M4 10 2 9l2-5 5-2c.5 4 5.5 4 6 0l6 2 2 5-4 2v3M5 10v11h8M18 14v8m-4-4 4 4 4-4"/>
         </svg>
       </button>
       <hr>
-      <button id="focus" title="重置视角（F）" data-i="focus"></button>
+      <button id="focus" title="Reset view (F)" data-i="focus"></button>
     </div>
     <div id="removalMeter" class="glass" role="status" hidden></div>
-    <div id="scale" class="glass" hidden>相对应变<div></div><span>低</span><span>高</span></div>
+    <div id="scale" class="glass" hidden>Relative strain<div></div><span>Low</span><span>High</span></div>
     <div id="chart" class="glass">
-      <div class="row"><i data-i="chart"></i><select id="metric" aria-label="图表"><option>位移</option><option>速度</option><option>加速度</option></select><i data-i="down"></i><span class="spacer"></span><button id="expand" title="放大图表" data-i="expand"></button><button id="hideChart" title="收起图表" data-i="minus"></button></div>
-      <select id="trace" aria-label="测量部位" hidden><option value="both">全部 · 臀部为虚线</option><option value="breasts">胸部</option><option value="butt">臀部</option></select><canvas id="plot"></canvas>
-      <div class="legend"><span>左侧</span><span>右侧</span><b id="units">mm</b></div>
-      <div class="plotAxis" aria-label="测量方向"><button data-axis="0" title="左右">X</button><button data-axis="1" class="selected" title="上下">Y</button><button data-axis="2" title="前后">Z</button><output id="span" title="当前时段内左、右两侧各自的峰峰值"></output></div>
+      <div class="row"><i data-i="chart"></i><select id="metric" aria-label="Chart metric"><option>Displacement</option><option>Velocity</option><option>Acceleration</option></select><i data-i="down"></i><span class="spacer"></span><button id="expand" title="Expand chart" data-i="expand"></button><button id="hideChart" title="Collapse chart" data-i="minus"></button></div>
+      <select id="trace" aria-label="Measured region" hidden><option value="both">All · Butt dashed</option><option value="breasts">Chest</option><option value="butt">Butt</option></select><canvas id="plot"></canvas>
+      <div class="legend"><span>Left</span><span>Right</span><b id="units">mm</b></div>
+      <div class="plotAxis" aria-label="Measurement axis"><button data-axis="0" title="Left / Right">X</button><button data-axis="1" class="selected" title="Up / Down">Y</button><button data-axis="2" title="Front / Back">Z</button><output id="span" title="Peak-to-peak span for left and right sides in current window"></output></div>
     </div>
     <div id="player" class="glass row">
-      <button id="reset" title="重新开始（R）" data-i="reset"></button>
-      <button id="play" title="暂停（空格）" data-i="pause"></button>
-      <button id="step" title="前进一帧（.）" data-i="step"></button>
+      <button id="reset" title="Restart (R)" data-i="reset"></button>
+      <button id="play" title="Pause (Space)" data-i="pause"></button>
+      <button id="step" title="Step one frame (.)" data-i="step"></button>
       <output id="timer">00:00.00</output>
-      <label class="select"><select aria-label="播放速度" id="rate"><option value=".05">0.05×</option><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><i data-i="down"></i></label>
+      <label class="select"><select aria-label="Playback speed" id="rate"><option value=".05">0.05×</option><option value=".1">0.1×</option><option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><i data-i="down"></i></label>
       <em></em>
-      <button id="record" title="开始录制回放"><i></i></button>
-      <button id="replay" title="查看回放" data-i="replay" disabled></button>
+      <button id="record" title="Start recording replay"><i></i></button>
+      <button id="replay" title="Play recording" data-i="replay" disabled></button>
     </div>
-    <div id="tip" hidden></div><button id="showPanel" class="glass" data-i="panel" title="设置" hidden></button>
+    <div id="tip" hidden></div><button id="showPanel" class="glass" data-i="panel" title="Settings" hidden></button>
   </section>
   <aside class="glass">
-    <div class="panelHead row"><button id="prevFigure" class="switchFigure" data-i="prev" aria-label="上一个人物" title="上一个人物"></button><label id="figureRow" class="select"><select id="figure" aria-label="人物模型"></select><i data-i="down"></i></label><button id="nextFigure" class="switchFigure" data-i="next" aria-label="下一个人物" title="下一个人物"></button><span id="panelTitle" hidden>设置</span><span class="spacer"></span><button id="defaults" title="恢复默认设置" data-i="reset"></button><button id="hidePanel" title="隐藏面板" data-i="panel"></button></div>
+    <div class="panelHead row"><button id="prevFigure" class="switchFigure" data-i="prev" aria-label="Previous figure" title="Previous figure"></button><label id="figureRow" class="select"><select id="figure" aria-label="Figure"></select><i data-i="down"></i></label><button id="nextFigure" class="switchFigure" data-i="next" aria-label="Next figure" title="Next figure"></button><span id="panelTitle" hidden>Settings</span><span class="spacer"></span><button id="defaults" title="Reset to defaults" data-i="reset"></button><button id="hidePanel" title="Hide panel" data-i="panel"></button></div>
     <div id="settings">
       <div class="row" id="figureTools">
-        <label class="select mode"><span>B</span><select id="peerFigure" aria-label="对比人物"></select><i data-i="down"></i></label>
-        <button class="box" id="compareFigures" type="button">同步对比</button>
+        <label class="select mode"><span>B</span><select id="peerFigure" aria-label="Comparison figure"></select><i data-i="down"></i></label>
+        <button class="box" id="compareFigures" type="button">Compare</button>
       </div>
     </div>
   </aside>
 </main>
-<nav id="dock" aria-label="模拟面板">
-  <button data-panel="settings"><i data-i="settings"></i>设置</button>
-  <button data-panel="clothes"><i data-i="shirt"></i>服装</button>
-  <button data-panel="contact"><i data-i="hand"></i>接触</button>
-  <button data-panel="chart"><i data-i="chart"></i>图表</button>
+<nav id="dock" aria-label="Simulation panels">
+  <button data-panel="settings"><i data-i="settings"></i>Settings</button>
+  <button data-panel="clothes"><i data-i="shirt"></i>Outfit</button>
+  <button data-panel="contact"><i data-i="hand"></i>Contact</button>
+  <button data-panel="chart"><i data-i="chart"></i>Chart</button>
 </nav>
-<dialog id="modal"><div class="row"><h2></h2><span class="spacer"></span><button id="close" title="关闭" data-i="close"></button></div><article></article></dialog>
+<dialog id="modal"><div class="row"><h2></h2><span class="spacer"></span><button id="close" title="Close" data-i="close"></button></div><article></article></dialog>
 <script>/*pwa*/</script>
 <script>/*bundle*/</script>
 </body></html>

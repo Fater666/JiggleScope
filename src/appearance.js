@@ -1,33 +1,33 @@
 // Appearance profiles are independent of clothing, motion and permissions.
 export const bodyOptions={
-  bodyWeight:['体重',68,48,105,1,'kg'],
-  leanMass:['骨骼肌占比',36,24,48,1,'%'],
-  bodyFat:['体脂率',26,14,44,1,'%'],
-  shoulders:['肩宽',100,86,114,1,'%'],
-  waist:['腰宽',100,82,124,1,'%'],
-  posture:['身体前倾',0,-8,15,1,'°'],
-  faceWidth:['脸宽',100,89,111,1,'%'],
-  jaw:['下颌宽度',100,82,118,1,'%'],
-  hairMotion:['头发摆动',100,0,150,5,'%']
+  bodyWeight:['Weight',68,48,105,1,'kg'],
+  leanMass:['Skeletal muscle',36,24,48,1,'%'],
+  bodyFat:['Body fat',26,14,44,1,'%'],
+  shoulders:['Shoulders',100,86,114,1,'%'],
+  waist:['Waist',100,82,124,1,'%'],
+  posture:['Forward lean',0,-8,15,1,'°'],
+  faceWidth:['Face width',100,89,111,1,'%'],
+  jaw:['Jaw width',100,82,118,1,'%'],
+  hairMotion:['Hair motion',100,0,150,5,'%']
 }
 export const artOptions={
-  scattering:['皮肤漫射柔化',45,0,100,5,'%'],
-  occlusion:['环境光遮蔽',0,0,100,5,'%'],
-  aperture:['景深',0,0,100,5,'%'],
-  focusDepth:['焦点偏移',0,-120,180,5,'cm']
+  scattering:['Skin diffusion',45,0,100,5,'%'],
+  occlusion:['Ambient occlusion',0,0,100,5,'%'],
+  aperture:['Depth of field',0,0,100,5,'%'],
+  focusDepth:['Focus offset',0,-120,180,5,'cm']
 }
-export const palettes={skinColor:'肤色',hairColor:'发色',eyeColor:'瞳色'}
+export const palettes={skinColor:'Skin color',hairColor:'Hair color',eyeColor:'Eye color'}
 export const menus={
-  lightRig:{studio:'摄影棚',aofie:'VaM · AofieScene'},
-  hairstyle:{pony:'马尾',bun:'高丸子头',bob:'波波头'},
-  locationSet:{none:'网格',neutral:'中性影棚',photo:'摄影棚',gym:'健身房',home:'阁楼'},
-  mirror:{off:'关闭',left:'左侧',right:'右侧'},
-  shadows:{off:'仅接触阴影',soft:'柔和阴影'}
+  lightRig:{studio:'Studio',aofie:'VaM · AofieScene'},
+  hairstyle:{pony:'Ponytail',bun:'High bun',bob:'Bob'},
+  locationSet:{none:'Grid',neutral:'Neutral studio',photo:'Photo studio',gym:'Gym',home:'Loft'},
+  mirror:{off:'Off',left:'Left',right:'Right'},
+  shadows:{off:'Contact only',soft:'Soft shadows'}
 }
 export const lookDefaults={hairstyle:'pony',hairColor:'#281c2c',eyeColor:'#186456',skinColor:'#c27b58'}
 export const sceneDefaults={locationSet:'none',mirror:'off',shadows:'off',lightRig:'studio'}
 export const sceneLightDefaults={keyLight:100,azimuth:0,fillLight:100,warmth:0,shadows:'soft'}
-export const physiqueLabels={Balanced:'均衡',Sprinter:'短跑型',Tall:'高挑',Curvy:'丰盈',Strong:'健壮'}
+export const physiqueLabels={Balanced:'Balanced',Sprinter:'Sprinter',Tall:'Tall',Curvy:'Curvy',Strong:'Strong'}
 export const physiques={
   Balanced:[178,68,36,26,100,100,106,111,100,100,126],
   Sprinter:[171,67,44,19,106,95,103,120,100,99,117],
@@ -46,9 +46,9 @@ export function characterData(p){
   return Object.fromEntries(characterFields.map(k=>[k,p[k]]))
 }
 export function readCharacter(text,ranges){
-  if(typeof text!=='string'||text.length>16384)throw Error('角色文件大小无效')
+  if(typeof text!=='string'||text.length>16384)throw Error('Invalid character file size')
   const {version,character}=JSON.parse(text)
-  if(version!==1||!character||Object.keys(character).length!==characterFields.length)throw Error('无法识别角色配置')
+  if(version!==1||!character||Object.keys(character).length!==characterFields.length)throw Error('Unrecognized character profile')
   const data=characterData(character)
   for(const [k,v] of Object.entries(data)){
     if(Object.hasOwn(ranges,k)){
@@ -58,7 +58,7 @@ export function readCharacter(text,ranges){
       if(typeof v!=='string'||!/^#[a-f0-9]{6}$/i.test(v))throw Error(k)
     }else if(typeof v!=='string'||!Object.hasOwn(menus[k],v))throw Error(k)
   }
-  if(data.muscle+data.fat!==100)throw Error('臀部肌肉与脂肪占比之和必须为 100%')
+  if(data.muscle+data.fat!==100)throw Error('Butt muscle and fat must sum to 100%')
   return data
 }
 

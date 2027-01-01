@@ -145,7 +145,7 @@ try{
   }
   await select('mode','frontPress')
   await el('reset').click()
-  await page.waitForFunction(()=>document.querySelector('#figureBadge').dataset.section?.includes('体积'))
+  await page.waitForFunction(()=>document.querySelector('#figureBadge').dataset.section?.includes('Vol'))
   if(physical)await page.waitForFunction(()=>+document.querySelector('#view').dataset.backForce>.1)
   else await page.waitForFunction(()=>parseFloat(document.querySelector('#figureBadge').dataset.section?.slice(2))>14.2)
   await select('mode','milk')

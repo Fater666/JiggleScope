@@ -33,5 +33,3 @@ JiggleScope uses a **dual-license structure**:
 ## Community Creative Commons Assets
 
 Full creator credits, original resource URLs, licenses, and modification notes for all bundled CC assets (`PetaZwega`, `IP / Switch`, `SCAMP`, `Korisaki`, `SupaRioAmateur`, `Mustard`, `Nagoonimation`, `Lox`, `Mango`, `MeshedVR`, `VaMDeV`, `Ren`, `Jackaroo`) are maintained in [LICENSE-ASSETS.md](LICENSE-ASSETS.md).
-
-**No proprietary Virt-A-Mate game texture bundles (`RenTina`), `PC`-licensed plugins (`Hunting-Succubus`), `.var` archives, DLLs, or `CC BY-ND` garments (`xxxa.LooseCropTop`) are distributed in this repository.**

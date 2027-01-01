@@ -3,7 +3,7 @@ import {isCharacter,isStock,isTorsoOnly,torsoFigures,characterNames,adjacentFigu
 import {softnessStep,softnessMax,setSoftness,readSoftness} from './softness.js'
 import {parameterDefault,setControl,editNumber,rangePosition} from './parameterDefaults.js'
 import {experimentRanges,rangeStudy,supineStudy,magicStudy} from './settings.js'
-import {sectionNames,parameterTips,helpText,nativeHelp} from './labelsZh.js'
+import {sectionNames,parameterTips,helpText,nativeHelp} from './labels.js'
 import {characterPanel} from './characterPanel.js'
 import {menus as appearanceMenus,palettes,sceneLightDefaults} from './appearance.js'
 import {combined,figures,aofieStart,studyStart,galleryStart,jumpStudy,gravityStudy,softStudy,nodeModes,usesVam,jointModes,jointRanges,clothSolvers} from './settings.js'
@@ -27,7 +27,7 @@ import {Search,ArrowBigUp,Undo2,Redo2} from 'lucide'
 const icons={prev:ChevronLeft,next:ChevronRight,paths:Spline,slide:MoveHorizontal,pin:Pin,bookmark:Bookmark,down:ChevronDown,help:CircleHelp,box:Box,orbit:Orbit,move:Move,hand:Hand,grab:HandGrab,press:Pointer,focus:Scan,reset:RotateCcw,pause:Pause,play:Play,step:StepForward,replay:Repeat2,panel:PanelRight,settings:SlidersHorizontal,activity:Activity,layers:Layers,shirt:Shirt,dna:Dna,earth:Earth,cpu:Cpu,chart:ChartSpline,expand:Maximize2,minus:Minus,close:X,trash:Trash2,sphere:Volleyball,mesh:Waypoints,heat:Flame,vectors:Move3d,body:PersonStanding,walk:Footprints,plus:Plus,stop:Square}
 export const $=id=>document.getElementById(id)
 const menus={...appearanceMenus,clothSolver:clothSolvers}
-const clothStatus={loading:'NeDO · 加载中',fallback:'NeDO · 暂用经典',interaction:'NeDO · 交互时经典'}
+const clothStatus={loading:'NeDO · Loading',fallback:'NeDO · Classic fallback',interaction:'NeDO · Classic (interactive)'}
 export function updateClothSolverStatus(status){
  const input=$('clothSolver')
  if(!input||input.dataset.status===status)return
@@ -46,9 +46,9 @@ export function resetControl(input,label,reset){
  button.type='button'
  button.className='resetOne'
  button.dataset.resetFor=input.id||input.name
- button.setAttribute('aria-label','重置'+label)
+ button.setAttribute('aria-label','Reset '+label)
  button.setAttribute('aria-controls',input.id)
- button.title='重置'+label
+ button.title='Reset '+label
  button.onclick=reset
  icon(button,'reset')
  return button
@@ -63,7 +63,7 @@ export function ui(p,change,apply,phone){
  const settings=$('settings')
  const choices=items=>Object.entries(items).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')
  $('region').innerHTML=choices(regions)
- $('figure').innerHTML='<optgroup label="VaM 人物">'+choices(characterNames)+'</optgroup>'+choices({lab:figures.lab})
+ $('figure').innerHTML='<optgroup label="VaM Figures">'+choices(characterNames)+'</optgroup>'+choices({lab:figures.lab})
  $('peerFigure').innerHTML=choices(characterNames)
  $('peerFigure').value=referenceFigure(p.figure)
  const peer=document.body.classList.contains('peer')
@@ -76,20 +76,20 @@ export function ui(p,change,apply,phone){
  }
  $('prevFigure').onclick=()=>selectFigure(adjacentFigure(p.figure,-1,p.region!=='breasts'))
  $('nextFigure').onclick=()=>selectFigure(adjacentFigure(p.figure,1,p.region!=='breasts'))
- const names={hairstyle:'发型',locationSet:'场景',mirror:'镜子',shadows:'阴影',clothSolver:'布料求解器',lightRig:'布光'}
+ const names={hairstyle:'Hairstyle',locationSet:'Scene',mirror:'Mirror',shadows:'Shadows',clothSolver:'Cloth solver',lightRig:'Light rig'}
  function field(key){
    if(Object.hasOwn(palettes,key))return '<label class="row switch tintRow">'+palettes[key]+'<input type="color" id="'+key+'"></label>'
    if(Object.hasOwn(menus,key))return '<label class="menuLine">'+names[key]+'<select id="'+key+'">'+choices(menus[key])+'</select></label>'
-   if(key==='bottomTint')return '<label class="row switch tintRow">下装颜色<input type="color" id="bottomTint"></label>'
-   if(key==='bottom'||key==='finish')return '<label class="select mode"><select id="'+key+'" aria-label="'+(key==='bottom'?'下装':'模型材质')+'">'+choices(key==='bottom'?bottoms:finishes)+'</select><i data-i="down"></i></label>'
-   if(key==='censor')return '<label class="row switch">隐藏敏感部位<input id="censor" type="checkbox" checked></label>'
-   if(key==='nippleTint'||key==='areolaTint')return '<label class="row switch tintRow">'+(key==='nippleTint'?'乳头颜色':'乳晕颜色')+'<input type="color" id="'+key+'"></label>'
-   if(key==='pasties')return '<div class="patchRow"><label class="select mode"><select id="pasties" aria-label="胸贴"><option value="">无胸贴</option>'+choices(decals)+'</select><i data-i="down"></i></label><input type="color" id="patchTint" title="胸贴颜色" aria-label="胸贴颜色"></div>'
-   if(key==='mode')return '<label class="select mode"><i data-i="walk"></i><select id="mode" aria-label="动作"><optgroup id="torsoOptions" label="导入动作">'+choices(torsoModes)+'</optgroup><optgroup label="内置动作">'+choices(modes)+'</optgroup></select><i data-i="down"></i></label>'
-   if(key==='garment')return '<label class="select mode"><i data-i="shirt"></i><select id="garment" aria-label="服装"><option value="">不穿外衣</option>'+Object.entries(outfits).map(([id,item])=>'<option value="'+id+'">'+item.name+'</option>').join('')+'</select><i data-i="down"></i></label>'
+   if(key==='bottomTint')return '<label class="row switch tintRow">Lower color<input type="color" id="bottomTint"></label>'
+   if(key==='bottom'||key==='finish')return '<label class="select mode"><select id="'+key+'" aria-label="'+(key==='bottom'?'Lower clothing':'Material')+'">'+choices(key==='bottom'?bottoms:finishes)+'</select><i data-i="down"></i></label>'
+   if(key==='censor')return '<label class="row switch">Censor anatomy<input id="censor" type="checkbox" checked></label>'
+   if(key==='nippleTint'||key==='areolaTint')return '<label class="row switch tintRow">'+(key==='nippleTint'?'Nipple color':'Areola color')+'<input type="color" id="'+key+'"></label>'
+   if(key==='pasties')return '<div class="patchRow"><label class="select mode"><select id="pasties" aria-label="Pasties"><option value="">No pasties</option>'+choices(decals)+'</select><i data-i="down"></i></label><input type="color" id="patchTint" title="Pastie color" aria-label="Pastie color"></div>'
+   if(key==='mode')return '<label class="select mode"><i data-i="walk"></i><select id="mode" aria-label="Motion"><optgroup id="torsoOptions" label="Imported Clips">'+choices(torsoModes)+'</optgroup><optgroup label="Built-in Motion">'+choices(modes)+'</optgroup></select><i data-i="down"></i></label>'
+   if(key==='garment')return '<label class="select mode"><i data-i="shirt"></i><select id="garment" aria-label="Garment"><option value="">No top</option>'+Object.entries(outfits).map(([id,item])=>'<option value="'+id+'">'+item.name+'</option>').join('')+'</select><i data-i="down"></i></label>'
    if(key==='tint'){
-     const colors={'石墨黑':'#232438','象牙白':'#e6dbc7','樱桃红':'#991e46','丁香紫':'#9771ca','海蓝':'#246071','翡翠绿':'#136860','棕褐色':'#874329'}
-     return '<div id="palette">'+Object.entries(colors).map(([name,hex])=>'<button title="'+name+'" data-hex="'+hex+'" style="background:'+hex+'"></button>').join('')+'<input id="tint" type="color" aria-label="自选颜色" title="自选颜色"></div>'
+     const colors={'Graphite':'#232438','Ivory':'#e6dbc7','Cherry':'#991e46','Lilac':'#9771ca','Ocean':'#246071','Jade':'#136860','Sienna':'#874329'}
+     return '<div id="palette">'+Object.entries(colors).map(([name,hex])=>'<button title="'+name+'" data-hex="'+hex+'" style="background:'+hex+'"></button>').join('')+'<input id="tint" type="color" aria-label="Custom color" title="Custom color"></div>'
    }
    const [name,,min,max,step]=ranges[key]
    return `<div class="setting"${parameterTips[key]?` title="${parameterTips[key]}"`:''}><div><label for="${key}">${name}</label><output id="val-${key}" for="${key}"></output></div><input aria-label="${name}" id="${key}" type="range" min="${min}" max="${max}" step="${step}"></div>`
@@ -106,7 +106,7 @@ export function ui(p,change,apply,phone){
    if(symbol==='hand')details.dataset.group='contact'
    const head='<summary><i data-i="'+symbol+'"></i>'+sectionNames[title]+'<i data-i="down"></i></summary>'
    const visible=keys.includes('heelHeight')?4:3
-   details.innerHTML=head+(i<2?keys.slice(0,visible).map(field).join('')+'<details class="more"><summary>高级设置<i data-i="down"></i></summary>'+keys.slice(visible).map(field).join('')+'</details>':keys.map(field).join(''))
+   details.innerHTML=head+(i<2?keys.slice(0,visible).map(field).join('')+'<details class="more"><summary>Advanced<i data-i="down"></i></summary>'+keys.slice(visible).map(field).join('')+'</details>':keys.map(field).join(''))
    if(title==='Butt geometry')details.insertAdjacentHTML('beforeend','<div id="hipMassInfo"></div>')
    settings.append(details)
    details.ontoggle=()=>{if(i>1&&details.open&&details.matches(':focus-within'))details.scrollIntoView({block:'nearest',behavior:'smooth'})}
@@ -119,7 +119,7 @@ export function ui(p,change,apply,phone){
    if(!change('region'))return
    apply({...p,...values})
    sync()
-   notice('已载入人物')
+   notice('Character loaded')
  },notice)
  const modeRow=$('mode').closest('label')
  const motion=modeRow.closest('details')
@@ -128,41 +128,41 @@ export function ui(p,change,apply,phone){
  quick.className='setting'
  quick.id='feel'
  quick.dataset.zone='upper'
- quick.innerHTML=`<div><label for="softness">胸部柔软度</label><output id="softnessValue" for="softness"></output><button type="button" id="resetFeel" title="只将柔软度恢复到 50%" aria-label="重置胸部柔软度" data-i="reset"></button></div>
-   <input id="softness" aria-label="胸部柔软度" type="range" min="0" max="${softnessMax}" step="${softnessStep}" value="50" title="滑块 0–1000%，点击数值可输入至 10000%。联动弹性、韧带、阻尼和服装承托。">`
+ quick.innerHTML=`<div><label for="softness">Softness</label><output id="softnessValue" for="softness"></output><button type="button" id="resetFeel" title="Reset softness to 50%" aria-label="Reset softness" data-i="reset"></button></div>
+   <input id="softness" aria-label="Softness" type="range" min="0" max="${softnessMax}" step="${softnessStep}" value="50" title="Slider 0–1000%; click value to enter up to 10000%. Links elasticity, ligaments, damping, and support.">`
  const binding=document.createElement('section')
  binding.id='nodePanel'
- binding.innerHTML=`<div class="row"><label class="select mode"><select id="binding" aria-label="物理绑定">${choices(nodeModes)}</select><i data-i="down"></i></label>
-   <button id="toggleNodes" class="box" aria-pressed="false" title="显示或隐藏物理节点">显示节点</button></div>
+ binding.innerHTML=`<div class="row"><label class="select mode"><select id="binding" aria-label="Physics binding">${choices(nodeModes)}</select><i data-i="down"></i></label>
+   <button id="toggleNodes" class="box" aria-pressed="false" title="Show or hide physics nodes">Show Nodes</button></div>
    <div id="nodeDetails" hidden>
-     <div id="nodeKey"><span>主体 96</span><span>外圈 100</span><span>乳晕 24</span><span>末端 2</span></div>
+     <div id="nodeKey"><span>Main 96</span><span>Outer 100</span><span>Areola 24</span><span>Tip 2</span></div>
      <div id="nodeLayers">
-     <button id="node-mesh" aria-pressed="false" title="按原始多边形显示网格边线">原生网格</button>
-     <button id="node-original" aria-pressed="false" title="查看当前 Morph 和姿势，暂时隐藏软体与显示平滑">原始形态</button>
-     <button id="node-anchors" aria-pressed="false" title="显示锚点和对应的目标点连线">锚点</button>
-     <button id="node-influences" aria-pressed="false" title="144 个显式影响顶点">影响点</button>
-     <button id="node-links" aria-pressed="true" title="24 条显式连接">连接线</button>
-     <button id="node-xray" aria-pressed="false" title="同时查看被模型遮挡的节点">透视</button>
+     <button id="node-mesh" aria-pressed="false" title="Display original mesh wireframe">Raw Mesh</button>
+     <button id="node-original" aria-pressed="false" title="Inspect current morph and pose without soft-body or display smoothing">Base Morph</button>
+     <button id="node-anchors" aria-pressed="false" title="Show anchors and target links">Anchors</button>
+     <button id="node-influences" aria-pressed="false" title="144 explicit influence vertices">Influences</button>
+     <button id="node-links" aria-pressed="true" title="24 explicit links">Links</button>
+     <button id="node-xray" aria-pressed="false" title="See occluded nodes through the model">X-Ray</button>
      </div>
    </div>
    <div id="jointPanel" hidden>
      <div class="row">
-       <label class="select mode"><select id="jointMode" aria-label="关节模式">${choices(jointModes)}</select><i data-i="down"></i></label>
-       <button type="button" class="box" id="jointToggle" aria-expanded="false" aria-controls="jointDetails">微调<i data-i="down"></i></button>
-       <button type="button" class="box" id="compareJoints" aria-pressed="false" ${peer?'hidden':''}>新旧对比</button>
+       <label class="select mode"><select id="jointMode" aria-label="Joint mode">${choices(jointModes)}</select><i data-i="down"></i></label>
+       <button type="button" class="box" id="jointToggle" aria-expanded="false" aria-controls="jointDetails">Tune<i data-i="down"></i></button>
+       <button type="button" class="box" id="compareJoints" aria-pressed="false" ${peer?'hidden':''}>Joint Compare</button>
      </div>
      <div id="contactTest">
-       <button type="button" id="onePush" class="box" aria-pressed="false" title="左右轮流向内拖动，再松手。再次点击停止">单侧内推</button>
-       <button type="button" id="twoPush" class="box" aria-pressed="false" title="同时向内拖动两侧，再松手。再次点击停止">双侧挤压</button>
-       <output id="contactState" title="按原始顶点归属统计跨过躯干中线的最远距离。接触指两侧之间的碰撞约束正在生效"></output>
+       <button type="button" id="onePush" class="box" aria-pressed="false" title="Push each side inward alternately and release. Click again to stop">Single Push</button>
+       <button type="button" id="twoPush" class="box" aria-pressed="false" title="Push both sides inward together and release. Click again to stop">Dual Squeeze</button>
+       <output id="contactState" title="Max midline crossover distance by original vertex side. Contact indicates active side-to-side collision"></output>
      </div>
      <div id="jointDetails" hidden>${Object.keys(jointRanges).map(field).join('')}${field('gravityPull')}
        <details id="experimentPanel">
-         <summary>实验参数<i data-i="down"></i></summary>
-         <output id="jointLimits" title="最近一秒内，任一侧主关节达到行程边界或网格保护介入的求解步占比"></output>
+         <summary>Experimental<i data-i="down"></i></summary>
+         <output id="jointLimits" title="Percentage of solver steps in the last second where either joint hit travel limits or mesh guard engaged"></output>
          <div class="experimentFields">${Object.keys(experimentRanges).map(field).join('')}</div>
        </details>
-       <output id="jointMass" title="自动时按形态估算，也可用实验参数指定质量"></output>
+       <output id="jointMass" title="Estimated automatically from shape, or overridden via Experimental settings"></output>
      </div>
    </div>`
  const size=document.createElement('div')
@@ -170,9 +170,9 @@ export function ui(p,change,apply,phone){
  size.className='setting'
  size.dataset.zone='upper'
  const [sizeName,,minSize,maxSize]=ranges.breastSize
- size.innerHTML=`<div><label for="breastSize">${sizeName}</label><span class="sizeEdit"><input id="sizeInput" type="number" inputmode="numeric" step="1" min="${minSize}" max="${maxSize}" aria-label="胸部大小百分比">%</span>
- <button type="button" id="resetSize" data-i="reset" title="只将大小恢复到 100%" aria-label="重置胸部大小"></button></div>
- <input type="range" id="breastSize" min="${minSize}" max="${maxSize}" step="1" title="按相对体积缩放，范围 55% 至 750%" aria-label="胸部大小">
+ size.innerHTML=`<div><label for="breastSize">${sizeName}</label><span class="sizeEdit"><input id="sizeInput" type="number" inputmode="numeric" step="1" min="${minSize}" max="${maxSize}" aria-label="Breast size percentage">%</span>
+ <button type="button" id="resetSize" data-i="reset" title="Reset size to 100%" aria-label="Reset breast size"></button></div>
+ <input type="range" id="breastSize" min="${minSize}" max="${maxSize}" step="1" title="Scales relative volume from 55% to 750%" aria-label="Breast size">
  <output id="val-breastSize" for="breastSize" hidden></output>`
  settings.prepend(quick,size,binding)
  const syncMilk=milkEdition?milkPanel(p,change,sync,resetControl,notice):null
@@ -203,11 +203,11 @@ export function ui(p,change,apply,phone){
  }
  const period=document.createElement('output')
  modeRow.insertAdjacentHTML('afterend',`<div id="gravityControls" hidden>${field('poseAngle')}${field('gravitySpread')}
-   <button type="button" class="box" id="compareGravity" aria-pressed="false" ${peer?'hidden':''}>重力对比</button></div>`)
+   <button type="button" class="box" id="compareGravity" aria-pressed="false" ${peer?'hidden':''}>Gravity Compare</button></div>`)
  period.id='clipPeriod'
  motion.querySelector('summary i:last-child').before(period)
  modeRow.insertAdjacentHTML('afterend',`<div id="gyroPanel" hidden>
-   <p role="status"></p><div class="row"><button class="box" id="enableGyro">开启体感</button><button class="box" id="recenter" disabled>重新校准</button></div>
+   <p role="status"></p><div class="row"><button class="box" id="enableGyro">Enable Sensors</button><button class="box" id="recenter" disabled>Recenter</button></div>
    ${field('tiltGain')}${field('shakeGain')}</div>`)
  const phoneMode=bindPhone(phone,$('gyroPanel'))
  const resets=[]
@@ -230,7 +230,7 @@ export function ui(p,change,apply,phone){
    $(id).setAttribute('aria-controls',key)
  }
  editNumber(softness,$('softnessValue'))
- const choiceLabels={...names,...palettes,bottomTint:'下装颜色',nippleTint:'乳头颜色',areolaTint:'乳晕颜色',censor:'隐藏敏感部位'}
+ const choiceLabels={...names,...palettes,bottomTint:'Lower color',nippleTint:'Nipple color',areolaTint:'Areola color',censor:'Censor anatomy'}
  for(const key of ['mode','binding','jointMode','bottom','garment','finish','pasties',...Object.keys(choiceLabels)]){
    const label=$(key).closest('label')
    const wrapper=document.createElement('div')
@@ -240,11 +240,11 @@ export function ui(p,change,apply,phone){
  }
  const shadowRow=$('shadows').closest('.paramChoice'),shadowHome=document.createComment('shadows')
  shadowRow.before(shadowHome)
- for(const key of ['patchTint','tint'])$(key).after(addReset(key,key==='tint'?'服装颜色':'胸贴颜色'))
+ for(const key of ['patchTint','tint'])$(key).after(addReset(key,key==='tint'?'Garment color':'Pastie color'))
  const rate=$('rate')
- const rateReset=resetControl(rate,'播放速度',()=>setControl(rate,parameterDefault(p,'rate')))
+ const rateReset=resetControl(rate,'Playback speed',()=>setControl(rate,parameterDefault(p,'rate')))
  rate.closest('label').after(rateReset)
- rateReset.title='将播放速度恢复为 1×'
+ rateReset.title='Reset playback speed to 1×'
  rate.oninput=()=>{rateReset.disabled=rate.value==='1'}
  rate.oninput()
  document.querySelectorAll('[data-i]').forEach(el=>icon(el,el.dataset.i))
@@ -308,7 +308,7 @@ export function ui(p,change,apply,phone){
      if(lower&&isTorsoOnly($('peerFigure').value))$('peerFigure').value=referenceFigure(p.figure)
      $('binding').disabled=torsoOnly
      if($('compareNodes'))$('compareNodes').disabled=torsoOnly
-     slider.closest('.setting').querySelector('label').textContent=torsoOnly?'额外尺寸':'胸部大小'
+     slider.closest('.setting').querySelector('label').textContent=torsoOnly?'Extra size':'Breast size'
    }
    $('region').value=p.region
    $('figureRow').hidden=lower&&p.region!=='full'
@@ -317,10 +317,10 @@ export function ui(p,change,apply,phone){
    const fitted=isCharacter(p.figure)&&!$('figureRow').hidden
    const stock=isStock(p.figure)
    const badge=$('figureBadge'),pair=document.body.classList.contains('jointPair')
-   const solver=globalThis.jigglePhysX&&usesVam(p)?(p.engine==='physx'?'PhysX':'体积保持')+' · ':''
+   const solver=globalThis.jigglePhysX&&usesVam(p)?(p.engine==='physx'?'PhysX':'Volume')+' · ':''
    const labelName=$('figureRow').hidden?regions[p.region]:solver+figures[p.figure]
    const weightPair=document.body.classList.contains('gravityPair')
-   const scheme=weightPair?(peer?'原重力':p.mode==='supine'?'仰卧铺展':'姿态重力'):jointModes[p.jointMode]
+   const scheme=weightPair?(peer?'Legacy gravity':p.mode==='supine'?'Supine spread':'Pose gravity'):jointModes[p.jointMode]
    badge.textContent=(peer?'B · ':'A · ')+(pair?scheme+' · ':'')+labelName
    if(pair)badge.dataset.scheme=weightPair&&peer?'classic':p.jointMode
    else delete badge.dataset.scheme
@@ -340,41 +340,41 @@ export function ui(p,change,apply,phone){
    adjust.hidden=p.jointMode!=='joint'
    $('jointDetails').hidden=original||adjust.hidden||adjust.getAttribute('aria-expanded')!=='true'
    $('node-mesh').hidden=$('node-original').hidden=!usesVam(p)
-   slider.title=usesVam(p)?'100% 为人物预设，750% 对应 VaM 的 Breasts Size = 1':'按相对体积缩放，范围 55% 至 750%'
+   slider.title=usesVam(p)?'100% is the character preset; 750% equals VaM Breasts Size = 1':'Scales relative volume from 55% to 750%'
    $('nodeDetails').hidden=!usesVam(p)||$('wire').classList.contains('selected')===false
    $('grid').closest('.setting,.paramChoice').hidden=usesVam(p)
-   $('wire').title=usesVam(p)?'显示 VaM 物理节点':'物理网格'
+   $('wire').title=usesVam(p)?'Show VaM physics nodes':'Physics mesh'
    document.body.classList.toggle('canCompareNodes',!binding.hidden)
    const matte=fitted&&(!p.cloth||stock||usesVam(p)||sceneSuit)
    $('finish').closest('.setting,.paramChoice').hidden=fitted&&!matte
    const fixedSuit=fitted&&p.region==='full'
    const mapped=p.finish==='samSkin'
-   $('garment').querySelector('option[value=""]').textContent=mapped?'原始皮肤 · 无外衣':fitted?'无衣物 · 素模':'不穿外衣'
-   $('wardrobe').title=mapped?'选择外层服装':matte&&!p.cloth?'当前为无衣物素模，点击选择服装':'服装'
+   $('garment').querySelector('option[value=""]').textContent=mapped?'Original skin · No top':fitted?'Unclothed · Matte':'No top'
+   $('wardrobe').title=mapped?'Choose outer garment':matte&&!p.cloth?'Unclothed matte view — click to choose a garment':'Outfit'
    $('wardrobe').disabled=fixedSuit&&stock
    $('garment').closest('.setting,.paramChoice').hidden=fixedSuit&&stock
    $('hairstyle').closest('.setting,.paramChoice').hidden=fixedSuit
    $('jaw').closest('.setting,.paramChoice').hidden=fixedSuit
    for(const option of $('garment').options){
      const hide=option.value==='aofie'?!canWearScene:fixedSuit&&option.value!==''&&option.value!=='sport'
-     if(option.value==='aofie')option.textContent=fullAofie?'Aofie · 原场景套装':outfits.aofie.name
+     if(option.value==='aofie')option.textContent=fullAofie?'Aofie · Scene Outfit':outfits.aofie.name
      option.disabled=option.hidden=hide
    }
-   $('garment').querySelector('option[value="sport"]').textContent=fixedSuit?'运动套装':outfits.sport.name
+   $('garment').querySelector('option[value="sport"]').textContent=fixedSuit?'Athletic Set':outfits.sport.name
    for(const key of ['eyeColor','skinColor','hairColor'])$(key).closest('.setting,.paramChoice').hidden=fixedSuit&&matte
    const nativePatches=hasPasties&&usesVam(p)
    const patches=$('pasties')
    if(nativePatches!==(patches.dataset.source==='korisaki')){
      patches.dataset.source=nativePatches?'korisaki':'lab'
-     patches.innerHTML='<option value="">无胸贴</option>'+(nativePatches?
+     patches.innerHTML='<option value="">No pasties</option>'+(nativePatches?
        '<optgroup label="Korisaki · Pasties">'+choices(korisakiStyles)+'</optgroup>':choices(decals))
    }
    if(p.pasties&&isKorisaki(p.pasties)!==nativePatches){p.pasties='';p.peeled=0}
    const hidePatches=fixedSuit||(matte&&!nativePatches)
    patches.closest('.patchRow').hidden=hidePatches
-   $('patchSize').labels[0].textContent=nativePatches?'胸贴基准尺寸':'胸贴大小'
-   $('hairColor').closest('label').firstChild.textContent=fixedSuit?'训练帽颜色':'发色'
-   $('tint').setAttribute('aria-label',sceneSuit?'上衣颜色':fixedSuit?'训练服颜色':'自选颜色')
+   $('patchSize').labels[0].textContent=nativePatches?'Pastie base size':'Pastie size'
+   $('hairColor').closest('label').firstChild.textContent=fixedSuit?'Cap color':'Hair color'
+   $('tint').setAttribute('aria-label',sceneSuit?'Top color':fixedSuit?'Suit color':'Custom color')
    for(const b of document.querySelectorAll('[data-tool]')){
      b.disabled=(fixedSuit&&!['move','orbit'].includes(b.dataset.tool))||
        (matte&&!p.cloth&&['fabric','slide','remove'].includes(b.dataset.tool)&&
@@ -387,7 +387,7 @@ export function ui(p,change,apply,phone){
    $('trace').hidden=!combined(p.region)
    $('bottom').value=p.bottom
    $('bottomTint').value=p.bottomTint
-   $('azimuth').labels[0].textContent=p.lightRig==='aofie'?'灯组方向':'主光方向'
+   $('azimuth').labels[0].textContent=p.lightRig==='aofie'?'Rig azimuth':'Light direction'
    const shadowAnchor=p.lightRig==='aofie'?$('lightRig').closest('.paramChoice'):shadowHome
    if(shadowAnchor.nextSibling!==shadowRow)shadowAnchor.after(shadowRow)
    $('finish').value=p.finish
@@ -405,34 +405,34 @@ export function ui(p,change,apply,phone){
    const extended=combined(p.region)&&p.cloth&&[6,7,8].includes(outfits[p.garment]?.id)
    if(lower){
      const mass=side=>tissueMass(hipParameters(p),hipForm(p,side)).toFixed(2)
-     $('hipMassInfo').textContent='质量　左 '+mass(1)+' kg　右 '+mass(-1)+' kg'
+     $('hipMassInfo').textContent='Mass  L '+mass(1)+' kg · R '+mass(-1)+' kg'
    }
    $('bottom').disabled=extended
    $('bottom').closest('.setting,.paramChoice').hidden=extended||fixedSuit
    for(const k of ['bottomTight','bottomFolds','bottomSupport','bottomSlip','bottomPull'])$(k).closest('.setting,.paramChoice').hidden=fixedSuit?matte||k!=='bottomSupport':!extended&&p.bottom==='none'
-   $('bottom').title=extended?'由连衣裙或连体衣控制':'下装'
+   $('bottom').title=extended?'Controlled by dress or bodysuit':'Lower clothing'
    $('bottomTint').closest('.setting,.paramChoice').hidden=!sceneSuit&&(matte||(!fixedSuit&&(extended||p.bottom==='none')))
    for(const [key,[,,min,max,step,unit]] of Object.entries(ranges)){
      const input=$(key),value=p[key]
      rangePosition(input,value,max)
      $('val-'+key).textContent=value.toFixed(step===1||step>1?0:step<.1?2:1)+(['×','°','%',''].includes(unit)?'':' ')+unit
-     if(key==='gland')$('val-'+key).textContent+=' · 脂肪 '+(100-value)+'%'
-     if(key==='jointMassOverride'&&!value)$('val-'+key).textContent='自动'
+     if(key==='gland')$('val-'+key).textContent+=' · Fat '+(100-value)+'%'
+     if(key==='jointMassOverride'&&!value)$('val-'+key).textContent='Auto'
    }
    amount.value=p.breastSize
    slider.setAttribute('aria-valuetext',p.breastSize+'%')
    $('resetSize').disabled=p.breastSize===100
    const feel=readSoftness(p)
    rangePosition(softness,feel.value,softnessMax)
-   const label=feel.custom?(p.softnessExtra?'自定义 · '+feel.value+'%':'自定义'):feel.value+'%'
+   const label=feel.custom?(p.softnessExtra?'Custom · '+feel.value+'%':'Custom'):feel.value+'%'
    $('softnessValue').textContent=label
    softness.setAttribute('aria-valuetext',label)
    $('resetFeel').disabled=!feel.custom&&feel.value===50
    const grams=side=>Math.round(1000*tissueMass(p,shape(p,side)))
    if(usesVam(p)){
      const {name,value}=morphControl(p.figure,p.breastSize)
-     $('massInfo').textContent='VaM · '+name+'　'+value.toFixed(3)
-   }else $('massInfo').textContent='质量　左 '+grams(1)+' g　右 '+grams(-1)+' g'
+     $('massInfo').textContent='VaM · '+name+'  '+value.toFixed(3)
+   }else $('massInfo').textContent='Mass  L '+grams(1)+' g · R '+grams(-1)+' g'
    $('garment').value=p.cloth?(fixedSuit&&!sceneSuit?'sport':p.garment):''
    $('tint').value=p.tint
    $('palette').hidden=!p.cloth||(fixedSuit&&stock)
@@ -465,11 +465,11 @@ export function ui(p,change,apply,phone){
    $('torsoOptions').hidden=$('torsoOptions').disabled=lower
    $('mode').value=p.mode
    period.hidden=!clip
-   period.textContent=clip?(clip.duration/p.speed).toFixed(2)+' 秒':''
+   period.textContent=clip?(clip.duration/p.speed).toFixed(2)+' s':''
    if(p.mode==='frontPress')period.textContent+=' · '+(clip.depth*p.amplitude/100).toFixed(2)+' cm'
    if(p.mode==='milk')period.textContent+=' · '+(Math.hypot(clip.stroke,clip.height)*p.amplitude/100).toFixed(2)+' cm'
    if(p.mode==='supine')period.textContent+=' · '+(clip.halfStroke*2*p.amplitude/100).toFixed(1)+' cm'
-   period.title=p.mode==='milk'?'单人往返测试，采用原场景的两段时长和端点距离':p.mode==='supine'?'每次往返用时和头脚方向两端之间的距离':''
+   period.title=p.mode==='milk'?'Single-person stroke test using the source scene two-segment timing and endpoint span':p.mode==='supine'?'Cycle duration and head-to-foot stroke distance':''
    $('heelHeight').closest('.setting,.paramChoice').hidden=p.mode!=='heels'
    const belt=p.mode==='treadmill'
    for(const key of ['beltSpeed','incline'])$(key).closest('.setting,.paramChoice').hidden=!belt
@@ -483,16 +483,16 @@ export function ui(p,change,apply,phone){
      const value=controlDefault(key)
      button.disabled=input.disabled||(input.type==='checkbox'?input.checked===value:input.value===String(value))
      const choice=input.options&&Array.from(input.options).find(o=>o.value===value)
-     const text=key==='clothSolver'?clothSolvers[value]:choice?.textContent??(input.type==='checkbox'?(value?'开':'关'):value+(ranges[key]?.[5]??''))
-     button.title='重置'+label+'为 '+(key==='jointMassOverride'?'自动':text)
+     const text=key==='clothSolver'?clothSolvers[value]:choice?.textContent??(input.type==='checkbox'?(value?'On':'Off'):value+(ranges[key]?.[5]??''))
+     button.title='Reset '+label+' to '+(key==='jointMassOverride'?'Auto':text)
    }
    for(const refresh of listeners)refresh()
  }
  const refit=document.createElement('button')
  refit.id='refit';refit.className='box'
- refit.textContent='恢复服装与胸贴'
+ refit.textContent='Refit Garment & Pasties'
  $('pasties').closest('.patchRow').after(refit)
- refit.onclick=()=>{change('refit');sync();notice('已恢复服装与胸贴')}
+ refit.onclick=()=>{change('refit');sync();notice('Garment & pasties refitted')}
  sync()
  $('figure').oninput=$('region').oninput=settings.oninput=e=>{
    const key=e.target.id
@@ -558,7 +558,7 @@ export function ui(p,change,apply,phone){
  }
  $('defaults').onclick=()=>{
    apply(globalThis.jigglePhysX?physxStart():milkEdition?milkStudy:{...studyStart,figure:isCharacter(p.figure)?p.figure:galleryStart.figure})
-   sync();notice(milkEdition?'已恢复 '+figures[p.figure]+' 默认设置':'已恢复当前人物的默认设置')
+   sync();notice(milkEdition?'Restored '+figures[p.figure]+' defaults':'Restored figure defaults')
  }
  $('hidePanel').onclick=()=>{if(compact.matches)panel('');else{aside.hidden=true;$('showPanel').hidden=false}}
  $('showPanel').onclick=()=>{document.querySelector('aside').hidden=false;$('showPanel').hidden=true}
@@ -566,7 +566,7 @@ export function ui(p,change,apply,phone){
    if(compact.matches&&!chart.classList.contains('mini')){panel('');return}
    $('chart').classList.remove('large')
    const mini=$('chart').classList.toggle('mini')
-   icon($('hideChart'),mini?'plus':'minus');$('hideChart').title=mini?'展开图表':'收起图表'
+   icon($('hideChart'),mini?'plus':'minus');$('hideChart').title=mini?'Expand chart':'Collapse chart'
  }
  $('expand').onclick=()=>{
    $('chart').classList.remove('mini');icon($('hideChart'),'minus');$('chart').classList.toggle('large')
@@ -581,16 +581,16 @@ export function ui(p,change,apply,phone){
  }
  $('help').onclick=()=>{
    const blocks=[p.BreastControl&&usesVam(p)?nativeHelp:helpText]
-   if(p.TittyMagic?.enabled&&usesVam(p))blocks.unshift('<p><strong>TittyMagic</strong>　关节柔软度控制整体摆动，软体柔软度控制表层局部形变，反应速度偏移调整回弹节奏；修改体型或柔软度后自动重新校准。</p>')
-   if(globalThis.jigglePhysX)blocks.push('<p><strong>双物理引擎 &amp; 神经布料</strong>　可在「体积保持」与浏览器版 PhysX 5.12 间实时切换或开启 A/B 同步对比；支持 WebGPU 的设备可启用 NeDO 神经网络布料求解。</p>')
-   if(globalThis.jiggleMaps)blocks.push('<p><strong>社区 CC 皮肤与外观</strong>　内置 PetaZwega Sam 皮肤与贴花（CC BY）、SCAMP 12 款青筋（CC BY）、Korisaki 17 款胸贴（CC BY）及 SupaRioAmateur Geoshell 精油（CC BY-NC-SA），可在「组件 → 皮肤 / 服装」自由开关与调节。</p>')
+   if(p.TittyMagic?.enabled&&usesVam(p))blocks.unshift('<p><strong>TittyMagic</strong> — Joint softness controls overall swing, soft softness governs local surface deformation, and quickness offset tunes rebound cadence; recalibrates automatically when shape or softness changes.</p>')
+   if(globalThis.jigglePhysX)blocks.push('<p><strong>Dual Physics &amp; Neural Cloth</strong> — Switch live between Volume-Preserving and browser PhysX 5.12 or open synchronized A/B comparison; WebGPU devices also support NeDO neural cloth simulation.</p>')
+   if(globalThis.jiggleMaps)blocks.push('<p><strong>Community CC Skin &amp; Assets</strong> — Includes PetaZwega Sam skin &amp; decals (CC BY), 12 SCAMP breast vein patterns (CC BY), 17 Korisaki pasties (CC BY), and SupaRioAmateur Geoshell oil sheen (CC BY-NC-SA), configurable under Parts → Skin / Clothing.</p>')
    blocks.push(`<div class="helpLinks">
      <a href="https://x.com/ChengBroth67598" target="_blank" rel="noopener noreferrer">X · @ChengBroth67598</a>
      <a href="https://github.com/Fater666/JiggleScope" target="_blank" rel="noopener noreferrer">GitHub · JiggleScope</a>
    </div>
-   <p style="font-size:11px;color:var(--muted);margin-top:8px">JiggleScope 基于 dubiousvibecoder/JiggleLab 改编，代码采用 MIT，衍生模型与社区材质采用 CC BY-NC-SA 4.0（详见 LICENSE-ASSETS.md 与 THIRD_PARTY_NOTICES.md）。所有计算均在本地浏览器完成。</p>`)
+   <p style="font-size:11px;color:var(--muted);margin-top:8px">JiggleScope is adapted from dubiousvibecoder/JiggleLab. Source code is MIT-licensed; derived models and community assets use CC BY-NC-SA 4.0 (see LICENSE-ASSETS.md and THIRD_PARTY_NOTICES.md). All simulation runs locally in your browser.</p>`)
    article.innerHTML=blocks.join('')
-   open('使用说明 · JiggleScope')
+   open('Help · JiggleScope')
  }
  let saved=[]
  const presetKey=milkEdition?'jigglelab.milk.presets':'jigglelab.presets'
@@ -604,17 +604,17 @@ export function ui(p,change,apply,phone){
  }
  function store(){
    try{localStorage.setItem(presetKey,JSON.stringify(saved));return true}
-   catch{notice('本机存储不可用');return false}
+   catch{notice('Local storage unavailable');return false}
  }
  window.addEventListener('hashchange',()=>{
    const config=readConfiguration(location.hash)
    if(config===undefined)return
-   if(!config){notice('设置链接无效');return}
+   if(!config){notice('Invalid settings link');return}
    phoneMode(false)
    apply(config)
    sync()
    modal.close()
-   notice('已载入分享的设置')
+   notice('Loaded shared settings')
  })
  $('presets').onclick=function show(){
    refreshPresets()
@@ -625,12 +625,12 @@ export function ui(p,change,apply,phone){
      link.value=configurationLink(p,base)
      try{
        await navigator.clipboard.writeText(link.value)
-       status.textContent=base.startsWith('file:')?'已复制本机链接':'已复制分享链接'
+       status.textContent=base.startsWith('file:')?'Local link copied':'Share link copied'
      }catch{
        link.hidden=false
        link.focus()
        link.select()
-       status.textContent='请选中并复制上方链接。'
+       status.textContent='Select and copy the link above.'
      }
    }
    function add(name,values,category,afterLoad,remove){
@@ -641,61 +641,61 @@ export function ui(p,change,apply,phone){
      },remove)
    }
    if(milkEdition&&!peer){
-     add('起跳 · 承托对比',{...milkStudy,mode:'takeoff',engine:'lab',cloth:true,garment:'sport',support:80,compression:48,clothSolver:'classic',finish:'ice',tint:'#686bd4'},
-       '实验',()=>document.dispatchEvent(new CustomEvent('jiggle-support-demo')))
+     add('Takeoff · Support Compare',{...milkStudy,mode:'takeoff',engine:'lab',cloth:true,garment:'sport',support:80,compression:48,clothSolver:'classic',finish:'ice',tint:'#686bd4'},
+       'Labs',()=>document.dispatchEvent(new CustomEvent('jiggle-support-demo')))
    }
    if(outfits.aofie){
      const scene={...aofieStart,mode:'rest',hz:60,lightRig:'aofie',...sceneLightDefaults}
      wear(scene,'aofie')
-     add('Aofie V2 · 原场景套装',{...scene,region:'full',bottom:'briefs',locationSet:'neutral'},'服装')
-     add('Aofie V2 · 宽松短上衣',{...scene,mode:'takeoff'},'服装')
+     add('Aofie V2 · Scene Outfit',{...scene,region:'full',bottom:'briefs',locationSet:'neutral'},'Outfits')
+     add('Aofie V2 · Loose Crop Top',{...scene,mode:'takeoff'},'Outfits')
    }
-   add('Aofie V2 · 运动内衣',aofieStart,'服装')
-   add('Aofie V2 · 素模',studyStart,'人物')
-   add('Aofie V2 · 摄影棚',{...aofieStart,region:'full',mode:'walk',bottom:'leggings',locationSet:'neutral'},'人物')
+   add('Aofie V2 · Sports Bra',aofieStart,'Outfits')
+   add('Aofie V2 · Matte',studyStart,'Figures')
+   add('Aofie V2 · Studio',{...aofieStart,region:'full',mode:'walk',bottom:'leggings',locationSet:'neutral'},'Figures')
    if(milkEdition){
-     for(const key of ['luna','redux','sam'])add(torsoFigures[key]+' · 轻托',liftStudy(key),'人物')
+     for(const key of ['luna','redux','sam'])add(torsoFigures[key]+' · Light Support',liftStudy(key),'Figures')
      const dress={...milkStudy,mode:'takeoff',clothSolver:'nedo'}
      wear(dress,'satin')
-     add('Sam · NeDO 缎面裙起跳',dress,'服装')
-     if(hasPasties)add('Sam · Korisaki 大圆胸贴',{...milkStudy,mode:'rest',finish:'samSkin',pasties:'kWhiteFull',patchTint:'#ffffff'},'服装')
-     add('Sam · 同节奏往返',milkStudy,'动作')
-     add('Sam · 起跳',{...milkStudy,mode:'takeoff'},'动作')
-     add('Sam · 平躺前后移动',{...milkStudy,mode:'supine'},'动作')
-     add('Sam · 水平俯身',{...milkStudy,mode:'sample'},'动作')
+     add('Sam · NeDO Satin Dress Takeoff',dress,'Outfits')
+     if(hasPasties)add('Sam · Korisaki Large Round Pasties',{...milkStudy,mode:'rest',finish:'samSkin',pasties:'kWhiteFull',patchTint:'#ffffff'},'Outfits')
+     add('Sam · Matched Stroke',milkStudy,'Motion')
+     add('Sam · Takeoff',{...milkStudy,mode:'takeoff'},'Motion')
+     add('Sam · Supine Stroke',{...milkStudy,mode:'supine'},'Motion')
+     add('Sam · Horizontal Prone',{...milkStudy,mode:'sample'},'Motion')
    }
    if(p.TittyMagic){
      const magic=milkEdition?{...magicStudy,TittyMagic:{...milkStudy.TittyMagic,enabled:true}}:magicStudy
-     add('Aofie V2 · TittyMagic 起跳',magic,'实验')
-     add('Aofie V2 · TittyMagic 750% 起跳',{...magic,breastSize:750},'实验')
-     add('Aofie V2 · 平躺前后移动',{...magic,mode:'supine'},'动作')
+     add('Aofie V2 · TittyMagic Takeoff',magic,'Labs')
+     add('Aofie V2 · TittyMagic 750% Takeoff',{...magic,breastSize:750},'Labs')
+     add('Aofie V2 · Supine Stroke',{...magic,mode:'supine'},'Motion')
    }
-   add('Aofie V2 · 750% 素模',{...studyStart,breastSize:750},'实验')
-   add('Victoria · 平躺前后移动',supineStudy,'动作')
+   add('Aofie V2 · 750% Matte',{...studyStart,breastSize:750},'Labs')
+   add('Victoria · Supine Stroke',supineStudy,'Motion')
    if(!p.BreastControl){
-     add('Victoria · 柔软度 500% 起跳',rangeStudy,'实验')
-     add('Victoria · 柔软度 175% 起跳',softStudy,'实验')
+     add('Victoria · Softness 500% Takeoff',rangeStudy,'Labs')
+     add('Victoria · Softness 175% Takeoff',softStudy,'Labs')
    }
-   add('Victoria · 750% 静态俯身',gravityStudy,'实验')
-   add('Victoria · 750% 起跳',jumpStudy,'实验')
+   add('Victoria · 750% Static Prone',gravityStudy,'Labs')
+   add('Victoria · 750% Takeoff',jumpStudy,'Labs')
    for(const [figure,name] of Object.entries(characterNames)){
      if(figure==='aofie'||isTorsoOnly(figure))continue
-     add(name+' · 素模',{...galleryStart,figure},'人物')
+     add(name+' · Matte',{...galleryStart,figure},'Figures')
    }
-   add('原模型 · 水平俯身',localStart,'动作')
+   add('Default Model · Horizontal Prone',localStart,'Motion')
    for(const [name,values] of Object.entries(presets)){
-     const category=['Zero gravity','Soft tissue'].includes(name)?'实验':values.mode?'动作':'人物'
+     const category=['Zero gravity','Soft tissue'].includes(name)?'Labs':values.mode?'Motion':'Figures'
      add(presetLabels[name]??name,values,category)
    }
    for(const item of [...saved].reverse()){
      if(typeof item?.name!=='string'||!item.values)continue
-     add(item.name,item.values,'我的',null,()=>{
+     add(item.name,item.values,'Mine',null,()=>{
        const i=saved.indexOf(item)
        if(i<0)return false
        saved.splice(i,1)
        if(store())return true
        saved.splice(i,0,item)
-       status.textContent='本机存储不可用，删除失败'
+       status.textContent='Local storage unavailable; delete failed'
        return false
      })
    }
@@ -708,12 +708,12 @@ export function ui(p,change,apply,phone){
      saved.push({name,values:{...p}})
      if(!store()){
        saved.pop()
-       status.textContent='本机存储不可用，保存失败'
+       status.textContent='Local storage unavailable; save failed'
        return
      }
-     modal.close();notice('预设已保存')
+     modal.close();notice('Preset saved')
    }
-   open('预设')
+   open('Presets')
  }
  // A joint comparison mirrors the same input settings through the ordinary
  // change hooks, so mode and figure swaps rebuild just as they do in A.

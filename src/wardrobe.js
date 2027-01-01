@@ -1,18 +1,18 @@
 // Dimensions in centimetres. Support and compression are adjustable visual
 // presets, not measured material coefficients.
 export const outfits={
-  sport:    {id:1,name:'运动内衣',       color:'#246071',support:55,compression:48},
-  bra:      {id:2,name:'罩杯式文胸',color:'#993f63',support:43,compression:28},
-  lace:     {id:3,name:'蕾丝软杯文胸',    color:'#574276',support:24,compression:16},
-  leather:  {id:4,name:'皮质束带',       color:'#472b26',support:18,compression:36},
-  cross:    {id:5,name:'交叉束带', color:'#21222d',support:26,compression:42},
-  satin:    {id:6,name:'缎面连衣裙',      color:'#136860',support:13,compression:12,skirt:true},
-  fitted:   {id:7,name:'罗纹连衣裙',      color:'#883454',support:31,compression:37,skirt:true},
-  latex:    {id:8,name:'乳胶连体衣',       color:'#232438',support:39,compression:65},
-  bustier:  {id:9,name:'乳胶束身上衣',     color:'#851939',support:48,compression:61},
-  corset:   {id:10,name:'系带束身衣', color:'#433563',support:65,compression:72},
+  sport:    {id:1,name:'Sports Bra',       color:'#246071',support:55,compression:48},
+  bra:      {id:2,name:'Cupped Bra',       color:'#993f63',support:43,compression:28},
+  lace:     {id:3,name:'Lace Bralette',    color:'#574276',support:24,compression:16},
+  leather:  {id:4,name:'Leather Harness',  color:'#472b26',support:18,compression:36},
+  cross:    {id:5,name:'Cross Harness',    color:'#21222d',support:26,compression:42},
+  satin:    {id:6,name:'Satin Dress',      color:'#136860',support:13,compression:12,skirt:true},
+  fitted:   {id:7,name:'Ribbed Dress',     color:'#883454',support:31,compression:37,skirt:true},
+  latex:    {id:8,name:'Latex Bodysuit',   color:'#232438',support:39,compression:65},
+  bustier:  {id:9,name:'Latex Bustier',    color:'#851939',support:48,compression:61},
+  corset:   {id:10,name:'Laced Corset',    color:'#433563',support:65,compression:72},
   ...(globalThis.jiggleMaps?.outfit?{
-    aofie:{id:11,name:'Aofie · 宽松短上衣',color:'#ffffff',bottomColor:'#a1bf7a',support:9,compression:6,slack:.87}
+    aofie:{id:11,name:'Aofie · Loose Crop Top',color:'#ffffff',bottomColor:'#a1bf7a',support:9,compression:6,slack:.87}
   }:{})
 }
 export function wear(p,name){

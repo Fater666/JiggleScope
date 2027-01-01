@@ -71,7 +71,7 @@ if(study){
       globalThis.jiggleBoot=boot;
       ${skins?"globalThis.jiggleMaps=window.frameElement?.localMaps||{node:document.getElementById('surface-pack'),outfit:document.getElementById('outfit-pack'),pasties:document.getElementById('pasties-pack'),oil:document.getElementById('oil-pack')};":""}
       ${script}
-    }).catch(err=>{console.error(err);document.body.textContent='PhysX 加载失败 · '+err.message})
+    }).catch(err=>{console.error(err);document.body.textContent='Failed to load PhysX · '+err.message})
   })()`
 }
 
@@ -97,7 +97,7 @@ const favicon=read('src/icons/favicon.svg').toString('base64')
 let output=page
   .replace('<script>/*pwa*/</script>','')
   .replace(/<!-- site-icons -->[\s\S]*?<!-- \/site-icons -->/,`<link rel="icon" href="data:image/svg+xml;base64,${favicon}">`)
-  .replace('<html lang="zh-CN">','<html lang="zh-CN" data-milk>')
+  .replace('<html lang="en">','<html lang="en" data-milk>')
 
 if(skins){
   const skinPath=localTextures
@@ -146,14 +146,14 @@ const provenance=`<!-- Code: MIT License. Derived 3D geometry & bundled CC asset
      PetaZwega Milk Truck Arrival 2.1 (CC BY-NC) & Sam.10 (CC BY), SCAMP Breast Veins 1.1 (CC BY),
      Korisaki Pasties v2 (CC BY), SupaRioAmateur Geoshell Oily Skin (CC BY-NC-SA),
      Mango Moon Priestess (CC BY-NC-SA), Lox Aofie V2 (CC BY-NC-SA), MeshedVR PresetsPack.2 (CC BY).
-     ${localTextures?'Local private build with full local caches. Do not redistribute proprietary game files.':publicCC?'Public CC build (no proprietary game BC maps, commercial plugin masks, or BY-ND garments).':'Map-free build.'} -->\n`
+     ${localTextures?'Local build.':publicCC?'Public CC build.':'Map-free build.'} -->\n`
 output=output.replace('<!-- JiggleScope',provenance+'<!-- JiggleScope')
 
 if(localTextures){
   writeFileSync('JiggleScope-Textures.html',output)
   writeFileSync('JiggleScope-Luna.html',output
-    .replace('<html lang="zh-CN" data-milk>','<html lang="zh-CN" data-milk data-luna>')
-    .replace('<title>JiggleScope · 实时软组织与布料模拟</title>','<title>JiggleScope · Luna 轻托研究</title>'))
+    .replace('<html lang="en" data-milk>','<html lang="en" data-milk data-luna>')
+    .replace('<title>JiggleScope · Real-Time Soft Tissue &amp; Neural Cloth Simulator</title>','<title>JiggleScope · Luna Light Support Study</title>'))
   console.log('Built local full editions: JiggleScope-Textures.html, JiggleScope-Luna.html')
 }else if(volumeOnly){
   writeFileSync('JiggleScope-Volume.html',output)

@@ -28,7 +28,7 @@ export function componentTree(p,panels,{show,icon,slider}){
   const fold=node(null,'button','treeFold')
   fold.id='foldComponents'
   function foldLabel(){
-    fold.textContent=rows.some(r=>r.open&&!r.item.hidden)?'全部收起':'全部展开'
+    fold.textContent=rows.some(r=>r.open&&!r.item.hidden)?'Collapse All':'Expand All'
   }
   fold.onclick=()=>{
     const open=!rows.some(r=>r.open&&!r.item.hidden)
@@ -61,7 +61,7 @@ export function componentTree(p,panels,{show,icon,slider}){
       toggle.onclick=()=>set(!on())
       updates.push(()=>{
         toggle.setAttribute('aria-pressed',String(on()))
-        toggle.title=(on()?'关闭':'开启')+label
+        toggle.title=(on()?'Disable ':'Enable ')+label
       })
     }
     updates.push(()=>{
@@ -115,52 +115,52 @@ export function componentTree(p,panels,{show,icon,slider}){
     updates.push(()=>{if(p[id]>0)memory.set(key(),p[id])})
     return {on:()=>p[id]>0,set:on=>send(id,on?memory.get(key())??initial:0)}
   }
-  const skin=branch(root,'skin','皮肤',{symbol:'layers',open:true,value:()=>name('finish'),
+  const skin=branch(root,'skin','Skin',{symbol:'layers',open:true,value:()=>name('finish'),
     on:mapped,set:on=>send('finish',on?'samSkin':'hs')})
-  field(skin,'finish','材质',()=>!mapped())
+  field(skin,'finish','Material',()=>!mapped())
   if($('samOil')){
     const status=$('mapStatus')
     function oilLabel(){
       const label=status.textContent.split(' · ').pop()
-      return p.samOil&&(label==='精油加载中'||label==='精油载入失败')?label:'Geoshell'
+      return p.samOil&&(label==='Loading oil'||label==='Oil load failed')?label:'Geoshell'
     }
-    const oil=branch(skin,'oil','精油',{open:true,value:oilLabel,visible:mapped,...layer('samOil',75)})
+    const oil=branch(skin,'oil','Oil Sheen',{open:true,value:oilLabel,visible:mapped,...layer('samOil',75)})
     range(oil,'samOil')
     const summary=skin.querySelector('#nodeLabel-oil .treeValue')
     new MutationObserver(()=>{summary.textContent=oilLabel()}).observe(status,{childList:true})
   }
-  const veins=branch(skin,'veins','青筋',{visible:mapped,value:()=>name('samVeinStyle'),...layer('samVeins',samMapDefaults.samVeins)})
-  field(veins,'samVeinStyle','纹路')
+  const veins=branch(skin,'veins','Veins',{visible:mapped,value:()=>name('samVeinStyle'),...layer('samVeins',samMapDefaults.samVeins)})
+  field(veins,'samVeinStyle','Pattern')
   range(veins,'samVeins')
-  const maps=branch(skin,'maps','贴图与散射',{visible:()=>mapped()||p.finish==='hs'})
+  const maps=branch(skin,'maps','Maps & SSS',{visible:()=>mapped()||p.finish==='hs'})
   range(maps,'samGloss',mapped)
-  for(const [id,label] of [['samNormals','法线贴图'],['samDecal','躯干贴花'],['samMask','分区对照']])field(maps,id,label,mapped)
+  for(const [id,label] of [['samNormals','Normal map'],['samDecal','Torso decal'],['samMask','Zone mask']])field(maps,id,label,mapped)
   range(maps,'hsIntensity')
   range(maps,'hsRadius')
 
-  const cloth=branch(root,'cloth','服装',{symbol:'shirt',value:()=>outfits[p.garment]?.name,
+  const cloth=branch(root,'cloth','Clothing',{symbol:'shirt',value:()=>outfits[p.garment]?.name,
     on:()=>p.cloth,set:panels.toggleCloth})
-  field(cloth,'garment','上衣')
-  field(cloth,'tint','颜色',()=>p.cloth)
-  field(cloth,'clothSolver','布料求解器',()=>p.cloth)
+  field(cloth,'garment','Top')
+  field(cloth,'tint','Color',()=>p.cloth)
+  field(cloth,'clothSolver','Cloth solver',()=>p.cloth)
   for(const key of ['support','compression'])range(cloth,key,()=>p.cloth&&p.engine!=='physx')
-  field(cloth,'pasties','胸贴',()=>!$('pasties').closest('.patchRow').hidden)
-  more(cloth,'服装设置','clothes','garment')
+  field(cloth,'pasties','Pasties',()=>!$('pasties').closest('.patchRow').hidden)
+  more(cloth,'Clothing settings','clothes','garment')
 
-  const shape=branch(root,'shape','体型',{symbol:'body',value:()=>p.breastSize+'%'})
+  const shape=branch(root,'shape','Body',{symbol:'body',value:()=>p.breastSize+'%'})
   range(shape,'breastSize')
   for(const key of ['samShape','samFat'])range(shape,key,()=>p.figure==='sam')
   for(const key of ['sag','fullness','spacing'])range(shape,key,()=>p.engine!=='physx')
-  more(shape,'体型设置','body','breastSize')
+  more(shape,'Body settings','body','breastSize')
 
   // Muting motion switches to the neutral pose without pausing physics or
   // resetting the edited frequency as a fresh action selection would.
   const moving=()=>p.mode!=='rest'
   const motionKey=()=>p.figure+'/mode'
   updates.push(()=>{if(moving())memory.set(motionKey(),p.mode)})
-  const motion=branch(root,'motion','动作',{symbol:'walk',value:()=>name('mode'),on:moving,
+  const motion=branch(root,'motion','Motion',{symbol:'walk',value:()=>name('mode'),on:moving,
     set:on=>panels.mirror({mode:on?memory.get(motionKey())??'walk':'rest'})})
-  field(motion,'mode','动作类型')
+  field(motion,'mode','Motion type')
   const timed=()=>!['rest','manual','gyro','gravityPose','sit','treadmill'].includes(p.mode)
   range(motion,'speed',timed)
   range(motion,'amplitude',()=>timed()||p.mode==='sit')
@@ -169,27 +169,27 @@ export function componentTree(p,panels,{show,icon,slider}){
   range(motion,'heelHeight',()=>p.mode==='heels')
   range(motion,'beltSpeed',()=>p.mode==='treadmill')
   range(motion,'poseAngle',()=>p.mode==='gravityPose')
-  more(motion,'动作设置','motion','mode')
+  more(motion,'Motion settings','motion','mode')
 
-  const physics=branch(root,'physics','物理',{symbol:'activity',open:true,
-    value:()=>!p.personPhysics?'已冻结':p.engine==='physx'?'PhysX':'体积保持',
+  const physics=branch(root,'physics','Physics',{symbol:'activity',open:true,
+    value:()=>!p.personPhysics?'Frozen':p.engine==='physx'?'PhysX':'Volume',
     on:()=>p.personPhysics,set:personPhysics=>panels.mirror({personPhysics})})
-  const joints=branch(physics,'joint','关节',{visible:()=>!magic()})
+  const joints=branch(physics,'joint','Joints',{visible:()=>!magic()})
   for(const key of ['spring','damper','mass','targetRotationX','targetRotationY'])range(joints,'BreastControl-'+key)
-  more(joints,'关节设置','physics','BreastControl-spring')
+  more(joints,'Joint settings','physics','BreastControl-spring')
   const softId=()=>magic()?'tm-on':'BreastPhysicsMesh-on'
-  const soft=branch(physics,'soft','软体物理',{on:()=>$(softId()).checked,set:on=>send(softId(),on)})
+  const soft=branch(physics,'soft','Soft Physics',{on:()=>$(softId()).checked,set:on=>send(softId(),on)})
   for(const key of ['softVerticesCombinedSpring','softVerticesCombinedDamper','softVerticesMass']){
     range(soft,'BreastPhysicsMesh-'+key,()=>!magic())
   }
-  field(soft,'BreastPhysicsMesh-allowSelfCollision','自碰撞',()=>!magic())
+  field(soft,'BreastPhysicsMesh-allowSelfCollision','Self collision',()=>!magic())
   for(const key of ['fatK','fatD'])range(soft,'tm-'+key,magic)
-  more(soft,'软体与分区设置','physics',softId)
-  const solver=branch(physics,'solver','求解器')
-  field(solver,'engine','算法')
-  field(solver,'milkLock','锁定物理')
+  more(soft,'Soft & zone settings','physics',softId)
+  const solver=branch(physics,'solver','Solver')
+  field(solver,'engine','Engine')
+  field(solver,'milkLock','Lock physics')
   field(solver,'tm-enabled','TittyMagic')
-  more(solver,'物理设置','physics','engine')
+  more(solver,'Physics settings','physics','engine')
   function sync(){
     for(const update of updates)update()
     foldLabel()

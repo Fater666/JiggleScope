@@ -51,7 +51,7 @@ export function controls(studio,canvas,p,state,notice){
    const progress=removal.drag(y)
    meter.hidden=false
    meter.style.setProperty('--progress',progress*100+'%')
-   meter.textContent=progress===1?'松开脱下':'上下拖动 · '+Math.floor(100*progress)+'%'
+   meter.textContent=progress===1?'Release to remove':'Drag up or down · '+Math.floor(100*progress)+'%'
  }
  function dragDetail(a,e){
    const progress=dragPart(a.action,e.clientX-a.startX,e.clientY-a.startY,canvas.clientHeight)
@@ -60,10 +60,10 @@ export function controls(studio,canvas,p,state,notice){
      a.action.dx=delta.x
      a.action.dy=delta.y
    }
-   const hint={clasp:'横向滑动',strap:'向下或向外拖动',peel:'拖动揭下'}[a.action.kind]
+   const hint={clasp:'Slide sideways',strap:'Drag down or out',peel:'Drag to peel'}[a.action.kind]
    meter.hidden=false
    meter.style.setProperty('--progress',progress*100+'%')
-   meter.textContent=progress===1?'松开完成':hint+' · '+Math.floor(progress*100)+'%'
+   meter.textContent=progress===1?'Release to finish':hint+' · '+Math.floor(progress*100)+'%'
  }
  function finishDetail({kind,bit}){
    if(kind==='peel'){
@@ -73,10 +73,10 @@ export function controls(studio,canvas,p,state,notice){
        select.value=''
        select.dispatchEvent(new Event('input',{bubbles:true}))
      }
-     notice('已揭下胸贴')
+     notice('Pastie peeled off')
    }else{
      p.fit|=bit
-     notice(kind==='strap'?'肩带已滑落':'搭扣已解开')
+     notice(kind==='strap'?'Strap slipped off':'Clasp unfastened')
    }
  }
  const axis=new V(0,0,1)
@@ -106,19 +106,19 @@ export function controls(studio,canvas,p,state,notice){
      if(!worn&&!(tool==='remove'&&p.region!=='butt'&&p.pasties)){
        if(!document.body.classList.contains('compact'))document.getElementById('wardrobe').click()
        else if(document.body.dataset.panel!=='clothes')document.querySelector('#dock [data-panel=clothes]').click()
-       notice(tool==='remove'?'请先选择服装或胸贴':'请先选择服装')
+       notice(tool==='remove'?'Select a garment or pasties first':'Select a garment first')
      }else if(tool==='remove'){
-       const id=p.region==='butt'?0:outfit(p)?.id,hints=['上下拖动布料']
-       if(hasClasp(id))hints.unshift('横向滑动金色搭扣')
-       if(hasStraps(id))hints.push('向下拖动肩带')
-       notice(worn?hints.join(' · '):'拖动任一胸贴即可揭下')
+       const id=p.region==='butt'?0:outfit(p)?.id,hints=['Drag fabric up or down']
+       if(hasClasp(id))hints.unshift('Slide gold clasp sideways')
+       if(hasStraps(id))hints.push('Drag straps downward')
+       notice(worn?hints.join(' · '):'Drag either pastie to peel it off')
      }
-     else notice(tool==='slide'?'拖动布料移位，松开后自然滑动':'向外拖动，在「服装」中调节拉起距离。按 7 切换到滑动布料。')
+     else notice(tool==='slide'?'Drag fabric to shift it; release to let it slide naturally':'Drag outward and adjust Pull Distance under Clothing. Press 7 to slide cloth.')
      return
    }
-   const hints={orbit:'拖动旋转模型 · 右键拖动环视 · F 重置视角',grab:'拖动抓取 · 按住 Shift 固定 · Esc 松开',move:'拖动平移 · 按住 Shift 旋转 · 滚轮调节远近',press:'长按施压 · 滚轮调节深度',hand:'长按抓握 · 滚轮弯曲手指 · 按住 Shift 松开可固定'}
+   const hints={orbit:'Drag to rotate model · Right-drag to orbit · F to reset view',grab:'Drag to grab · Hold Shift to pin · Esc to release',move:'Drag to pan · Hold Shift to rotate · Scroll for depth',press:'Hold to press · Scroll to adjust depth',hand:'Hold to squeeze · Scroll to curl fingers · Hold Shift on release to pin'}
    if(document.body.classList.contains('compact')){
-     notice(translate?'拖动平移 · 用 ± 调节远近':['hand','press','grab'].includes(tool)?'点按图钉固定 · 点按 × 松开':'双指环视或缩放')
+     notice(translate?'Drag to pan · Use ± for depth':['hand','press','grab'].includes(tool)?'Tap pin to lock · Tap × to release':'Two fingers to orbit or zoom')
      return
    }
    if(tool==='hand'){
@@ -158,8 +158,8 @@ export function controls(studio,canvas,p,state,notice){
          if(near?.action){hit=near;break}
        }
      }
-     if(!hit){notice(details?'请从布料或露出的胸贴上开始拖动':'请从布料上开始拖动');return}
-     if(state.paused){notice('请先恢复模拟再抓取布料');return}
+     if(!hit){notice(details?'Start dragging on fabric or an exposed pastie':'Start dragging on fabric');return}
+     if(state.paused){notice('Resume simulation before grabbing cloth');return}
      latched.length=0
      let grip
      if(hit.action){
@@ -181,10 +181,10 @@ export function controls(studio,canvas,p,state,notice){
    }else if(!['move','orbit','camera'].includes(mode)){
      const hit=studio.hit(e)
      if(!hit||(!hit.attached&&(hit.lower?hit.point.z>-5:hit.point.z<(state.bodies[0]?.sets?0:6)))){
-       notice('请在软组织区域内操作');return
+       notice('Click inside the soft-tissue area');return
      }
      const match=nearestTissue(hit,hit.lower?state.lower:state.bodies)
-     if(!match){notice('请靠近软组织中心再试');return}
+     if(!match){notice('Try closer to the center of the soft tissue');return}
      const {side,body:b,index}=match
      Object.assign(entry,hit,{at:hit.point.clone(),side,anchor:Array.from(b.rest.slice(index,index+3)),offset:new V().fromArray(b.x,index).sub(hit.point)})
    }
@@ -259,7 +259,7 @@ export function controls(studio,canvas,p,state,notice){
    if(a?.mode==='hand'){
      if((e.shiftKey||pinned)&&e.type==='pointerup'){
        latched.push(a)
-       notice(e.pointerType==='touch'?'已固定抓握 · 点按 × 松开':'已固定抓握 · 按 Esc 松开')
+       notice(e.pointerType==='touch'?'Grip pinned · Tap × to release':'Grip pinned · Press Esc to release')
      }else releasing=a
    }
    pointers.delete(e.pointerId);hover=null
@@ -293,7 +293,7 @@ export function controls(studio,canvas,p,state,notice){
          garment.value=lower?'none':''
          garment.dispatchEvent(new Event('input',{bubbles:true}))
          choose(p.pasties?'remove':'orbit')
-         notice(p.pasties?'已脱下服装，拖动胸贴即可逐个揭下':'已脱下服装，可在「服装」中重新选择')
+         notice(p.pasties?'Garment removed — drag pasties to peel them individually':'Garment removed — select another in Outfit')
        }
        return list
      }

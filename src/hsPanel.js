@@ -16,14 +16,14 @@ export function skinPanel(p,resetControl,sync){
   const marker=document.createComment('finish')
   wrapper.before(marker)
   const maps=!!globalThis.jiggleMaps
-  const options=[new Option(maps?'暖色素模 · HS':'皮肤 · HS 散射','hs')]
-  options[0].title='屏幕空间次表面散射皮肤材质'
-  if(maps)options.push(new Option('Sam 贴图 · HS','samSkin'))
+  const options=[new Option(maps?'Warm Matte · HS':'Skin · HS SSS','hs')]
+  options[0].title='Screen-space subsurface scattering skin material'
+  if(maps)options.push(new Option('Sam Skin · HS','samSkin'))
   for(const option of options)select.add(option,1)
   const box=document.createElement('div')
   box.id='skinStudy'
-  box.innerHTML=`<div class="row"><label for="finish">材质</label></div>
-    <details id="skinTune" hidden><summary><span>散射设置</span>${maps?'<span id="mapStatus" hidden>贴图加载中</span>':''}</summary><div></div></details>`
+  box.innerHTML=`<div class="row"><label for="finish">Material</label></div>
+    <details id="skinTune" hidden><summary><span>SSS Settings</span>${maps?'<span id="mapStatus" hidden>Loading maps</span>':''}</summary><div></div></details>`
   const home=box.firstElementChild,tune=box.querySelector('details')
   const summary=tune.querySelector('span'),status=tune.querySelector('#mapStatus')
   document.getElementById('solverInfo').before(box)
@@ -39,33 +39,33 @@ export function skinPanel(p,resetControl,sync){
     tune.querySelector('div').append(row)
     widgets.push({key,row,el,out,max,step,reset})
   }
-  const sliders=[['hsIntensity','强度',1,.01],['hsRadius','滤镜半径',6,.1]]
+  const sliders=[['hsIntensity','Intensity',1,.01],['hsRadius','Blur radius',6,.1]]
   if(maps){
-    sliders.push(['samGloss','润泽度',1,.0000001])
-    if(globalThis.jiggleMaps.oil)sliders.push(['samOil','精油强度',samOilMax,1])
-    sliders.push(['samVeins','青筋强度',samVeinMax,1])
+    sliders.push(['samGloss','Gloss',1,.0000001])
+    if(globalThis.jiggleMaps.oil)sliders.push(['samOil','Oil sheen',samOilMax,1])
+    sliders.push(['samVeins','Vein opacity',samVeinMax,1])
   }
   for(const [key,title,max,step] of sliders){
     const row=document.createElement('div')
     if(key==='samVeins'){
       const choice=document.createElement('div')
       choice.className='row veinStyle'
-      choice.innerHTML='<label for="samVeinStyle">青筋纹路</label><select id="samVeinStyle"></select>'
+      choice.innerHTML='<label for="samVeinStyle">Vein pattern</label><select id="samVeinStyle"></select>'
       const style=choice.querySelector('select')
       for(let i=1;i<=samVeinStyles;i++)style.add(new Option('SCAMP '+String(i).padStart(2,'0'),i))
-      bind(choice,style,'青筋纹路')
+      bind(choice,style,'Vein pattern')
     }
-    const label=Object.hasOwn(hsDefaults,key)?'散射'+title:title
+    const label=Object.hasOwn(hsDefaults,key)?'SSS '+title:title
     row.className='setting'
     row.innerHTML=`<div><label for="${key}">${title}</label><output id="val-${key}" for="${key}"></output></div>
       <input type="range" min="0" max="${max}" step="${step}" id="${key}" aria-label="${label}">`
     bind(row,row.querySelector('input'),label,row.querySelector('output'),max,step)
   }
-  if(maps)for(const [key,title] of [['samDecal','躯干贴花'],['samNormals','法线贴图'],['samMask','分区对照']]){
+  if(maps)for(const [key,title] of [['samDecal','Torso decal'],['samNormals','Normal map'],['samMask','Zone mask']]){
     const row=document.createElement('div')
     row.className='mapCheck'
     row.innerHTML=`<label><input type="checkbox" id="${key}">${title}</label>`
-    if(key==='samMask')row.title='用原插件的分区遮罩对比散射效果'
+    if(key==='samMask')row.title='Compare subsurface scattering using the original plugin zone mask'
     bind(row,row.querySelector('input'),title)
   }
   return ()=>{
@@ -77,7 +77,7 @@ export function skinPanel(p,resetControl,sync){
     const mapped=maps&&p.finish==='samSkin'
     tune.hidden=!mapped&&p.finish!=='hs'
     if(status)status.hidden=!mapped
-    summary.textContent=mapped?'贴图与散射':'散射设置'
+    summary.textContent=mapped?'Maps & SSS':'SSS Settings'
     for(const {key,row,el,out,max,step,reset} of widgets){
       const value=p[key]??defaults[key]
       row.hidden=!mapped&&Object.hasOwn(samMapDefaults,key)

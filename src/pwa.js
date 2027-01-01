@@ -6,7 +6,7 @@
   const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||
     (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
   let deferred,installed=false,ready=false
-  let status='正在准备离线使用…'
+  let status='Preparing offline access…'
   function visibility(){
     button.hidden=installed||standalone.matches||navigator.standalone===true
   }
@@ -18,20 +18,20 @@
       label.textContent=status
       label.classList.toggle('ready',ready)
     }
-    button.title=ready?'安装 JiggleScope · 已可离线使用':'安装 JiggleScope'
+    button.title=ready?'Install JiggleScope · Ready for offline use':'Install JiggleScope'
   }
   function instructions(){
-    modal.querySelector('h2').textContent='安装 JiggleScope'
+    modal.querySelector('h2').textContent='Install JiggleScope'
     const steps=ios
-      ? '在 <strong>Safari</strong> 中打开此页，依次选择<strong>分享</strong>、<strong>添加到主屏幕</strong>、<strong>添加</strong>。如果出现<strong>作为网页 App 打开</strong>，请保持开启。'
+      ? 'Open this page in <strong>Safari</strong>, then choose <strong>Share</strong>, <strong>Add to Home Screen</strong>, and <strong>Add</strong>. Keep <strong>Open as Web App</strong> enabled if shown.'
       : /Android/.test(navigator.userAgent)
-      ? '在 <strong>Chrome</strong> 中打开此页，点按 <strong>⋮</strong>，选择<strong>添加到主屏幕</strong>或<strong>安装应用</strong>并确认。'
-      : '在 Chrome 或 Edge 的地址栏或菜单中选择<strong>安装</strong>。若未找到，请检查是否已安装 JiggleScope。'
-    article.innerHTML='<p id="installStatus" role="status"></p><p>'+steps+'</p><p>安装后，请联网打开一次 JiggleScope，以便在本机保存离线版本。</p>'
+      ? 'Open this page in <strong>Chrome</strong>, tap <strong>⋮</strong>, choose <strong>Add to Home screen</strong> or <strong>Install app</strong>, and confirm.'
+      : 'Choose <strong>Install</strong> from the address bar or menu in Chrome or Edge. If missing, check whether JiggleScope is already installed.'
+    article.innerHTML='<p id="installStatus" role="status"></p><p>'+steps+'</p><p>After installing, open JiggleScope once while online to cache the offline copy on this device.</p>'
     if(deferred){
       const confirm=document.createElement('button')
       confirm.className='box selected'
-      confirm.textContent='安装应用'
+      confirm.textContent='Install App'
       confirm.onclick=install
       article.append(confirm)
     }
@@ -80,17 +80,17 @@
       }
       await navigator.serviceWorker.ready
       ready=true
-      status='已可离线使用'
+      status='Ready for offline use'
     }catch(error){
       console.warn('JiggleScope offline setup',error)
-      status='暂时无法离线使用。请联网后在非隐私窗口通过 HTTPS 重新打开。'
+      status='Offline use unavailable. Reopen over HTTPS in a non-private window while online.'
     }
     updateStatus()
     if(ready&&!firstVisit&&navigator.onLine)return
     const label=document.createElement('div')
     label.id='offlineNotice'
     label.role='status'
-    label.textContent=ready&&!navigator.onLine?'正在离线运行':status
+    label.textContent=ready&&!navigator.onLine?'Running offline':status
     document.body.append(label)
     setTimeout(()=>label.remove(),ready?3000:6500)
   }

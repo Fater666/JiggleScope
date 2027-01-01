@@ -1,6 +1,6 @@
 import {ranges,usesVam} from './settings.js'
 import {editNumber,rangePosition,setControl} from './parameterDefaults.js'
-import {sectionNames} from './labelsZh.js'
+import {sectionNames} from './labels.js'
 import {componentTree} from './componentTree.js'
 
 const $=id=>document.getElementById(id)
@@ -10,7 +10,7 @@ const el=(tag,cls='',text='')=>{
   n.textContent=text
   return n
 }
-const labels={components:'组件',quick:'常用',body:'体型',clothes:'服装',physics:'物理',scene:'场景',tools:'工具',motion:'动作',all:'全部参数'}
+const labels={components:'Parts',quick:'Quick',body:'Body',clothes:'Outfit',physics:'Physics',scene:'Scene',tools:'Tools',motion:'Motion',all:'All Params'}
 const sections={
   Motion:'motion','Butt geometry':'body',Character:'body','Face & hair':'body',Geometry:'body',Anatomy:'body',Pelvis:'body',
   Clothing:'clothes','Lower clothing':'clothes','Tissue properties':'physics','Butt tissue':'physics',
@@ -20,9 +20,9 @@ const joint='BreastControl-'
 const angles=[joint+'targetRotationX',joint+'targetRotationY']
 const response=[joint+'spring',joint+'damper']
 const common=[
-  ['动作',['speed','amplitude','freq','sway']],
-  ['体型与服装',['breastSize','support','peerSupport','compression','taut','folds','sag','fullness','depth','spacing','roundness','height','asym','samShape','samFat']],
-  ['物理响应',[...response,...angles,joint+'mass',joint+'positionSpringZ',joint+'positionDamperZ','gravity','keyLight','fillLight']]
+  ['Motion',['speed','amplitude','freq','sway']],
+  ['Body & Outfit',['breastSize','support','peerSupport','compression','taut','folds','sag','fullness','depth','spacing','roundness','height','asym','samShape','samFat']],
+  ['Physics Response',[...response,...angles,joint+'mass',joint+'positionSpringZ',joint+'positionDamperZ','gravity','keyLight','fillLight']]
 ]
 const defaultPins=['speed','amplitude','breastSize','support',...response]
 const favoritesKey='jigglelab-ux-preview:favorites:1'
@@ -34,7 +34,7 @@ function favorites(){
   return new Set(defaultPins)
 }
 const shapeKeys=['sag','fullness','size','depth','roundness','spacing','height','asym']
-const fieldNames={breastSize:'胸部大小',[response[0]]:'回弹力度',[response[1]]:'阻尼',peerSupport:'B 侧承托',samShape:'胸形',samFat:'体脂'}
+const fieldNames={breastSize:'Breast Size',[response[0]]:'Rebound',[response[1]]:'Damper',peerSupport:'B Support',samShape:'Breast Shape',samFat:'Body Fat'}
 function nameOf(source){
   return fieldNames[source.id]||source.getAttribute('aria-label')||source.labels?.[0]?.textContent.trim()||source.id
 }
@@ -55,7 +55,7 @@ function shortcut(id,icon,prefix='quick'){
   const reset=document.querySelector('[data-reset-for="'+id+'"]')
   const button=el('button','shortcutReset')
   icon(button,'reset')
-  button.title='重置'+name
+  button.title='Reset '+name
   button.setAttribute('aria-label',button.title)
   button.onclick=()=>reset?.click()
   line.append(label,value,button)
@@ -78,7 +78,7 @@ function shortcut(id,icon,prefix='quick'){
     input.setAttribute('aria-valuetext',value.textContent)
     button.hidden=!reset||reset.disabled
     if(source.title)row.title=source.title
-    if(id==='support')label.textContent=document.body.classList.contains('supportPair')?'A 侧承托':name
+    if(id==='support')label.textContent=document.body.classList.contains('supportPair')?'A Support':name
   }}
 }
 
@@ -98,7 +98,7 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
     return b
   }
   const nav=el('div','benchNav'),foot=el('div','benchFoot')
-  nav.setAttribute('aria-label','参数分类')
+  nav.setAttribute('aria-label','Parameter categories')
   nav.setAttribute('role','group')
   settings.before(nav)
   settings.after(foot)
@@ -106,23 +106,23 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
   const tabs=['quick','body','clothes','physics','scene','tools']
   if(globalThis.jiggleMaps)tabs.unshift('components')
   for(const key of tabs)nav.append(button('page-'+key,labels[key],()=>show(key)))
-  nav.append(button('findParam','搜索参数（/）',search,'search',''))
-  const undo=button('undoParam','撤销上次调参（Ctrl + Z）',()=>restore(past,future),'undo','')
-  const redo=button('redoParam','重做（Ctrl + Shift + Z）',()=>restore(future,past),'redo','')
+  nav.append(button('findParam','Search parameters (/)',search,'search',''))
+  const undo=button('undoParam','Undo (Ctrl + Z)',()=>restore(past,future),'undo','')
+  const redo=button('redoParam','Redo (Ctrl + Shift + Z)',()=>restore(future,past),'redo','')
   $('defaults').before(undo,redo)
-  const all=button('allParams','全部参数',()=>show(current==='all'?'quick':'all'),'settings')
-  const prefs=button('chooseParams','自选常用',choosePins,'bookmark')
-  const resetPage=button('resetPage','重置本页',resetVisible,'reset')
+  const all=button('allParams','All Params',()=>show(current==='all'?'quick':'all'),'settings')
+  const prefs=button('chooseParams','Customize',choosePins,'bookmark')
+  const resetPage=button('resetPage','Reset Tab',resetVisible,'reset')
   foot.append(all,prefs,resetPage)
-  const save=button('savePreset','保存预设',()=>{
+  const save=button('savePreset','Save Preset',()=>{
     $('presets').click()
     $('presetMenu')?.querySelector('input[name=presetName]')?.focus()
   },'bookmark')
   $('presets').after(save)
-  const compare=button('compareEntry','对比与录像',()=>{
+  const compare=button('compareEntry','Compare & Record',()=>{
     show('tools')
     $('output').open=true
-  },'expand','对比')
+  },'expand','Compare')
   $('wardrobe').before(compare)
 
   const quick=el('section','quick')
@@ -145,7 +145,7 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
   const byBody=el('div','benchAngles')
   byBody.dataset.page='body'
   geometry.after(byBody)
-  byBody.append(el('h3','','关节角度'))
+  byBody.append(el('h3','','Joint Angles'))
   const angleRows=angles.map(id=>shortcut(id,icon))
   byBody.append(...angleRows.map(item=>item.row))
   if($('samControls')){
@@ -160,21 +160,21 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
     $('graphics').before(skin)
   }
   const modeGroup=group('Motion')
-  const back=button('backToQuick','常用动作',()=>show('quick'),'prev')
+  const back=button('backToQuick','Quick Motion',()=>show('quick'),'prev')
   back.dataset.page='motion'
   modeGroup.before(back)
   // The existing schema decides which sections are present and what each
   // model accepts. Keep native inputs and all delegated listeners in settings.
-  const modeNames={rest:['静止','body'],walk:['行走','walk'],run:['跑步','activity'],takeoff:['起跳','jump'],groove:['律动','paths']}
+  const modeNames={rest:['Rest','body'],walk:['Walk','walk'],run:['Run','activity'],takeoff:['Jump','jump'],groove:['Groove','paths']}
   const actionBar=el('div','motionList')
   for(const [id,[name,symbol]] of Object.entries(modeNames)){
     const b=button('move-'+id,name,()=>setControl($('mode'),id),symbol)
     b.dataset.motion=id
     actionBar.append(b)
   }
-  const more=button('allMotion','更多动作',()=>show('motion'),null,'更多 ›')
-  const wardrobe=button('chooseWardrobe','选择服装',()=>show('clothes'))
-  const adjust=button('morePhysics','物理细调',()=>show('physics'),null,'')
+  const more=button('allMotion','More motions',()=>show('motion'),null,'More ›')
+  const wardrobe=button('chooseWardrobe','Choose outfit',()=>show('clothes'))
+  const adjust=button('morePhysics','Physics tuning',()=>show('physics'),null,'')
   const quickGroups=common.map(([name,keys],i)=>{
     const container=el('section','quickSection'),head=el('div','quickHeading')
     head.append(el('h3','',name),[more,wardrobe,adjust][i])
@@ -189,13 +189,13 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
   function hint(before,page,label){
     const row=el('div','engineHint')
     row.dataset.page=page
-    row.append(el('span','',label),button('useLab-'+page,'切换到体积保持',()=>setControl($('engine'),'lab'),null,'切换到体积保持'))
+    row.append(el('span','',label),button('useLab-'+page,'Switch to Volume',()=>setControl($('engine'),'lab'),null,'Use Volume'))
     before.before(row)
     engineHints.push(row)
   }
-  hint(sizing,'body','调节下垂、饱满度与几何形状')
-  hint(group('Clothing'),'clothes','调节承托与压紧程度')
-  const physicsHeading=el('h3','fieldTitle','胸部形态')
+  hint(sizing,'body','Adjust sag, fullness & geometry')
+  hint(group('Clothing'),'clothes','Adjust support & compression')
+  const physicsHeading=el('h3','fieldTitle','Chest Shape')
   physicsHeading.dataset.page='body'
   size.before(physicsHeading)
   const tree=globalThis.jiggleMaps?componentTree(p,panels,{show,icon,slider:id=>shortcut(id,icon,'component')}):null
@@ -214,7 +214,7 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
   }
   function updateQuick(){
     const activeMode=$('mode').selectedOptions[0]
-    more.textContent=modeNames[p.mode]?'更多 ›':(activeMode?.text||'更多')+' ›'
+    more.textContent=modeNames[p.mode]?'More ›':(activeMode?.text||'More')+' ›'
     for(const b of actionBar.children){
       const option=$('mode').querySelector('option[value="'+b.dataset.motion+'"]')
       b.hidden=!option||option.disabled||option.parentElement.disabled||option.hidden
@@ -223,7 +223,7 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
     const bottom=p.region==='butt'
     wardrobe.textContent=$(bottom?'bottom':'garment').selectedOptions[0]?.text+' ›'
     wardrobe.hidden=$(bottom?'bottom':'garment').closest('.paramChoice').hidden
-    adjust.textContent=usesVam(p)?(p.TittyMagic?.enabled?'TittyMagic':p.engine==='physx'?'PhysX':'体积保持')+' ›':'微调 ›'
+    adjust.textContent=usesVam(p)?(p.TittyMagic?.enabled?'TittyMagic':p.engine==='physx'?'PhysX':'Volume')+' ›':'Tune ›'
     for(const [i,{container,entries}] of quickGroups.entries()){
       let any=false
       for(const [key,item] of entries){
@@ -342,7 +342,7 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
         if(source?.type==='range'&&source.id!=='peerSupport')control.click()
       }
     }finally{dragging=false}
-    notice('已重置本页滑杆')
+    notice('Reset sliders on this tab')
   }
 
   function popup(title){
@@ -353,7 +353,7 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
     return {article,open:()=>d.showModal(),close:()=>d.close()}
   }
   function choosePins(){
-    const {article,open,close}=popup('自选常用参数')
+    const {article,open,close}=popup('Customize Quick Controls')
     const options=el('div','pinOptions')
     for(const [label,keys] of common){
       options.append(el('h3','',label))
@@ -369,11 +369,11 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
       }
     }
     const actions=el('div','pinActions')
-    actions.append(button('resetPins','恢复推荐项',()=>{
+    actions.append(button('resetPins','Defaults',()=>{
       for(const input of options.querySelectorAll('input'))input.checked=defaultPins.includes(input.value)
-    }),button('applyPins','完成',()=>{
+    }),button('applyPins','Done',()=>{
       pins=new Set([...options.querySelectorAll('input:checked')].map(n=>n.value))
-      try{localStorage.setItem(favoritesKey,JSON.stringify([...pins]))}catch{notice('常用项仅本次有效')}
+      try{localStorage.setItem(favoritesKey,JSON.stringify([...pins]))}catch{notice('Favorites apply to this session only')}
       close()
       show('quick')
     }))
@@ -393,11 +393,11 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
     })
   }
   function search(){
-    const {article,open,close}=popup('搜索参数')
+    const {article,open,close}=popup('Search Parameters')
     const input=el('input','paramSearch'),results=el('div','paramResults')
     input.type='search'
-    input.placeholder='搜索参数或服装款式'
-    input.setAttribute('aria-label','搜索参数或服装款式')
+    input.placeholder='Search parameters or outfits'
+    input.setAttribute('aria-label','Search parameters or outfits')
     function render(){
       results.replaceChildren()
       const word=input.value.trim().toLowerCase()
@@ -415,7 +415,7 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
         row.onclick=()=>{close();show(page,source)}
         results.append(row)
       }
-      if(!results.children.length)results.append(el('p','','当前人物与模式没有匹配的参数'))
+      if(!results.children.length)results.append(el('p','','No matching parameters for this figure and mode'))
     }
     input.oninput=render
     input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)results.querySelector('button')?.click()}

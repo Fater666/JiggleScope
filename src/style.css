@@ -1,7 +1,7 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark;--mint:#55e5c7;--border:#ffffff18;--muted:#95a2b2;--edge:24px;--panel:336px}
 [hidden]{display:none!important}
-body{margin:0;background:#0c1016;color:#f1f5fa;font:600 14px Manrope,"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;overflow:hidden;user-select:none}
+body{margin:0;background:#0c1016;color:#f1f5fa;font:600 14px Manrope,system-ui,-apple-system,sans-serif;overflow:hidden;user-select:none}
 button,select,input{color:inherit;background:none;font:inherit;border:none;cursor:pointer;margin:0}
 button,header,.logo,.row,.box,.select,.legend,#live,summary,.setting>div,.saved{display:flex;align-items:center}
 button{justify-content:center;border-radius:9px;width:36px;height:36px;padding:0;transition:background .15s;color:#a9b4c4}

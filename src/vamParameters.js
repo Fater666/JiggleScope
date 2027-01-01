@@ -5,47 +5,47 @@ import {isTorsoOnly} from './figureLibrary.js'
 import {looks} from './vamLooksData.js'
 import {vamNodes} from './vamNodesData.js'
 
-// key: [Chinese label, VaM panel name, default, min, max, step, units]
+// key: [Display label, VaM panel name, default, min, max, step, units]
 export const jointFields={
-  mass:['质量','Mass',.4,.01,3,.001,'kg'],
-  centerOfGravityPercent:['重心','Center Of Gravity',.7,0,1,.01],
-  spring:['弹簧','Spring',30,0,100,.1],
-  damper:['阻尼','Damper',.4,0,5,.01],
-  positionSpringZ:['前后弹簧','In/Out Spring',500,0,1000,1],
-  positionDamperZ:['前后阻尼','In/Out Damper',5,0,50,.1],
-  targetRotationX:['上下目标角','Up/Down Angle Target',5,-20,20,.1,'°'],
-  targetRotationY:['左右目标角','Right/Left Angle Target',0,-20,20,.1,'°']
+  mass:['Mass','Mass',.4,.01,3,.001,'kg'],
+  centerOfGravityPercent:['Center of Gravity','Center Of Gravity',.7,0,1,.01],
+  spring:['Spring','Spring',30,0,100,.1],
+  damper:['Damper','Damper',.4,0,5,.01],
+  positionSpringZ:['In/Out Spring','In/Out Spring',500,0,1000,1],
+  positionDamperZ:['In/Out Damper','In/Out Damper',5,0,50,.1],
+  targetRotationX:['Up/Down Target','Up/Down Angle Target',5,-20,20,.1,'°'],
+  targetRotationY:['L/R Target','Right/Left Angle Target',0,-20,20,.1,'°']
 }
 export const meshFields={
-  on:['软体物理','Soft Physics Enabled',true],
-  allowSelfCollision:['软体自碰撞','Breast Soft Physics Self Collide',true],
-  softVerticesCombinedSpring:['软体弹簧','Fat Spring',150,0,500,.1],
-  softVerticesCombinedDamper:['软体阻尼','Fat Damper',2,0,10,.01],
-  softVerticesMass:['软体质量','Fat Mass',.14,.001,1,.001,'kg'],
-  softVerticesDistanceLimit:['距离上限','Fat Distance Limit',.03,0,.1,.001,'m'],
-  softVerticesUseAutoColliderRadius:['自动碰撞半径','Auto Fat Collider Radius',true],
-  softVerticesColliderRadius:['碰撞半径','Fat Collider Radius',.03778286,.001,.1,.001,'m'],
-  softVerticesBackForce:['反作用力','Fat Back Force',2,0,100,.01],
-  softVerticesBackForceThresholdDistance:['反力阈值','Fat Back Force Threshold',0,0,.1,.001,'m'],
-  softVerticesBackForceMaxForce:['最大反作用力','Fat Back Force Max Force',2,0,100,.01]
+  on:['Soft Physics','Soft Physics Enabled',true],
+  allowSelfCollision:['Soft Self Collide','Breast Soft Physics Self Collide',true],
+  softVerticesCombinedSpring:['Soft Spring','Fat Spring',150,0,500,.1],
+  softVerticesCombinedDamper:['Soft Damper','Fat Damper',2,0,10,.01],
+  softVerticesMass:['Soft Mass','Fat Mass',.14,.001,1,.001,'kg'],
+  softVerticesDistanceLimit:['Distance Limit','Fat Distance Limit',.03,0,.1,.001,'m'],
+  softVerticesUseAutoColliderRadius:['Auto Collider Radius','Auto Fat Collider Radius',true],
+  softVerticesColliderRadius:['Collider Radius','Fat Collider Radius',.03778286,.001,.1,.001,'m'],
+  softVerticesBackForce:['Back Force','Fat Back Force',2,0,100,.01],
+  softVerticesBackForceThresholdDistance:['Force Threshold','Fat Back Force Threshold',0,0,.1,.001,'m'],
+  softVerticesBackForceMaxForce:['Max Back Force','Fat Back Force Max Force',2,0,100,.01]
 }
-const groups=[['主体','Main'],['外圈','Outer'],['乳晕','Areola'],['末端','Nipple']]
-for(const [n,[name,english]] of groups.entries()){
-  for(const [type,title,value] of [['Spring','弹簧',[1,1,2,3][n]],['Damper','阻尼',[1,1,4,6][n]]]){
-    meshFields['group'+'ABCD'[n]+type+'Multiplier']=[name+title+'倍率',english+' '+type+' Multiplier',value,0,10,.01]
+const groups=['Main','Outer','Areola','Nipple']
+for(const [n,english] of groups.entries()){
+  for(const [type,value] of [['Spring',[1,1,2,3][n]],['Damper',[1,1,4,6][n]]]){
+    meshFields['group'+'ABCD'[n]+type+'Multiplier']=[english+' '+type,english+' '+type+' Multiplier',value,0,10,.01]
   }
 }
 export const blocks={BreastControl:jointFields,BreastPhysicsMesh:meshFields}
 export const completeBlocks={
   BreastControl:{...jointFields,
-    positionSpringX:['横向弹簧','Position Spring X',0,0,1000,1],
-    positionSpringY:['纵向弹簧','Position Spring Y',0,0,1000,1],
-    positionDamperX:['横向阻尼','Position Damper X',0,0,50,.1],
-    positionDamperY:['纵向阻尼','Position Damper Y',0,0,50,.1],
-    targetRotationZ:['扭转目标角','Roll Target',0,-20,20,.1,'°']},
+    positionSpringX:['L/R Spring','Position Spring X',0,0,1000,1],
+    positionSpringY:['Up/Down Spring','Position Spring Y',0,0,1000,1],
+    positionDamperX:['L/R Damper','Position Damper X',0,0,50,.1],
+    positionDamperY:['Up/Down Damper','Position Damper Y',0,0,50,.1],
+    targetRotationZ:['Roll Target','Roll Target',0,-20,20,.1,'°']},
   BreastPhysicsMesh:{...meshFields,
-    softVerticesColliderAdditionalNormalOffset:['法线附加偏移','Additional Normal Offset',0,-.05,.05,.0001,'m']},
-  geometry:{useAuxBreastColliders:['辅助碰撞器','Use Auxiliary Breast Colliders',false]}
+    softVerticesColliderAdditionalNormalOffset:['Normal Offset','Additional Normal Offset',0,-.05,.05,.0001,'m']},
+  geometry:{useAuxBreastColliders:['Aux Colliders','Use Auxiliary Breast Colliders',false]}
 }
 // Older gallery figures use the locked Milk Truck reference for field
 // resets. The two imported appearances each supply their own full preset.

@@ -112,7 +112,7 @@ async function check(disableGPU){
     assert.equal((await state()).status,'idle')
     assert.equal((await state()).steps,0)
     await el('presets').click()
-    await page.getByRole('button',{name:'Sam · NeDO 缎面裙起跳'}).click()
+    await page.getByRole('button',{name:'Sam · NeDO Satin Dress Takeoff'}).click()
     assert.equal(await el('garment').inputValue(),'satin')
     assert.equal(await el('mode').inputValue(),'takeoff')
     await running(0,(await state()).reads)

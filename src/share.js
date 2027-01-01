@@ -18,7 +18,7 @@ const defaults={...initial,mode:'walk',fit:0,peeled:0}
 export {samMapDefaults}
 const samIntegerRanges={samOil:[0,samOilMax],samVeins:[0,samVeinMax],samVeinStyle:[1,samVeinStyles]}
 const colors=[...Object.keys(palettes),'bottomTint','tint','patchTint','nippleTint','areolaTint']
-const choices={...menus,binding:nodeModes,jointMode:jointModes,clothSolver:clothSolvers,figure:milk?{...figures,...torsoFigures}:figures,region:regions,finish:milk?{...finishes,hs:'皮肤 · HS 散射'}:finishes,bottom:bottoms,mode:{...modes,...torsoModes,...(milk?{milk:'同节奏往返',frontPress:'正面按压'}:{})},garment:outfits,pasties:hasPasties?{...decals,...korisakiStyles}:decals}
+const choices={...menus,binding:nodeModes,jointMode:jointModes,clothSolver:clothSolvers,figure:milk?{...figures,...torsoFigures}:figures,region:regions,finish:milk?{...finishes,hs:'Skin · HS SSS'}:finishes,bottom:bottoms,mode:{...modes,...torsoModes,...(milk?{milk:'Matched Stroke',frontPress:'Front Press'}:{})},garment:outfits,pasties:hasPasties?{...decals,...korisakiStyles}:decals}
 
 export function configurationLink(p,base){
   const url=new URL(base)

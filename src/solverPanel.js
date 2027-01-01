@@ -3,18 +3,18 @@
 export function solverPanel(scene,p,change,sync){
   const root=document.createElement('section')
   root.id='solverPanel'
-  root.innerHTML=`<div class="row"><label class="select mode"><select id="engine" aria-label="求解器"><option value="physx">VaM 机制 · PhysX</option><option value="lab">现版 · 体积保持</option></select></label>
-    <button id="compareSolvers" type="button" class="box" title="同一人物、参数和动作，切换另一套求解器">同人对比</button></div>
-    <details id="solverInfo"><summary>两种算法的区别</summary>
-      <div class="sample"><strong>左侧主关节</strong><output id="jointSample"></output>
-      <strong>前压权重</strong><output id="impactSample"></output>
-      <strong>回传合力</strong><output id="forceSample"></output></div>
-      <p><b>主关节</b>　VaM 路径用 2 个六自由度关节，横向与纵向锁定，前后移动并向目标角回正。体积保持版用自定义角度与行程方程。</p>
-      <p><b>软体</b>　222 个运动学目标各牵引一个无重力刚体，另有 24 条弹簧连接。体积保持版沿网格增加剪切和体积约束。</p>
-      <p><b>反作用</b>　按 XYZ 逐轴去除阈值，分槽合计后限制力的大小。体积保持版主要在按压或抓取时才回传。</p>
-      <p><b>表面</b>　三轴蒙皮后，直接回写 486 个顶点。体积保持版还会按邻接传播、限制翻折。两边可用“显示节点”核对。</p>
-      <p><b>读数</b>　宽度取两侧各自横向跨度的平均值，体积按各自静态网格归一化估算。PhysX 路径只测量，不强制保持体积。</p>
-      <p>浏览器使用 PhysX 5.12。Sam、Luna 和 Sam REDUX 使用各自的关节中心，共用 VaM 骨轴和蒙皮权重。布料跟随表面，手部和胸壁接触与 VaM 有差异。快速运动时可能出现穿插。</p>
+  root.innerHTML=`<div class="row"><label class="select mode"><select id="engine" aria-label="Solver"><option value="physx">VaM Native · PhysX</option><option value="lab">Volume-Preserving</option></select></label>
+    <button id="compareSolvers" type="button" class="box" title="Compare the same figure, settings, and motion on the other solver">Compare</button></div>
+    <details id="solverInfo"><summary>How the two solvers differ</summary>
+      <div class="sample"><strong>Left primary joint</strong><output id="jointSample"></output>
+      <strong>Front-press weight</strong><output id="impactSample"></output>
+      <strong>Back-force total</strong><output id="forceSample"></output></div>
+      <p><b>Primary Joint</b> — The VaM path uses two 6-DOF joints locked laterally and vertically, moving in/out while restoring toward target angles. The volume-preserving solver uses custom angular and travel equations.</p>
+      <p><b>Soft Body</b> — 222 kinematic targets each pull a zero-gravity rigid body connected by 24 springs. The volume-preserving solver adds shear and volume constraints along the mesh.</p>
+      <p><b>Back Force</b> — Removes per-axis XYZ thresholds, sums per slot, and clamps total force. The volume-preserving solver mainly feeds back during presses or grabs.</p>
+      <p><b>Surface</b> — After tri-axis skinning, 486 vertices are written back directly. The volume-preserving solver also propagates across neighbors and prevents folding. Toggle "Show Nodes" to inspect both.</p>
+      <p><b>Readouts</b> — Width is the average lateral span across both sides; volume is normalized to each static rest mesh. PhysX only measures and never forces volume preservation.</p>
+      <p>Runs PhysX 5.12 in the browser. Sam, Luna, and Sam REDUX use their own joint centers while sharing VaM bone axes and skin weights. Cloth follows the surface; hand and chest-wall contact differ from VaM, and fast motion may clip.</p>
     </details>`
   scene.prepend(root)
   const el=root.querySelector('#engine')
@@ -33,11 +33,11 @@ export function reportSolver(bodies,view,replay){
   const o=key=>document.getElementById(key+'Sample')
   const write=(key,t)=>{if(o(key).textContent!==t)o(key).textContent=t}
   if(replay){
-    for(const key of ['joint','impact','force'])write(key,'回放中')
+    for(const key of ['joint','impact','force'])write(key,'Replay')
     return
   }
   const value=b.joint.state[2]
   write('joint',value.toFixed(2)+' cm')
-  write('impact',b.native?.figure==='sam'?(b.native.samImprint?'存档值':b.impact.toFixed(3)):'—')
-  write('force',px?px.force.length().toFixed(2)+' N':'自定义反馈')
+  write('impact',b.native?.figure==='sam'?(b.native.samImprint?'Saved':b.impact.toFixed(3)):'—')
+  write('force',px?px.force.length().toFixed(2)+' N':'Custom feedback')
 }

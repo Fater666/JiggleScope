@@ -9,11 +9,11 @@ export function graphics(p,display,scene,controller,panels,notice,peer){
   section.open=true
   section.id='graphics'
   const fileMode=!/^https?:/.test(document.baseURI)
-  const label=fileMode?'打开高清模型包…':'加载高清模型 · '+(HD_SIZE/1e6).toFixed(1)+' MB'
-  section.innerHTML=`<summary>画面</summary>
+  const label=fileMode?'Open HD model pack…':'Load HD model · '+(HD_SIZE/1e6).toFixed(1)+' MB'
+  section.innerHTML=`<summary>Graphics</summary>
   <div class="line"><button id="hdLoad" data-zone="full" class="box">${label}</button><input type="file" accept=".bin" hidden>
-  <select id="quality" aria-label="画质"><option value="auto">自动</option><option value="eco">性能优先</option><option value="fine">高画质</option></select></div>
-  <output id="renderStats"></output><output id="timeStats"></output><p id="hdStatus" data-zone="full" role="status">${fileMode?'请选择配套的 '+packName+'。':'允许本地存储时会记住模型选择。'}高清模型穿固定运动装。接触和换装会切回标准模型。</p>`
+  <select id="quality" aria-label="Quality"><option value="auto">Auto</option><option value="eco">Performance</option><option value="fine">High</option></select></div>
+  <output id="renderStats"></output><output id="timeStats"></output><p id="hdStatus" data-zone="full" role="status">${fileMode?'Select the matching '+packName+'.':'Model preference is saved when local storage is available.'} The HD model wears a fixed athletic outfit; contact tools and clothing changes switch back to the standard model.</p>`
   document.getElementById('stature').closest('details').before(section)
   for(const el of section.querySelectorAll('[data-zone]'))el.hidden=p.region!=='full'
   const button=section.querySelector('button'),input=section.querySelector('input')
@@ -22,7 +22,7 @@ export function graphics(p,display,scene,controller,panels,notice,peer){
   if(globalThis.jiggleMaps){
     for(const option of quality.options)option.textContent+=' · '+({eco:'1K',auto:'2K',fine:'4K'})[option.value]
   }
-  const resetQuality=resetControl(quality,'画质',()=>setControl(quality,'auto','change'))
+  const resetQuality=resetControl(quality,'Quality',()=>setControl(quality,'auto','change'))
   resetQuality.disabled=true
   quality.after(resetQuality)
   quality.onchange=e=>{display.quality=e.target.value;resetQuality.disabled=display.quality==='auto'}
@@ -42,9 +42,9 @@ export function graphics(p,display,scene,controller,panels,notice,peer){
   }
   function toggle(on){
     display.hd=on
-    button.textContent=on?'使用标准模型':loaded?'使用高清模型':label
+    button.textContent=on?'Use Standard Model':loaded?'Use HD Model':label
     button.classList.toggle('active',on)
-    status.textContent=on?'高清模型 · '+(saved?'已离线保存':'仅本次有效')+'。服装固定，接触、换装和网格检查会切回标准模型。':info
+    status.textContent=on?'HD model · '+(saved?'Saved offline':'Session only')+'. Fixed outfit; contact tools, clothing changes, and mesh overlays switch back to standard.':info
     if(on){
       if(display.wire||display.heat)document.getElementById('surface').click()
       controller.clear()
@@ -56,7 +56,7 @@ export function graphics(p,display,scene,controller,panels,notice,peer){
   async function load(file,cacheOnly=false){
     cancelled=false
     button.disabled=true
-    status.textContent='正在加载高清模型…'
+    status.textContent='Loading HD model…'
     try{
       const pack=await readPack(file,{cacheOnly})
       if(!pack){status.textContent=info;return}
@@ -65,7 +65,7 @@ export function graphics(p,display,scene,controller,panels,notice,peer){
       if(!cancelled&&p.region==='full')chooseHD(true)
       else toggle(false)
     }catch(e){
-      status.textContent='高清模型加载失败。'+(fileMode?'请选择匹配的 '+packName+'。':'请检查网络后重试。')
+      status.textContent='Failed to load HD model. '+(fileMode?'Select the matching '+packName+'.':'Check your connection and try again.')
     }finally{button.disabled=false}
   }
   button.onclick=()=>loaded?chooseHD(!display.hd):fileMode?input.click():load()
@@ -74,7 +74,7 @@ export function graphics(p,display,scene,controller,panels,notice,peer){
     cancelled=true
     if(display.hd){
       toggle(false)
-      if(p.region==='full')notice('已切换到标准模型，可在「画面」中切回高清模型。')
+      if(p.region==='full')notice('Switched to standard model. Re-enable HD under Graphics.')
     }
   }
   document.addEventListener('click',e=>{

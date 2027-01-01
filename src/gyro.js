@@ -90,7 +90,7 @@ export function bindPhone(sensor,box){
   let listening=false,pending=false,session=0,timeout
   const angle=()=>window.screen.orientation?.angle??window.orientation??0
   const message=text=>{if(status.textContent!==text)status.textContent=text}
-  const idle='握稳手机后开启体感。'
+  const idle='Hold your phone steady, then enable motion sensors.'
   function stop(text=idle){
     session++
     clearTimeout(timeout)
@@ -102,34 +102,34 @@ export function bindPhone(sensor,box){
     sensor.center(0)
     sensor.current.identity()
     toggle.disabled=false
-    toggle.textContent='开启体感'
+    toggle.textContent='Enable Sensors'
     center.disabled=true
     message(text)
   }
   function calibrate(){
     sensor.center(angle())
     clearTimeout(timeout)
-    message('正在等待传感器数据…')
-    timeout=setTimeout(()=>stop('未收到体感数据。请检查传感器权限，或使用支持体感的手机。'),4500)
+    message('Waiting for sensor data…')
+    timeout=setTimeout(()=>stop('No sensor data received. Check sensor permissions or use a device with motion sensors.'),4500)
   }
   function report(){
     if(!sensor.oriented&&!sensor.rates&&!sensor.linear)return
     clearTimeout(timeout)
     center.disabled=false
     const tilt=sensor.oriented||sensor.rates
-    message(tilt&&sensor.linear?'已连接 · 倾斜与加速度':tilt?'已连接 · 仅倾斜':'已连接 · 仅加速度')
+    message(tilt&&sensor.linear?'Connected · Tilt & Acceleration':tilt?'Connected · Tilt only':'Connected · Acceleration only')
   }
   function orientation(e){sensor.orientation(e);report()}
   function motion(e){sensor.motion(e,performance.now());report()}
   toggle.onclick=async()=>{
     if(listening)return stop()
-    if(!window.isSecureContext)return stop('请通过 HTTPS 打开 JiggleLab 以开启体感。')
+    if(!window.isSecureContext)return stop('Open JiggleScope over HTTPS to enable motion sensors.')
     const types=[window.DeviceOrientationEvent,window.DeviceMotionEvent].filter(Boolean)
-    if(!types.length)return stop('当前浏览器无法使用运动传感器。')
+    if(!types.length)return stop('Motion sensors are not available in this browser.')
     const ticket=++session
     pending=true
     toggle.disabled=true
-    message('请允许浏览器访问运动传感器。')
+    message('Allow the browser to access motion sensors.')
     try{
       // Start permission requests in the same user gesture on iOS.
       const grants=await Promise.all(types.map(type=>type.requestPermission?.()??'granted'))
@@ -138,20 +138,20 @@ export function bindPhone(sensor,box){
       pending=false
       listening=true
       toggle.disabled=false
-      toggle.textContent='关闭体感'
+      toggle.textContent='Disable Sensors'
       calibrate()
       window.addEventListener('deviceorientation',orientation)
       window.addEventListener('devicemotion',motion)
       window.screen.orientation?.addEventListener('change',calibrate)
       window.addEventListener('orientationchange',calibrate)
     }catch{
-      if(ticket===session)stop('体感权限被拒绝，请检查网站权限后重试。')
+      if(ticket===session)stop('Motion sensor permission denied. Check site permissions and try again.')
     }
   }
   center.onclick=calibrate
   window.addEventListener('pagehide',()=>stop())
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden&&listening)stop('切到后台后体感已关闭，请重新开启。')
+    if(document.hidden&&listening)stop('Motion sensors paused in background. Enable them again to resume.')
   })
   stop()
   return active=>{

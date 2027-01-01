@@ -86,7 +86,7 @@ export class NedoCloth {
     this.status=status
   }
   fail(error){
-    console.warn('NeDO · 暂用经典布料',error)
+    console.warn('NeDO · falling back to classic cloth',error)
     this.reset('fallback')
   }
   async start(){

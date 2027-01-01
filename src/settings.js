@@ -9,19 +9,19 @@ import {wear} from './wardrobe.js'
 export const combined=region=>region==='both'||region==='full'
 
 // Label, initial value, minimum, maximum, step, unit
-export const regions={breasts:'胸部',both:'胸部与臀部',butt:'臀部',full:'全身'}
-export const jointModes={joint:'新版关节',classic:'旧版'}
-export const clothSolvers={nedo:'NeDO · 神经网络',classic:'经典'}
+export const regions={breasts:'Chest',both:'Chest & Butt',butt:'Butt',full:'Full Body'}
+export const jointModes={joint:'New Joint',classic:'Legacy'}
+export const clothSolvers={nedo:'NeDO · Neural',classic:'Classic'}
 export const jointRanges={
-  jointSoftness:['关节柔软度',70,0,softnessMax,1,'%'],skinSoftness:['表层柔软度',70,0,softnessMax,1,'%'],
-  quickness:['响应速度',0,-300,300,1,'%'],excursion:['关节行程',100,0,300,1,'%'],
-  rotationDamping:['旋转阻尼',100,0,500,1,'%'],depthDamping:['前后阻尼',100,0,500,1,'%']
+  jointSoftness:['Joint softness',70,0,softnessMax,1,'%'],skinSoftness:['Surface softness',70,0,softnessMax,1,'%'],
+  quickness:['Responsiveness',0,-300,300,1,'%'],excursion:['Joint travel',100,0,300,1,'%'],
+  rotationDamping:['Rotation damping',100,0,500,1,'%'],depthDamping:['Depth damping',100,0,500,1,'%']
 }
 export const experimentRanges={
-  rotationSpring:['旋转弹簧',100,0,1000,1,'%'],depthSpring:['前后弹簧',100,0,1000,1,'%'],
-  surfaceSpring:['表层弹簧',100,0,1000,1,'%'],surfaceDamping:['表层阻尼',100,0,1000,1,'%'],
-  surfaceTravel:['表层行程',100,0,500,1,'%'],surfaceMass:['表层质量',100,1,1000,1,'%'],
-  jointMassOverride:['单侧关节质量',0,0,20,.01,'kg']
+  rotationSpring:['Rotation spring',100,0,1000,1,'%'],depthSpring:['Depth spring',100,0,1000,1,'%'],
+  surfaceSpring:['Surface spring',100,0,1000,1,'%'],surfaceDamping:['Surface damping',100,0,1000,1,'%'],
+  surfaceTravel:['Surface travel',100,0,500,1,'%'],surfaceMass:['Surface mass',100,1,1000,1,'%'],
+  jointMassOverride:['Primary joint mass',0,0,20,.01,'kg']
 }
 // Longer ranges are available by typing. Keep the normal slider useful
 // for small changes and expand it when an entered value is above its end.
@@ -31,66 +31,61 @@ export const entryMax={
   rotationSpring:10000,depthSpring:10000,surfaceSpring:10000,surfaceDamping:10000,
   surfaceTravel:1000,surfaceMass:5000
 }
-export const finishes={ice:'冰蓝',jade:'翡翠绿',clay:'陶土色',graphite:'石墨灰'}
-export const bottoms={none:'无下装',briefs:'三角裤',thong:'丁字裤',shorts:'短裤',leggings:'紧身长裤',jeans:'牛仔裤',skirt:'半身裙',rubber:'乳胶短裤',sport:'跑步短裤',harness:'臀带'}
+export const finishes={ice:'Ice Blue',jade:'Jade Green',clay:'Terracotta',graphite:'Graphite'}
+export const bottoms={none:'None',briefs:'Briefs',thong:'Thong',shorts:'Shorts',leggings:'Leggings',jeans:'Jeans',skirt:'Skirt',rubber:'Latex Shorts',sport:'Running Shorts',harness:'Hip Harness'}
 export const hipShape={
-  buttSize:['臀部大小',126,60,150,1,'%'],buttWidth:['宽度',106,75,125,1,'%'],buttHeight:['高度',.7,-4,4,.1,'cm'],
-  buttDepth:['后凸程度',109,60,145,1,'%'],buttRound:['圆润度',106,75,125,1,'%'],buttSag:['下垂程度',18,0,100,1,'%'],
-  buttSpacing:['左右间距',18.2,14,20,.2,'cm'],buttAsym:['左右不对称度',0,-12,12,1,'%'],
-  buttUpper:['上部饱满度',79,0,100,1,'%'],buttLower:['下部饱满度',77,0,100,1,'%'],
-  crease:['臀褶深浅',60,0,100,1,'%'],pelvis:['骨盆宽度',106,85,115,1,'%'],thigh:['大腿体积',111,75,125,1,'%']
+  buttSize:['Butt size',126,60,150,1,'%'],buttWidth:['Width',106,75,125,1,'%'],buttHeight:['Height',.7,-4,4,.1,'cm'],
+  buttDepth:['Projection',109,60,145,1,'%'],buttRound:['Roundness',106,75,125,1,'%'],buttSag:['Sag',18,0,100,1,'%'],
+  buttSpacing:['Spacing',18.2,14,20,.2,'cm'],buttAsym:['Asymmetry',0,-12,12,1,'%'],
+  buttUpper:['Upper fullness',79,0,100,1,'%'],buttLower:['Lower fullness',77,0,100,1,'%'],
+  crease:['Fold depth',60,0,100,1,'%'],pelvis:['Pelvis width',106,85,115,1,'%'],thigh:['Thigh volume',111,75,125,1,'%']
 }
 export const hipPhysics={
-  layerMotion:['分层运动',100,0,150,5,'%'],secondary:['腹部与腿部联动',100,0,150,5,'%'],
-  buttMass:['基础质量',1.4,.5,3,.05,'kg'],buttElastic:['弹性刚度',64,0,100,1,'%'],buttViscosity:['黏性阻尼',41,0,100,1,'%'],
-  buttRigidity:['结构刚度',60,0,100,1,'%'],buttDensity:['密度',990,700,1300,10,'kg/m³'],buttStretch:['可拉伸性',46,1,100,1,'%'],
-  buttCompress:['可压缩性',28,0,100,1,'%'],buttVolume:['体积保持',91,0,100,1,'%'],buttDamping:['阻尼',23,0,100,1,'%'],
-  fat:['脂肪占比',46,0,100,1,'%'],muscle:['肌肉占比',54,0,100,1,'%'],tone:['肌张力',45,0,100,1,'%'],buttSkin:['皮肤张力',60,0,100,1,'%']
+  layerMotion:['Layered motion',100,0,150,5,'%'],secondary:['Torso & leg coupling',100,0,150,5,'%'],
+  buttMass:['Base mass',1.4,.5,3,.05,'kg'],buttElastic:['Elastic stiffness',64,0,100,1,'%'],buttViscosity:['Viscous damping',41,0,100,1,'%'],
+  buttRigidity:['Structural rigidity',60,0,100,1,'%'],buttDensity:['Density',990,700,1300,10,'kg/m³'],buttStretch:['Stretchability',46,1,100,1,'%'],
+  buttCompress:['Compressibility',28,0,100,1,'%'],buttVolume:['Volume preservation',91,0,100,1,'%'],buttDamping:['Damping',23,0,100,1,'%'],
+  fat:['Fat ratio',46,0,100,1,'%'],muscle:['Muscle ratio',54,0,100,1,'%'],tone:['Muscle tone',45,0,100,1,'%'],buttSkin:['Skin tension',60,0,100,1,'%']
 }
-const fullLabels={
-  stature:'身高',breadth:'身体宽度',reach:'臂长',breath:'呼吸幅度',keyLight:'主光强度',
-  azimuth:'主光方向',fillLight:'补光强度',warmth:'光线暖度',contactShade:'接触阴影',beltSpeed:'跑带速度',incline:'坡度'
-}
-const fullRanges=Object.fromEntries(Object.entries(fullOptions).map(([key,[label,...range]])=>[key,[fullLabels[key]??label,...range]]))
 export const ranges={
-  ...fullRanges,...bodyOptions,...artOptions,...jointRanges,...experimentRanges,
-  gravityPull:['俯身牵引',100,0,1000,5,'%'],poseAngle:['俯身角度',90,-90,90,1,'°'],
-  gravitySpread:['仰卧铺展',100,0,300,5,'%'],
-  ...hipShape,...hipPhysics,tilt:['骨盆前后倾',0,-25,25,1,'°'],hipTurn:['骨盆旋转',0,-45,45,1,'°'],hipRoll:['骨盆侧倾',0,-20,20,1,'°'],
-  bottomSlip:['下装滑移速度',100,0,250,5,'%'],bottomPull:['下装拉动距离',4,0,10,.1,'cm'],
-  bottomTight:['下装张力',48,0,100,1,'%'],bottomFolds:['下装褶皱',50,0,100,1,'%'],bottomSupport:['下装承托强度',30,0,100,1,'%'],
-  tiltGain:['倾斜灵敏度',100,0,200,1,'%'],shakeGain:['加速度灵敏度',100,0,200,1,'%'],
-  speed:['动作速度',1,.05,4,.05,'×'], amplitude:['动作幅度',100,0,500,1,'%'],
-  heelHeight:['鞋跟高度',8,0,15,.5,'cm'],
-  freq:['动作频率',1.7,.3,3.5,.05,'Hz'],sway:['摆动角度',5,0,20,.5,'°'],
-  breastSize:['胸部大小',100,55,750,1,'%'],
-  sag:['下垂程度',25,0,100,1,'%'],fullness:['下部饱满度',65,0,100,1,'%'],
-  mass:['基础质量',.5,.01,10,.01,'kg'],elastic:['弹性刚度',60,0,500,1,'%'],
-  viscosity:['黏性阻尼',35,0,500,1,'%'],density:['密度',950,50,5000,10,'kg/m³'],
-  rigidity:['结构刚度',50,0,500,1,'%'],stretch:['可拉伸性',50,1,100,1,'%'],compress:['可压缩性',32,0,100,1,'%'],volume:['体积保持',85,0,100,1,'%'],
-  size:['半径',7.5,5.5,9,.1,'cm'],depth:['前凸程度',118,75,140,1,'%'],roundness:['纵向缩放',100,80,120,1,'%'],
-  spacing:['中心间距',15.6,13,18,.1,'cm'],height:['垂直位置',7,3,10,.1,'cm'],asym:['左右不对称度',2,-12,12,1,'%'],
-  gland:['腺体占比',40,0,100,1,'%'],ligament:['韧带刚度',52,0,500,1,'%'],skin:['皮肤刚度',55,0,500,1,'%'],
-  nippleDiameter:['乳头直径',10,5,18,1,'mm'],nippleHeight:['乳头高度',4,0,9,.5,'mm'],
-  areolaDiameter:['乳晕直径',35,20,65,1,'mm'],
-  support:['承托强度',55,0,200,1,'%'],compression:['压紧程度',48,0,200,1,'%'],
-  taut:['面料张力',48,0,100,1,'%'],folds:['褶皱',65,0,100,1,'%'],
-  slipRate:['滑移速度',100,0,250,5,'%'],
-  pull:['拉动距离',4,0,10,.1,'cm'],patchSize:['胸贴大小',5.5,3,8,.1,'cm'],
-  gravity:['重力加速度',9.81,0,100,.01,'m/s²'],drag:['空气阻力',10,0,500,1,'%'],
-  ax:['X 轴加速度',0,-100,100,.1,'m/s²'],ay:['Y 轴加速度',0,-100,100,.1,'m/s²'],az:['Z 轴加速度',0,-100,100,.1,'m/s²'],
-  radius:['接触半径',4.5,.5,20,.1,'cm'],grip:['抓握力度',75,0,100,1,'%'],friction:['摩擦力',55,0,100,1,'%'],pressure:['按压力度',65,0,200,1,'%'],curl:['手指弯曲度',85,0,100,1,'%'],
-  handOpacity:['手部不透明度',62,0,100,1,'%'],
-  push:['接触深度',0,-3,3,.1,'cm'],
-  grid:['网格分辨率',6,4,10,2,''],iterations:['迭代次数',4,1,10,1,''],hz:['求解频率',120,60,240,30,'Hz']
+  ...fullOptions,...bodyOptions,...artOptions,...jointRanges,...experimentRanges,
+  gravityPull:['Prone pull',100,0,1000,5,'%'],poseAngle:['Tilt angle',90,-90,90,1,'°'],
+  gravitySpread:['Supine spread',100,0,300,5,'%'],
+  ...hipShape,...hipPhysics,tilt:['Pelvic tilt',0,-25,25,1,'°'],hipTurn:['Pelvic twist',0,-45,45,1,'°'],hipRoll:['Pelvic roll',0,-20,20,1,'°'],
+  bottomSlip:['Lower slip rate',100,0,250,5,'%'],bottomPull:['Lower pull distance',4,0,10,.1,'cm'],
+  bottomTight:['Lower tension',48,0,100,1,'%'],bottomFolds:['Lower folds',50,0,100,1,'%'],bottomSupport:['Lower support',30,0,100,1,'%'],
+  tiltGain:['Tilt sensitivity',100,0,200,1,'%'],shakeGain:['Accel sensitivity',100,0,200,1,'%'],
+  speed:['Motion speed',1,.05,4,.05,'×'], amplitude:['Amplitude',100,0,500,1,'%'],
+  heelHeight:['Heel height',8,0,15,.5,'cm'],
+  freq:['Frequency',1.7,.3,3.5,.05,'Hz'],sway:['Sway angle',5,0,20,.5,'°'],
+  breastSize:['Breast size',100,55,750,1,'%'],
+  sag:['Sag',25,0,100,1,'%'],fullness:['Lower fullness',65,0,100,1,'%'],
+  mass:['Base mass',.5,.01,10,.01,'kg'],elastic:['Elastic stiffness',60,0,500,1,'%'],
+  viscosity:['Viscous damping',35,0,500,1,'%'],density:['Density',950,50,5000,10,'kg/m³'],
+  rigidity:['Structural rigidity',50,0,500,1,'%'],stretch:['Stretchability',50,1,100,1,'%'],compress:['Compressibility',32,0,100,1,'%'],volume:['Volume preservation',85,0,100,1,'%'],
+  size:['Radius',7.5,5.5,9,.1,'cm'],depth:['Projection',118,75,140,1,'%'],roundness:['Vertical scale',100,80,120,1,'%'],
+  spacing:['Center spacing',15.6,13,18,.1,'cm'],height:['Vertical position',7,3,10,.1,'cm'],asym:['Asymmetry',2,-12,12,1,'%'],
+  gland:['Gland ratio',40,0,100,1,'%'],ligament:['Ligament stiffness',52,0,500,1,'%'],skin:['Skin stiffness',55,0,500,1,'%'],
+  nippleDiameter:['Nipple diameter',10,5,18,1,'mm'],nippleHeight:['Nipple height',4,0,9,.5,'mm'],
+  areolaDiameter:['Areola diameter',35,20,65,1,'mm'],
+  support:['Support',55,0,200,1,'%'],compression:['Compression',48,0,200,1,'%'],
+  taut:['Fabric tension',48,0,100,1,'%'],folds:['Folds',65,0,100,1,'%'],
+  slipRate:['Slip rate',100,0,250,5,'%'],
+  pull:['Pull distance',4,0,10,.1,'cm'],patchSize:['Pastie size',5.5,3,8,.1,'cm'],
+  gravity:['Gravity',9.81,0,100,.01,'m/s²'],drag:['Air drag',10,0,500,1,'%'],
+  ax:['X acceleration',0,-100,100,.1,'m/s²'],ay:['Y acceleration',0,-100,100,.1,'m/s²'],az:['Z acceleration',0,-100,100,.1,'m/s²'],
+  radius:['Contact radius',4.5,.5,20,.1,'cm'],grip:['Grip strength',75,0,100,1,'%'],friction:['Friction',55,0,100,1,'%'],pressure:['Press force',65,0,200,1,'%'],curl:['Finger curl',85,0,100,1,'%'],
+  handOpacity:['Hand opacity',62,0,100,1,'%'],
+  push:['Contact depth',0,-3,3,.1,'cm'],
+  grid:['Mesh resolution',6,4,10,2,''],iterations:['Iterations',4,1,10,1,''],hz:['Solver rate',120,60,240,30,'Hz']
 }
 export const figures={...characterNames,lab:'JiggleLab'}
-export const nodeModes={vam:'VaM 表面节点',grid:'JiggleLab 体积网格'}
+export const nodeModes={vam:'VaM Surface Nodes',grid:'JiggleLab Volume Grid'}
 export const usesVam=p=>p.region==='breasts'&&isCharacter(p.figure)&&p.binding==='vam'
 export const initial={binding:'grid',jointMode:'joint',figure:'lab',...lookDefaults,...sceneDefaults,...Object.fromEntries(Object.entries(ranges).map(([k,r])=>[k,r[1]])),region:'breasts',finish:'ice',bottom:'none',bottomTint:'#167973',mode:'heels',cloth:false,clothSolver:'nedo',garment:'sport',tint:'#246071',pasties:'',patchTint:'#a52151',
   censor:true,nippleTint:'#796e9a',areolaTint:'#978fae',softnessExtra:0}
-export const modes={rest:'静止',supine:'平躺前后移动',gravityPose:'静态俯身',heels:'高跟鞋行走',walk:'平底鞋行走',treadmill:'跑步机',run:'跑步',jump:'跳跃',bend:'弯腰',gyro:'陀螺仪',squat:'深蹲',lunge:'弓步',circle:'胯部绕环',hips:'左右摆胯',stairs:'上楼梯',sit:'坐下',dance:'舞蹈',manual:'手动骨盆'}
-export const torsoModes={...(milkEdition?{milk:'同节奏往返',frontPress:'正面按压'}:{}),sample:'水平俯身',takeoff:'起跳',groove:'律动',v101:'V101',v121:'V121',bounce:'跃动 · 54°'}
+export const modes={rest:'Rest',supine:'Supine Stroke',gravityPose:'Static Prone',heels:'Heels Walk',walk:'Flat Walk',treadmill:'Treadmill',run:'Run',jump:'Jump',bend:'Bend Over',gyro:'Gyroscope',squat:'Squat',lunge:'Lunge',circle:'Hip Circle',hips:'Hip Sway',stairs:'Stairs',sit:'Sit',dance:'Dance',manual:'Manual Pelvis'}
+export const torsoModes={...(milkEdition?{milk:'Matched Stroke',frontPress:'Front Press'}:{}),sample:'Horizontal Prone',takeoff:'Takeoff',groove:'Groove',v101:'V101',v121:'V121',bounce:'Bounce · 54°'}
 export const isTorsoMode=mode=>mode==='supine'||((mode==='milk'||mode==='frontPress')&&!!milk)||Object.hasOwn(torsoModes,mode)
 export const localStart={...initial,mode:'sample',cloth:true,tint:'#3ba8bd',azimuth:26,fillLight:115,keyLight:90}
 export const aofieStart={...localStart,binding:'vam',figure:'aofie',tint:'#9670ed',size:8,spacing:17,depth:116,asym:0}
@@ -150,11 +145,11 @@ export function magicProfile(values){
 }
 // Keep the preset names stable as identifiers for existing profiles and tests.
 export const presetLabels={
-  'Default model':'默认模型','Full body · studio':'全身 · 摄影棚','Loft · mirror':'阁楼 · 镜面',
-  'Gym · squats':'健身房 · 深蹲','Full body · treadmill':'全身 · 跑步机','Heels · full view':'胸臀 · 高跟鞋行走',
-  'Brazilian · walk':'巴西式翘臀 · 行走','Classic · walk':'经典臀型 · 行走','Dual · stairs':'胸臀 · 上楼梯',
-  'Butt · squats':'臀部 · 深蹲','Light jog':'慢跑','Unsupported jumps':'无承托跳跃',
-  'Zero gravity':'零重力','Soft tissue':'柔软组织'
+  'Default model':'Default Model','Full body · studio':'Full Body · Studio','Loft · mirror':'Loft · Mirror',
+  'Gym · squats':'Gym · Squats','Full body · treadmill':'Full Body · Treadmill','Heels · full view':'Chest & Butt · Heels Walk',
+  'Brazilian · walk':'Brazilian · Walk','Classic · walk':'Classic · Walk','Dual · stairs':'Chest & Butt · Stairs',
+  'Butt · squats':'Butt · Squats','Light jog':'Light Jog','Unsupported jumps':'Unsupported Jumps',
+  'Zero gravity':'Zero Gravity','Soft tissue':'Soft Tissue'
 }
 export const presets={'Default model':{},'Full body · studio':{region:'full',cloth:true,bottom:'leggings'},
   'Loft · mirror':{region:'full',cloth:true,bottom:'leggings',locationSet:'home',mirror:'left',shadows:'soft',occlusion:40,aperture:35,hairstyle:'bun'},

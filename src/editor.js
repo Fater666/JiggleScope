@@ -18,31 +18,31 @@ export function editor(scene,peer,{enter,pause,leave}){
   let keys=timeline,q={...defaults},time=0,active=false,running=false
   const box=document.createElement('details')
   box.id='poseStudio';box.dataset.studio=''
-  box.innerHTML=`<summary><i></i>姿势编辑<i></i></summary>
-    <button class="box" id="poseEdit">编辑姿势</button>
+  box.innerHTML=`<summary><i></i>Pose Editor<i></i></summary>
+    <button class="box" id="poseEdit">Edit Pose</button>
     <div id="poseTools" hidden>
-      <p>拖动手腕（绿色）或脚踝（橙色）。转动视角可调整前后位置。</p>
-      <div class="line"><select id="joint" aria-label="关节组">
-        <option value="torso">脊柱与头部</option>
-        <option value="left">左臂</option><option value="right">右臂</option>
-        <option value="leftFoot">左腿</option><option value="rightFoot">右腿</option>
-      </select><button class="box" id="neutral">复位</button></div>
+      <p>Drag wrists (green) or ankles (orange). Orbit the camera to adjust front-back depth.</p>
+      <div class="line"><select id="joint" aria-label="Joint group">
+        <option value="torso">Spine &amp; Head</option>
+        <option value="left">Left Arm</option><option value="right">Right Arm</option>
+        <option value="leftFoot">Left Leg</option><option value="rightFoot">Right Leg</option>
+      </select><button class="box" id="neutral">Reset</button></div>
       <div id="angles"></div>
-      <div class="line"><input type="text" maxlength="40" id="poseName" placeholder="姿势名称" aria-label="姿势名称"><button class="box" id="poseSave">保存姿势</button></div>
-      <div class="line"><select id="library" aria-label="已保存的姿势"></select><button class="box" id="poseLoad">载入</button><button class="box" id="poseDelete">删除</button></div>
-      <div class="setting"><div><label for="cursor">时间轴</label><output id="clock"></output></div><input id="cursor" aria-label="时间轴" type="range" min="0" max="${end}" step=".05"></div>
+      <div class="line"><input type="text" maxlength="40" id="poseName" placeholder="Pose name" aria-label="Pose name"><button class="box" id="poseSave">Save Pose</button></div>
+      <div class="line"><select id="library" aria-label="Saved poses"></select><button class="box" id="poseLoad">Load</button><button class="box" id="poseDelete">Delete</button></div>
+      <div class="setting"><div><label for="cursor">Timeline</label><output id="clock"></output></div><input id="cursor" aria-label="Timeline" type="range" min="0" max="${end}" step=".05"></div>
       <div id="keys"></div>
-      <div class="line"><button class="box" id="addKey">设置关键帧</button><button class="box" id="cutKey">删除关键帧</button><button class="box" id="loop">循环播放</button></div>
-      <p>至少设置两个关键帧才能播放。首尾姿势一致时可无缝循环。</p>
+      <div class="line"><button class="box" id="addKey">Set Keyframe</button><button class="box" id="cutKey">Delete Key</button><button class="box" id="loop">Play Loop</button></div>
+      <p>Set at least two keyframes to play. Matching start and end poses loop seamlessly.</p>
     </div>`
   $('settings').prepend(box)
   icon(box.querySelector('i'),'body');icon(box.querySelector('i:last-child'),'down')
-  const rewind=resetControl($('cursor'),'时间轴',()=>seek(0))
+  const rewind=resetControl($('cursor'),'Timeline',()=>seek(0))
   $('clock').after(rewind)
   editNumber($('cursor'),$('clock'))
   function persist(){
     try{localStorage.setItem(storage,JSON.stringify({poses:[...library],keys}))}
-    catch{notice('无法写入本地存储，本次更改仅在当前页面有效。')}
+    catch{notice('Local storage unavailable; changes apply only to this session.')}
   }
   function refreshLibrary(){
     $('library').replaceChildren(...[...library.keys()].map(n=>new Option(n,n)))
@@ -57,7 +57,7 @@ export function editor(scene,peer,{enter,pause,leave}){
       const v=Math.round(q[input.name])
       slider(input,v)
       const row=input.closest('.setting')
-      row.querySelector('output').textContent=v+(/[XYZ]$|drop/.test(input.name)?' 厘米':'°')
+      row.querySelector('output').textContent=v+(/[XYZ]$|drop/.test(input.name)?' cm':'°')
       row.querySelector('[data-reset-for]').disabled=q[input.name]===defaults[input.name]
     }
   }
@@ -76,11 +76,11 @@ export function editor(scene,peer,{enter,pause,leave}){
   function clock(){
     slider($('cursor'),time)
     rewind.disabled=!running&&time===0
-    $('clock').textContent=time.toFixed(2)+' 秒'
+    $('clock').textContent=time.toFixed(2)+' s'
     $('cutKey').disabled=running||!keys.some(k=>k.time===time)
     $('addKey').disabled=running
     $('loop').disabled=keys.length<2
-    $('loop').textContent=running?'停止':'循环播放'
+    $('loop').textContent=running?'Stop':'Play Loop'
     for(const b of $('keys').children)b.classList.toggle('selected',+b.value===time)
   }
   function stop(){
@@ -95,7 +95,7 @@ export function editor(scene,peer,{enter,pause,leave}){
   function renderKeys(){
     $('keys').replaceChildren(...keys.map(k=>{
       const b=document.createElement('button')
-      b.textContent=k.time.toFixed(2)+' 秒';b.value=k.time;b.onclick=()=>seek(k.time)
+      b.textContent=k.time.toFixed(2)+' s';b.value=k.time;b.onclick=()=>seek(k.time)
       return b
     }))
     clock()
@@ -103,7 +103,7 @@ export function editor(scene,peer,{enter,pause,leave}){
   function close(restore=true){
     if(!active)return
     active=running=false
-    $('poseEdit').textContent='编辑姿势'
+    $('poseEdit').textContent='Edit Pose'
     $('poseTools').hidden=true
     leave(restore)
   }
@@ -112,7 +112,7 @@ export function editor(scene,peer,{enter,pause,leave}){
     if(!enter())return
     active=true
     $('poseTools').hidden=false
-    $('poseEdit').textContent='退出编辑'
+    $('poseEdit').textContent='Exit Editor'
     renderKeys();drawFields()
   }
   $('joint').onchange=()=>group($('joint').value)
@@ -127,7 +127,7 @@ export function editor(scene,peer,{enter,pause,leave}){
   })
   $('poseSave').onclick=()=>{
     let name=$('poseName').value.trim()
-    if(!name){let i=1;while(library.has('姿势 '+i))i++;name='姿势 '+i}
+    if(!name){let i=1;while(library.has('Pose '+i))i++;name='Pose '+i}
     library.set(name,cleanPose(q));refreshLibrary();$('library').value=name
     $('poseName').value='';persist()
   }

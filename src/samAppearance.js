@@ -25,7 +25,7 @@ export function createSamAppearance(renderer,canvas){
   }
   function start(quality){
     const current=request={quality}
-    status('loading','贴图加载中')
+    status('loading','Loading maps')
     loadSamMaps(renderer,quality).then(async loaded=>{
       // Keep the existing coat visible while the replacement maps decode.
       if(request===current&&loaded.oil&&Number(data.oil)>0)await loadOil(loaded.oil)
@@ -35,11 +35,11 @@ export function createSamAppearance(renderer,canvas){
       skin=createHSSkin(renderer,samShader(asset))
       data.mapCount=String(Object.keys(asset.textures).length)
       data.resolution=String(asset.resolution)
-      status('ready',asset.resolution/1024+'K · 原始皮肤')
+      status('ready',asset.resolution/1024+'K · Original skin')
     }).catch(error=>{
       if(request!==current)return
       console.error(error)
-      status('error',skin?'保留原画质':'贴图载入失败')
+      status('error',skin?'Keeping previous quality':'Map load failed')
     })
   }
   function prepareOil(strength){
@@ -57,7 +57,7 @@ export function createSamAppearance(renderer,canvas){
     if(data.oil===value)return
     data.oil=value
     if(data.mapStatus!=='ready')return
-    const label=value==='loading'?'精油加载中':value==='error'?'精油载入失败':strength>0?'Geoshell · 精油':'原始皮肤'
+    const label=value==='loading'?'Loading oil':value==='error'?'Oil load failed':strength>0?'Geoshell · Oil':'Original skin'
     status('ready',resolution/1024+'K · '+label)
   }
   function prepare(mesh,camera,p,view,quality){
@@ -73,7 +73,7 @@ export function createSamAppearance(renderer,canvas){
       }).catch(error=>{
         if(asset!==current||style!==selected)return
         console.error(error)
-        status('error','青筋纹路载入失败')
+        status('error','Vein pattern load failed')
       })
     }
     if(owner!==view||oilUV!==asset.oil?.uv){

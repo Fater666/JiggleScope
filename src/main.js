@@ -228,10 +228,10 @@ function showFrame(f){
 function pause(value){
  playing=!value
  state.paused=value
- icon($('play'),playing?'pause':'play');$('play').title=playing?'暂停（空格）':'继续播放（空格）'
+ icon($('play'),playing?'pause':'play');$('play').title=playing?'Pause (Space)':'Play (Space)'
 }
 function stopRecord(){
- recording=false;$('record').classList.remove('active');$('record').title='开始录制回放'
+ recording=false;$('record').classList.remove('active');$('record').title='Start recording replay'
  $('replay').disabled=!frames.length
 }
 function lockSettings(value){
@@ -378,11 +378,11 @@ function change(key,val){
  }
  if(['figure','region','mode','binding','jointMode'].includes(key)&&p[key]!==val)selectProbe(null)
  if(isTorsoOnly(p.figure)&&((key==='region'&&val!=='breasts')||(key==='binding'&&val!=='vam'))){
-   notice(torsoFigures[p.figure]+' 仅提供 VaM 上身，切换人物即可使用其他视图')
+   notice(torsoFigures[p.figure]+' supports VaM upper body only; switch figures for other views')
    return false
  }
  if(key==='engine'||key==='binding'||key==='jointMode'){
-   if(recording||state.replay){notice('请先结束录制或回放');return false}
+   if(recording||state.replay){notice('Finish recording or replay first');return false}
    if(val!==p[key]){
      if(key==='engine')selectProbe(null)
      if(key==='binding')people?.switchTo(p,{binding:val})
@@ -393,9 +393,9 @@ function change(key,val){
    }
  }
  if(key==='figure'){
-   if(recording||state.replay){notice('请结束录制或回放后再切换模型');return false}
+   if(recording||state.replay){notice('Finish recording or replay before switching figures');return false}
    if(val!==p.figure){
-     if(isTorsoOnly(val)&&p.region!=='breasts'){notice('请先切到胸部视图');return false}
+     if(isTorsoOnly(val)&&p.region!=='breasts'){notice('Switch to Chest view first');return false}
      const binding=isTorsoOnly(val)||isStock(val)&&!isCharacter(p.figure)?'vam':p.binding
      const previousMode=p.mode
      const restored=people?.switchTo(p,{figure:val,binding})
@@ -421,7 +421,7 @@ function change(key,val){
  }
  if(['garment','bottom','pasties','patchSize','refit'].includes(key))controller.clear()
  if(key==='garment'&&p.region==='breasts'&&isCharacter(p.figure)&&!!val!==p.cloth){
-   if(recording||state.replay){notice('请先结束录制或回放');return false}
+   if(recording||state.replay){notice('Finish recording or replay first');return false}
    // Garments are a separate layer on the native solver. Keep its current
    // state, phase, pose and contacts when the garment is switched.
    if(!usesVam(p))changed=performance.now()
@@ -429,13 +429,13 @@ function change(key,val){
  if(key==='garment'||key==='refit')p.fit=0
  if(key==='pasties'||key==='refit')p.peeled=0
  if(key==='region'||(state.lower.length&&(key==='grid'||Object.hasOwn(hipShape,key)))){
-   if(recording){notice('请先结束录制，再调整网格');return false}
+   if(recording){notice('Finish recording before changing the mesh');return false}
    if(key==='region'&&val!==p.region)people?.switchTo(p,{region:val})
    lowerDirty=performance.now()
    $('replay').disabled=true
  }
  if(['breastSize','samShape','samFat','samImprint','sag','fullness','size','asym','height','depth','spacing','roundness','grid'].includes(key)){
-   if(recording){notice('请先结束录制，再调整网格');return false}
+   if(recording){notice('Finish recording before changing the mesh');return false}
    if(usesVam(p)){
      // The surface never changes topology. Update the target rest shape
      // without replacing the Aofie mesh with the worker's regular cage.
@@ -465,7 +465,7 @@ let prior
 const poses=editor(scene,peer,{
  pause,
  enter(){
-   if(recording||linked){notice('请先结束录制或取消动作同步');return false}
+   if(recording||linked){notice('Finish recording or disable motion sync first');return false}
    prior={mode:p.mode,freq:p.freq,playing}
    p.mode='rest'
    reset();pause(true);panels.sync()
@@ -504,14 +504,14 @@ const compare=comparison(panels,()=>({...p,censor:true}),s=>{
    s=null
    const host=window.frameElement.ownerDocument
    host.getElementById('linkMotion').checked=false
-   notice('请在 B 窗口选择胸部，再同步躯干动作')
+   notice('Select Chest in window B before syncing torso clips')
  }
  if(!!linked!==!!s){
    if(s){exitReplay();stopRecord();controller.clear()}
    else{transition.mode=null;poseV.fill(0)}
    torsoFrame.reset();hipFrame.reset();credit=0
    document.body.classList.toggle('linked',!!s)
-   $('settingsB').textContent=s?'B · 已同步':'B · 设置'
+   $('settingsB').textContent=s?'B · Synced':'B · Settings'
  }
  if(s?.syncCamera&&s.camera){
    scene.matchCamera(s.camera)
@@ -543,7 +543,7 @@ function frameMode(mode){
  }
 }
 rebuild()
-if(!peer&&shared!==undefined)notice(shared?'已载入分享的设置':'设置链接无效，已载入默认值')
+if(!peer&&shared!==undefined)notice(shared?'Loaded shared settings':'Invalid settings link; loaded defaults')
 document.querySelectorAll('[data-tool]').forEach(b=>b.onclick=()=>{
  if(b.dataset.tool!=='orbit')selectProbe(null)
  controller.choose(b.dataset.tool)
@@ -578,7 +578,7 @@ for(const key of ['surface',...overlays])$(key).onclick=()=>{
  $('surface').classList.toggle('selected',!overlays.some(k=>display[k]))
  $('scale').hidden=!display.heat
  $('toggleNodes').setAttribute('aria-pressed',String(display.wire))
- $('toggleNodes').textContent=display.wire?'隐藏节点':'显示节点'
+ $('toggleNodes').textContent=display.wire?'Hide Nodes':'Show Nodes'
  $('nodeDetails').hidden=!display.wire||!usesVam(p)
 }
 $('play').onclick=()=>{
@@ -592,18 +592,18 @@ $('step').onclick=()=>{
  else advance(1/p.hz)
 }
 $('record').onclick=()=>{
- if(recording){stopRecord();notice('录制完成，可查看回放');return}
+ if(recording){stopRecord();notice('Recording finished — ready to replay');return}
  if(changed||pending||lowerDirty)rebuild(true)
  frames=[{...snapshot(),fabric:scene.clothing.snapshot()}];recordTime=time;recording=true;pause(false)
- $('record').classList.add('active');$('record').title='结束录制';$('replay').disabled=true
- notice('正在录制，最长 30 秒')
+ $('record').classList.add('active');$('record').title='Stop recording';$('replay').disabled=true
+ notice('Recording (up to 30 s)')
 }
 $('replay').onclick=()=>{
  if(state.replay){exitReplay();pause(false);return}
  if(!frames.length)return
  controller.clear();savedLive={...snapshot(),fabric:scene.clothing.snapshot(true)};state.replay=true;index=0;credit=0
  lockSettings(true);$('record').disabled=true;$('replay').classList.add('selected')
- showFrame(frames[0]);pause(false);notice('正在回放，再按一次即可退出')
+ showFrame(frames[0]);pause(false);notice('Playing replay — click again to exit')
 }
 window.onkeydown=e=>{
  if(e.key==='Escape'&&!$('modal').open){controller.clear();return}
@@ -619,7 +619,7 @@ function advance(dt){
  if(compare.syncing())substeps.push(motionSnapshot(p,poses.current()))
  if(recording&&time-frames.at(-1).time>=1/60-.00001){
    frames.push(snapshot())
-   if(time-recordTime>=30){stopRecord();notice('已录满 30 秒')}
+   if(time-recordTime>=30){stopRecord();notice('Reached 30 s recording limit')}
  }
 }
 const budget=renderBudget(matchMedia('(pointer:coarse)').matches)
@@ -630,17 +630,17 @@ function jointReadout(current){
  const joint=state.bodies[1]?.joint
  if(joint){
    const output=$('contactState'),active=time-lastContact<.10
-   const status=state.replay?'回放':frozen()?'人物物理已冻结':display.wire&&display.nodes.original?'原始形态':
-     state.bodies[0].meshControls?.allowSelfCollision===false?'自碰撞已关':
-     state.bodies[0].px?'PhysX · 对侧碰撞开启':
-     (active?'接触':'分离')+' · 越线 '+((state.contact?.across??0)*10).toFixed(1)+' mm'
+   const status=state.replay?'Replay':frozen()?'Physics frozen':display.wire&&display.nodes.original?'Original morph':
+     state.bodies[0].meshControls?.allowSelfCollision===false?'Self collision off':
+     state.bodies[0].px?'PhysX · Cross collision on':
+     (active?'Contact':'Separated')+' · Cross '+((state.contact?.across??0)*10).toFixed(1)+' mm'
    if(output.textContent!==status)output.textContent=status
    output.classList.toggle('active',active&&!state.replay)
    $('onePush').disabled=$('twoPush').disabled=!!linked||frozen()
  }
  if(joint&&!$('jointDetails').hidden){
    const kg=joint.getMass(current)
-   const text='单侧主关节质量　'+kg.toFixed(3)+' kg'
+   const text='Primary joint mass  '+kg.toFixed(3)+' kg'
    if($('jointMass').textContent!==text)$('jointMass').textContent=text
    const diagnostic=$('jointLimits')
    diagnostic.hidden=!!state.replay
@@ -650,7 +650,7 @@ function jointReadout(current){
        n++;hits+=+samples[i].limit;guards+=+samples[i].guard
      }
      const percent=k=>Math.round(100*k/Math.max(1,n))+'%'
-     const message='近 1 秒　行程触限 '+percent(hits)+'　网格保护 '+percent(guards)
+     const message='Last 1 s · Limit '+percent(hits)+' · Guard '+percent(guards)
      if(diagnostic.textContent!==message)diagnostic.textContent=message
    }
  }
@@ -668,7 +668,7 @@ function jointReadout(current){
      $('view').dataset.backForce=a.px.force.length().toFixed(4)
      if(show){
        const [l,r]=state.bodies.map(b=>b.px.read(rig.surface))
-       const stats='宽 '+((l.width+r.width)/2).toFixed(2)+' cm　体积 '+((l.ratio+r.ratio)*50).toFixed(1)+'%'
+       const stats='W '+((l.width+r.width)/2).toFixed(2)+' cm · Vol '+((l.ratio+r.ratio)*50).toFixed(1)+'%'
        if(badge.dataset.section!==stats)badge.dataset.section=stats
        if(badge.dataset.travel)delete badge.dataset.travel
        return
@@ -676,7 +676,7 @@ function jointReadout(current){
    }else if($('view').dataset.d6){for(const k of ['d6','impact','axial','backForce'])delete $('view').dataset[k]}
    if(show&&state.bodies.every(b=>b.protect?.readVolume)){
      const [a,b]=state.bodies.map(b=>b.protect.readVolume())
-     const stats='宽 '+((a.width+b.width)/2).toFixed(2)+' cm　体积 '+((a.ratio+b.ratio)*50).toFixed(1)+'%'
+     const stats='W '+((a.width+b.width)/2).toFixed(2)+' cm · Vol '+((a.ratio+b.ratio)*50).toFixed(1)+'%'
      if(badge.dataset.section!==stats)badge.dataset.section=stats
      if(badge.dataset.travel)delete badge.dataset.travel
      return
@@ -686,7 +686,7 @@ function jointReadout(current){
  if((current.mode==='gravityPose'||current.mode==='supine'&&document.body.classList.contains('gravityPair'))&&badge.dataset.scheme&&usesVam(current)&&!state.replay){
    const distance=state.bodies.reduce((sum,b)=>sum+b.x[b.tip+2]-b.referenceDepth,0)/2
    badge.dataset.distance=distance.toFixed(3)
-   const text='离壁变化　'+(distance>=.005?'+':'')+(Math.abs(distance)<.005?0:distance).toFixed(2)+' cm'
+   const text='Wall offset '+(distance>=.005?'+':'')+(Math.abs(distance)<.005?0:distance).toFixed(2)+' cm'
    if(badge.dataset.travel!==text)badge.dataset.travel=text
    return
  }
@@ -709,7 +709,7 @@ function jointReadout(current){
    count++
  }
  const span=(left[1]-left[0]+right[1]-right[0])*.05
- const label=(axis===2?'Z':'Y')+' 行程　'+(count+1>=period*p.hz?span.toFixed(1)+' cm':'测量中')
+ const label=(axis===2?'Z':'Y')+' travel '+(count+1>=period*p.hz?span.toFixed(1)+' cm':'measuring')
  if(badge.dataset.travel!==label)badge.dataset.travel=label
 }
 let quality=1,automatic=1,lastView=''
@@ -813,9 +813,9 @@ function frame(now){
    $('fps').textContent=Math.round(fps)+' FPS'
    automatic=budget.sample(fps)
    const canvas=$('view')
-   $('renderStats').textContent=Math.round(fps)+' FPS · '+canvas.width+' × '+canvas.height+' · 目标 '+budget.target+(kernels?' · WASM':' · JS')
+   $('renderStats').textContent=Math.round(fps)+' FPS · '+canvas.width+' × '+canvas.height+' · target '+budget.target+(kernels?' · WASM':' · JS')
    const gpu=scene.timer.ms
-   $('timeStats').textContent='CPU '+(work/count).toFixed(1)+' ms · GPU '+(gpu===null?'暂无':gpu.toFixed(1)+' ms')
+   $('timeStats').textContent='CPU '+(work/count).toFixed(1)+' ms · GPU '+(gpu===null?'N/A':gpu.toFixed(1)+' ms')
    count=0;stats=now;work=0
  }
  if(!peer)requestAnimationFrame(frame)
