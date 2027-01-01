@@ -1,0 +1,27 @@
+# Installed dependencies, build results and local-only data
+node_modules/
+/.research/
+/dist/
+/output/
+/JiggleScope*.html
+/JiggleLab*.html
+/trajectory.csv
+/coverage/
+*.var
+*.zip
+
+# Local tools and temporary files
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+*.bak
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

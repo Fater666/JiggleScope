@@ -1,0 +1,48 @@
+{ 
+   "setUnlistedParamsToDefault" : "true", 
+   "storables" : [ 
+      { 
+         "id" : "BreastControl", 
+         "mass" : "1.7", 
+         "centerOfGravityPercent" : "0.4", 
+         "spring" : "30", 
+         "damper" : "0.1", 
+         "positionSpringX" : "0", 
+         "positionSpringY" : "0", 
+         "positionSpringZ" : "550", 
+         "positionDamperX" : "0", 
+         "positionDamperY" : "0", 
+         "positionDamperZ" : "0", 
+         "targetRotationX" : "-6", 
+         "targetRotationY" : "4", 
+         "targetRotationZ" : "0"
+      }, 
+      { 
+         "id" : "BreastPhysicsMesh", 
+         "on" : "true", 
+         "allowSelfCollision" : "true", 
+         "softVerticesUseAutoColliderRadius" : "false", 
+         "softVerticesCombinedSpring" : "80", 
+         "softVerticesCombinedDamper" : "0.47", 
+         "softVerticesMass" : "0.115", 
+         "softVerticesBackForce" : "25", 
+         "softVerticesBackForceThresholdDistance" : "0.003482059", 
+         "softVerticesBackForceMaxForce" : "50", 
+         "softVerticesColliderRadius" : "0.016", 
+         "softVerticesColliderAdditionalNormalOffset" : "0.007999999", 
+         "softVerticesDistanceLimit" : "0.01530327", 
+         "groupASpringMultiplier" : "0.5", 
+         "groupADamperMultiplier" : "0.5", 
+         "groupBSpringMultiplier" : "0.8", 
+         "groupBDamperMultiplier" : "1", 
+         "groupCSpringMultiplier" : "0.35", 
+         "groupCDamperMultiplier" : "2", 
+         "groupDSpringMultiplier" : "0.4500001", 
+         "groupDDamperMultiplier" : "0.1"
+      }, 
+      { 
+         "id" : "geometry", 
+         "useAuxBreastColliders" : "false"
+      }
+   ]
+}

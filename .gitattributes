@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.bin binary
+*.wasm binary
+# Preserve the original VaM preset and third-party license bytes.
+*.vap -text -whitespace
+tools/physx/LICENSE-*.txt -text -whitespace
+src/*Data.js -diff linguist-generated=true

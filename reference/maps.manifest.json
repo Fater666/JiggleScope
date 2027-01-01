@@ -1,0 +1,876 @@
+{
+  "scene": "PetaZwega.Milk_Truck_Arrival.4",
+  "character": "Tina",
+  "appearance": "PetaZwega.Sam.10",
+  "plugin": "Hunting-Succubus.HighPerformanceSubsurfaceScatteringSkinBeta_HuntingSuccubus.2.var",
+  "pluginSHA256": "cf2835be6552402d5da78c8d3c806ecd30ac97252ec28877f0a59c6a349ec694",
+  "metadata": {
+    "params": {
+      "Specular Texture Offset": -0.0345174,
+      "Specular Intensity": 1.1,
+      "Gloss": 6.841108,
+      "Specular Fresnel": 0.840116,
+      "Gloss Texture Offset": 0.8017448,
+      "Diffuse Texture Offset": 0.025,
+      "Diffuse Bumpiness": 0.34,
+      "Specular Bumpiness": 0.6,
+      "Skin Color": [
+        1.0,
+        0.98785349913392,
+        0.97672325
+      ],
+      "Specular Color": [
+        1.0,
+        0.90859555948016,
+        0.8711215999999999
+      ],
+      "Subsurface Color": [
+        0.9688148,
+        0.9109737139883751,
+        0.70225422399468
+      ]
+    },
+    "linked": {
+      "Gloss": [
+        5.428,
+        8.0
+      ],
+      "Specular Texture Offset": [
+        -0.051,
+        -0.021
+      ],
+      "Gloss Texture Offset": [
+        0.5600001,
+        1.0
+      ],
+      "Specular Fresnel": [
+        0.9499999,
+        0.75
+      ]
+    },
+    "glossControl": 0.5494199,
+    "shirt": [
+      0.4803942373382177,
+      0.5840575,
+      0.31841746074775
+    ]
+  },
+  "overrides": {
+    "torsoD": {
+      "path": "Custom/Atom/Person/Textures/Sam Textures/SamTorsoD.jpg",
+      "sha256": "395bd97f510894411cb1684699919fbee0601007cb68e0542caa6c1fd5da1195",
+      "length": 2300655,
+      "linear": false
+    },
+    "limbsD": {
+      "path": "Custom/Atom/Person/Textures/Sam Textures/SamLimbsD.jpg",
+      "sha256": "939986c55986762693d6bcb30f12b7a0c74fc16e85311597bf92a24ccd9882c1",
+      "length": 2659060,
+      "linear": false
+    },
+    "decal": {
+      "path": "Custom/Atom/Person/Textures/Sam Textures/SamTorsoDecal.png",
+      "sha256": "1dce07c05ce332f9eb977e6b1901f94da7ddaab39d890de60a4bbca0366b0dd7",
+      "length": 1531380,
+      "linear": false
+    },
+    "limbsS": {
+      "path": "Custom/Atom/Person/Textures/Sam Textures/Blank.jpg",
+      "sha256": "79c5c528bd8bb423f8029400ae8124a971b4d0165f6fb406d53592b22453723b",
+      "length": 257099,
+      "linear": true
+    },
+    "mask": {
+      "path": "Custom/Scripts/Hunting-Succubus/DefaultSSSTex.png",
+      "sha256": "194e518f2f95f548f573786c218c4175eaf8f86dfb65f5f7e00368c7e714e35d",
+      "length": 6888,
+      "linear": true
+    },
+    "torsoCompare": {
+      "path": "Custom/Scripts/Hunting-Succubus/CompareSkin.png",
+      "sha256": "1f5d49708b959300e33416a80c2b602d95ff2d3f5d317b3bc68c21b0663b364c",
+      "length": 6891,
+      "linear": true
+    },
+    "limbsCompare": {
+      "path": "Custom/Scripts/Hunting-Succubus/CompareLimbsSkin.png",
+      "sha256": "95f5e87eeb53243c672f15180bef7378e9c0c06ec0e8b7588f4946e8eb88965b",
+      "length": 33874,
+      "linear": true
+    },
+    "veins01": {
+      "path": "Custom/Atom/Person/Textures/SCAMPs Breast Veins/Style01Transp25.png",
+      "sha256": "272bbf81c9e4a6f69f1d92c02317432ca63fbd2d1ed6c300882e79cf5e81c155",
+      "length": 100848,
+      "linear": false
+    },
+    "veins02": {
+      "path": "Custom/Atom/Person/Textures/SCAMPs Breast Veins/Style02Transp25.png",
+      "sha256": "68fc1440f6f4a36d372bc679e1f91d73d884df121a4acd13728a1dda9514cbc7",
+      "length": 112191,
+      "linear": false
+    },
+    "veins03": {
+      "path": "Custom/Atom/Person/Textures/SCAMPs Breast Veins/Style03Transp25.png",
+      "sha256": "6b304bbdd2331d19bbcaabc6477a939a27bb526b1fcd30a38cfa87a63341a1cf",
+      "length": 95364,
+      "linear": false
+    },
+    "veins04": {
+      "path": "Custom/Atom/Person/Textures/SCAMPs Breast Veins/Style04Transp25.png",
+      "sha256": "882ddd515f4ea6502141b42d7651283b826212d132779dbd21950c3ef01d4d0b",
+      "length": 106867,
+      "linear": false
+    },
+    "veins05": {
+      "path": "Custom/Atom/Person/Textures/SCAMPs Breast Veins/Style05Transp25.png",
+      "sha256": "85cb662b26db6f2bff03689fbba9cd57ebf4dbadf2d1de5cf863ecaa159b9213",
+      "length": 117986,
+      "linear": false
+    },
+    "veins06": {
+      "path": "Custom/Atom/Person/Textures/SCAMPs Breast Veins/Style06Transp25.png",
+      "sha256": "61a2bad4cfe14bc6d4b22cf75f2c39ab7a351d63f9918c2410c5d607a4e65172",
+      "length": 96635,
+      "linear": false
+    },
+    "veins07": {
+      "path": "Custom/Atom/Person/Textures/SCAMPs Breast Veins/Style07Transp25.png",
+      "sha256": "07aeaae3388229c140a41724b389083b8f91b08f1b7b249d2075d8298a68d0bc",
+      "length": 82298,
+      "linear": false
+    },
+    "veins": {
+      "path": "Custom/Atom/Person/Textures/SCAMPs Breast Veins/Style08Transp25.png",
+      "sha256": "49a0bf64a9025610c0fdec5c7b923c83c90c8d5689fb5c9fb1f664b2144a85fa",
+      "length": 110601,
+      "linear": false,
+      "package": "Scamp.SCAMPs_Breast_Veins.2.var",
+      "creator": "SCAMP",
+      "license": "CC BY",
+      "url": "https://hub.virtamate.com/resources/scamps-breast-veins.10428/"
+    },
+    "veins09": {
+      "path": "Custom/Atom/Person/Textures/SCAMPs Breast Veins/Style09Transp25.png",
+      "sha256": "e35bfddf768c8799ef48b04fa85144e645c6bfa0f65edf4c36b3b8a514c3d71d",
+      "length": 113054,
+      "linear": false
+    },
+    "veins10": {
+      "path": "Custom/Atom/Person/Textures/SCAMPs Breast Veins/Style10Transp25.png",
+      "sha256": "af70b40d4de27a6930637055f5ba5e002067b2eb4cee0a08465a7a883733ddaa",
+      "length": 83283,
+      "linear": false
+    },
+    "veins11": {
+      "path": "Custom/Atom/Person/Textures/SCAMPs Breast Veins/Style11Transp25.png",
+      "sha256": "32b13dae67e3561b47d3e23aaf0391e3c1dd85dd92fa917116b7706422181b92",
+      "length": 83992,
+      "linear": false
+    },
+    "veins12": {
+      "path": "Custom/Atom/Person/Textures/SCAMPs Breast Veins/Style12Transp25.png",
+      "sha256": "69847e214ddc39819b02e1763b0ca14a1f023c87bf9e77308214b0b2fcd8190a",
+      "length": 91057,
+      "linear": false
+    }
+  },
+  "inherited": {
+    "bundles": {
+      "f_rti": "74f9e179596558af11583ffaaba812fe54f5f9adf1518633c91acd578cbf4a9f",
+      "f_rti_mat": "09e6c7caefbde5a0c784590b016a2b8a95b72c5be34627ae8c7754c6a01d4fa5"
+    },
+    "controller": "-899848304690615819",
+    "uvSet": "Base Female",
+    "sourceResource": "CAB-231962f23f56d855d9ced0afbfa9c821.resS",
+    "byteOrder": "unchanged Unity BC blocks, original UV order",
+    "replaced": {
+      "limbsS": "Blank.jpg"
+    },
+    "slots": {
+      "17": {
+        "name": "Shoulders-1",
+        "material": "-4081839158924983272",
+        "shader": "-9057097328405047845",
+        "refs": {
+          "_BumpMap": "-4921013794516062000",
+          "_GlossTex": "8623269658758509489",
+          "_SpecTex": "5743353224410057837"
+        }
+      },
+      "18": {
+        "name": "Neck-1",
+        "material": "7153169758877996156",
+        "shader": "-262165192114705499",
+        "refs": {
+          "_BumpMap": "-9027505476326985919",
+          "_GlossTex": "-3634236675485392755",
+          "_SpecTex": "-1019162998101203026"
+        }
+      },
+      "19": {
+        "name": "Hips-1",
+        "material": "4192469189342734974",
+        "shader": "-9057097328405047845",
+        "refs": {
+          "_BumpMap": "-9027505476326985919",
+          "_GlossTex": "-3634236675485392755",
+          "_SpecTex": "-1019162998101203026"
+        }
+      },
+      "20": {
+        "name": "Torso-1",
+        "material": "1078521573620680736",
+        "shader": "-9057097328405047845",
+        "refs": {
+          "_BumpMap": "-9027505476326985919",
+          "_GlossTex": "-3634236675485392755",
+          "_SpecTex": "-1019162998101203026"
+        }
+      },
+      "21": {
+        "name": "Nipples-1",
+        "material": "-6561627267467481393",
+        "shader": "-9057097328405047845",
+        "refs": {
+          "_BumpMap": "-9027505476326985919",
+          "_GlossTex": "-3634236675485392755",
+          "_SpecTex": "-1019162998101203026"
+        }
+      },
+      "22": {
+        "name": "Forearms-1",
+        "material": "-5241037535539146914",
+        "shader": "-262165192114705499",
+        "refs": {
+          "_BumpMap": "-4921013794516062000",
+          "_GlossTex": "8623269658758509489",
+          "_SpecTex": "5743353224410057837"
+        }
+      }
+    },
+    "maps": {
+      "torsoN": {
+        "name": "Tina Torso N",
+        "texture": "-9027505476326985919",
+        "fmt": "DXT5",
+        "formatCode": 12,
+        "linear": true,
+        "settings": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "resourceOffset": 0,
+        "length": 22369648,
+        "sha256": "c76161838a31cabc357fe09d72fd8fb533c2ef2a4a157c27ed0b777e00fd1453",
+        "mips": [
+          {
+            "level": 0,
+            "w": 4096,
+            "h": 4096,
+            "offset": 0,
+            "length": 16777216,
+            "sha256": "62fc6237ce62de473a3a987fbdf655ec6798e0a1326ccfb3aee12688224e2723"
+          },
+          {
+            "level": 1,
+            "w": 2048,
+            "h": 2048,
+            "offset": 16777216,
+            "length": 4194304,
+            "sha256": "0c9b6e35b32bd66030968f0259b0edf5c05a981df40b017b9fe82b4b0106c936"
+          },
+          {
+            "level": 2,
+            "w": 1024,
+            "h": 1024,
+            "offset": 20971520,
+            "length": 1048576,
+            "sha256": "c8c1640776ea61530bab4491e674b3742fe187318d7d268ee3571a90788ea54f"
+          },
+          {
+            "level": 3,
+            "w": 512,
+            "h": 512,
+            "offset": 22020096,
+            "length": 262144,
+            "sha256": "ffa183d97577b45c823a0b8de5abb4f93e572904a8a487bbc0c77d017f9b5912"
+          },
+          {
+            "level": 4,
+            "w": 256,
+            "h": 256,
+            "offset": 22282240,
+            "length": 65536,
+            "sha256": "af76f196de74698c636e5f2956dbb71ca80de43d3f3f4c3c7b8c1368298e4d5c"
+          },
+          {
+            "level": 5,
+            "w": 128,
+            "h": 128,
+            "offset": 22347776,
+            "length": 16384,
+            "sha256": "75e3e9a210fdc88f5ea3f284e8496ec1af9f6231c496ee097bd2ce2a8e5b8db2"
+          },
+          {
+            "level": 6,
+            "w": 64,
+            "h": 64,
+            "offset": 22364160,
+            "length": 4096,
+            "sha256": "eeb92b5c68542c708e1e8b5598e93a959a421dfaaaaa448c11f24265c7c684d5"
+          },
+          {
+            "level": 7,
+            "w": 32,
+            "h": 32,
+            "offset": 22368256,
+            "length": 1024,
+            "sha256": "7de98a4484441bc78d19c5b05c6d93b3cca6eed0b65636a2275cdeddc17b2f90"
+          },
+          {
+            "level": 8,
+            "w": 16,
+            "h": 16,
+            "offset": 22369280,
+            "length": 256,
+            "sha256": "2adfe5e7f1e6cf47f5aa321b3876b03d029f8b6e1af639bd2645bf2d036e1326"
+          },
+          {
+            "level": 9,
+            "w": 8,
+            "h": 8,
+            "offset": 22369536,
+            "length": 64,
+            "sha256": "8ad8e6267ec0719861d65da4d93cc28685b5f3bfa90de72baadc005d125d0132"
+          },
+          {
+            "level": 10,
+            "w": 4,
+            "h": 4,
+            "offset": 22369600,
+            "length": 16,
+            "sha256": "6959b522ccc0ba7899bb6f8e0e500f9c85117da0a923c1eb2576f0ec003c9236"
+          },
+          {
+            "level": 11,
+            "w": 2,
+            "h": 2,
+            "offset": 22369616,
+            "length": 16,
+            "sha256": "612b0d642ad8196b9cefc7d241f1e1463219f69c8c4467f3de2ba7ddbe6b4730"
+          },
+          {
+            "level": 12,
+            "w": 1,
+            "h": 1,
+            "offset": 22369632,
+            "length": 16,
+            "sha256": "612b0d642ad8196b9cefc7d241f1e1463219f69c8c4467f3de2ba7ddbe6b4730"
+          }
+        ]
+      },
+      "torsoG": {
+        "name": "Tina Torso G",
+        "texture": "-3634236675485392755",
+        "fmt": "DXT1",
+        "formatCode": 10,
+        "linear": true,
+        "settings": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "resourceOffset": 109052064,
+        "length": 11184824,
+        "sha256": "81022062988c554a1da274250aba3b2df4fb0d6fcb09b1663feb97f0ad156ad3",
+        "mips": [
+          {
+            "level": 0,
+            "w": 4096,
+            "h": 4096,
+            "offset": 0,
+            "length": 8388608,
+            "sha256": "c0e8fa5f4982ebc9840f851fcdfa9d38f2f75144f0dda21210cb5af4aa2cb84a"
+          },
+          {
+            "level": 1,
+            "w": 2048,
+            "h": 2048,
+            "offset": 8388608,
+            "length": 2097152,
+            "sha256": "0847a58506a79464fae8f1ecd5b92bd641a6ca55383e48301db88f302e7ec1c4"
+          },
+          {
+            "level": 2,
+            "w": 1024,
+            "h": 1024,
+            "offset": 10485760,
+            "length": 524288,
+            "sha256": "d641fbfc50ca33acc5bbe3bda0a83b1ddd43d89bf72941e0dc86ce81541671cf"
+          },
+          {
+            "level": 3,
+            "w": 512,
+            "h": 512,
+            "offset": 11010048,
+            "length": 131072,
+            "sha256": "6482076831fd48e7c3c639ed35fdaf53502b27f609a884298135656c7484d800"
+          },
+          {
+            "level": 4,
+            "w": 256,
+            "h": 256,
+            "offset": 11141120,
+            "length": 32768,
+            "sha256": "fdeca958e42e71a007fd70f8fbc0b81fa4fa3796feab92e12cfe1bf4d3d6dda4"
+          },
+          {
+            "level": 5,
+            "w": 128,
+            "h": 128,
+            "offset": 11173888,
+            "length": 8192,
+            "sha256": "f0b6f4afd6ebc864eae7bd7df11b3be2e81ced4e562252dbd0e922bbca95937c"
+          },
+          {
+            "level": 6,
+            "w": 64,
+            "h": 64,
+            "offset": 11182080,
+            "length": 2048,
+            "sha256": "da41c9530ab2bce1f7d7e78b6544048f6a557610fda0a2914e334ae6cc964bfa"
+          },
+          {
+            "level": 7,
+            "w": 32,
+            "h": 32,
+            "offset": 11184128,
+            "length": 512,
+            "sha256": "888a46b122cf91c31889aa1d657f10d7e91b999b19602f96f16bc107795a87cb"
+          },
+          {
+            "level": 8,
+            "w": 16,
+            "h": 16,
+            "offset": 11184640,
+            "length": 128,
+            "sha256": "048f9245b15a68a5d0202284d1c7634de3237fbd20d7d8057b7eeff46f1a1a85"
+          },
+          {
+            "level": 9,
+            "w": 8,
+            "h": 8,
+            "offset": 11184768,
+            "length": 32,
+            "sha256": "e6a295b92752e4b4114b3d8424c9148900f7df2f64a68541e2a290709d845e85"
+          },
+          {
+            "level": 10,
+            "w": 4,
+            "h": 4,
+            "offset": 11184800,
+            "length": 8,
+            "sha256": "1054b6fe486a20d5311cfeea72632404df85de36f20a4c98a1d2a740c7b3c40b"
+          },
+          {
+            "level": 11,
+            "w": 2,
+            "h": 2,
+            "offset": 11184808,
+            "length": 8,
+            "sha256": "308d5cb3d209381a3726334891360a8d0917a8ad6eed9fae4328445a05819d24"
+          },
+          {
+            "level": 12,
+            "w": 1,
+            "h": 1,
+            "offset": 11184816,
+            "length": 8,
+            "sha256": "ec5d32246a96f555fd680a8be6c32df031fc434a09055fae523a8408f4664f06"
+          }
+        ]
+      },
+      "torsoS": {
+        "name": "Tina Torso S",
+        "texture": "-1019162998101203026",
+        "fmt": "DXT1",
+        "formatCode": 10,
+        "linear": true,
+        "settings": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "resourceOffset": 120236888,
+        "length": 11184824,
+        "sha256": "ab1b3c3f92f74b63e4a79fe8e5708f501942c85e3cef4631fb4d70c5376ced0c",
+        "mips": [
+          {
+            "level": 0,
+            "w": 4096,
+            "h": 4096,
+            "offset": 0,
+            "length": 8388608,
+            "sha256": "7ab0f3939499c887238fcacfa98400ccf28f4e73176ea4156a78effd5719de4c"
+          },
+          {
+            "level": 1,
+            "w": 2048,
+            "h": 2048,
+            "offset": 8388608,
+            "length": 2097152,
+            "sha256": "ad9c3b95bd1682ac9e54a3c06fe00d1fc7ef70e46a2799f0a64842fa71490a34"
+          },
+          {
+            "level": 2,
+            "w": 1024,
+            "h": 1024,
+            "offset": 10485760,
+            "length": 524288,
+            "sha256": "c4ae63f2896dc0f31d069e29792f2461b98ea1e5f95f167711701972b29ac540"
+          },
+          {
+            "level": 3,
+            "w": 512,
+            "h": 512,
+            "offset": 11010048,
+            "length": 131072,
+            "sha256": "263d4e57fba214f49dcd04a00d771b72b182d722edf0bccd70b164c329a5bce3"
+          },
+          {
+            "level": 4,
+            "w": 256,
+            "h": 256,
+            "offset": 11141120,
+            "length": 32768,
+            "sha256": "91e50795e3cda6a549eb18765b9861b56ead934a5c36a68f5bb22bed78354870"
+          },
+          {
+            "level": 5,
+            "w": 128,
+            "h": 128,
+            "offset": 11173888,
+            "length": 8192,
+            "sha256": "79563b009cc046a9b4a932cbba9039519adf16a9d277b2b331bf3fd77d3574ee"
+          },
+          {
+            "level": 6,
+            "w": 64,
+            "h": 64,
+            "offset": 11182080,
+            "length": 2048,
+            "sha256": "737ba73357f7d1efba6367038efe0fe46a76ef96848325dddba363383b316857"
+          },
+          {
+            "level": 7,
+            "w": 32,
+            "h": 32,
+            "offset": 11184128,
+            "length": 512,
+            "sha256": "47319ef6b3d8ae1a326b81a74abcc79968c7c1ff3e126e852349943e7171f419"
+          },
+          {
+            "level": 8,
+            "w": 16,
+            "h": 16,
+            "offset": 11184640,
+            "length": 128,
+            "sha256": "83a0a564da81c7f5d07b75f8345141fae7c69e03ad63d58465e843169699ab52"
+          },
+          {
+            "level": 9,
+            "w": 8,
+            "h": 8,
+            "offset": 11184768,
+            "length": 32,
+            "sha256": "c004942321bf58fc21d5040fd1b09a6cde6fd3a37c67516006c9a70c7f0f4512"
+          },
+          {
+            "level": 10,
+            "w": 4,
+            "h": 4,
+            "offset": 11184800,
+            "length": 8,
+            "sha256": "e362488674bac1323ad4f2ca754512e1b91668b25c3784e8adf6bb9a30f9e117"
+          },
+          {
+            "level": 11,
+            "w": 2,
+            "h": 2,
+            "offset": 11184808,
+            "length": 8,
+            "sha256": "efb5b2ebb03b99326ad12e636cc167edcfd28fb5879c766dec26e47aeb6f81e9"
+          },
+          {
+            "level": 12,
+            "w": 1,
+            "h": 1,
+            "offset": 11184816,
+            "length": 8,
+            "sha256": "efb5b2ebb03b99326ad12e636cc167edcfd28fb5879c766dec26e47aeb6f81e9"
+          }
+        ]
+      },
+      "limbsN": {
+        "name": "Tina Limbs N",
+        "texture": "-4921013794516062000",
+        "fmt": "DXT5",
+        "formatCode": 12,
+        "linear": true,
+        "settings": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "resourceOffset": 83886200,
+        "length": 22369648,
+        "sha256": "0d1b36568b56d7a6a2f3ab5548823fd753c96c7aa4e18d8bd7a0524b77e31680",
+        "mips": [
+          {
+            "level": 0,
+            "w": 4096,
+            "h": 4096,
+            "offset": 0,
+            "length": 16777216,
+            "sha256": "d75c5bf372b53abaa2dd1e829a3470ded0c273568929a3ce593f8839c54d5ae0"
+          },
+          {
+            "level": 1,
+            "w": 2048,
+            "h": 2048,
+            "offset": 16777216,
+            "length": 4194304,
+            "sha256": "d7b22e3b1ad37120cc4a32d80c1d15e33c541e0640444dc002e74065a1e1b1ea"
+          },
+          {
+            "level": 2,
+            "w": 1024,
+            "h": 1024,
+            "offset": 20971520,
+            "length": 1048576,
+            "sha256": "978ee20fee00fa796aaf679718060afec199829ed314a5742d702d5bfacf629c"
+          },
+          {
+            "level": 3,
+            "w": 512,
+            "h": 512,
+            "offset": 22020096,
+            "length": 262144,
+            "sha256": "79eaa4c40e4b3f1a5bec03445173d26afca6fdb909b9f4d78d257e74d0b37bc5"
+          },
+          {
+            "level": 4,
+            "w": 256,
+            "h": 256,
+            "offset": 22282240,
+            "length": 65536,
+            "sha256": "4e0958474e352a8a4a1dd0c659d6a91dee64ac933af1f2345c3f0d8cff8a8311"
+          },
+          {
+            "level": 5,
+            "w": 128,
+            "h": 128,
+            "offset": 22347776,
+            "length": 16384,
+            "sha256": "34dc8c7b484587ba38aa782cd1c795aa1bbcf903732626422fbd96e49dbbe08b"
+          },
+          {
+            "level": 6,
+            "w": 64,
+            "h": 64,
+            "offset": 22364160,
+            "length": 4096,
+            "sha256": "8b7181cd169b30963ac856fb874883577e9f7e6bd290eacd18dbf85bab5cec8f"
+          },
+          {
+            "level": 7,
+            "w": 32,
+            "h": 32,
+            "offset": 22368256,
+            "length": 1024,
+            "sha256": "501f7ed3f9f9c8a26df7bd7b2cfed51972596b3b87f17c95d10dca9b00f70fb1"
+          },
+          {
+            "level": 8,
+            "w": 16,
+            "h": 16,
+            "offset": 22369280,
+            "length": 256,
+            "sha256": "15cfaafe885c8474c01fc0df718511ed319ea231c4fb0cef61ee77c7caea59c0"
+          },
+          {
+            "level": 9,
+            "w": 8,
+            "h": 8,
+            "offset": 22369536,
+            "length": 64,
+            "sha256": "005d15e5dc2b12c8602b06138b85b125b25670b4771e90a59003c33719ee68f2"
+          },
+          {
+            "level": 10,
+            "w": 4,
+            "h": 4,
+            "offset": 22369600,
+            "length": 16,
+            "sha256": "ae6ee6229e0d335753acd90580464b2cdc0740e0671b66dc08cdf458021c5253"
+          },
+          {
+            "level": 11,
+            "w": 2,
+            "h": 2,
+            "offset": 22369616,
+            "length": 16,
+            "sha256": "612b0d642ad8196b9cefc7d241f1e1463219f69c8c4467f3de2ba7ddbe6b4730"
+          },
+          {
+            "level": 12,
+            "w": 1,
+            "h": 1,
+            "offset": 22369632,
+            "length": 16,
+            "sha256": "612b0d642ad8196b9cefc7d241f1e1463219f69c8c4467f3de2ba7ddbe6b4730"
+          }
+        ]
+      },
+      "limbsG": {
+        "name": "Tina Limbs G",
+        "texture": "8623269658758509489",
+        "fmt": "DXT1",
+        "formatCode": 10,
+        "linear": true,
+        "settings": {
+          "m_FilterMode": 1,
+          "m_Aniso": 1,
+          "m_MipBias": 0.0,
+          "m_WrapU": 0,
+          "m_WrapV": 0,
+          "m_WrapW": 0
+        },
+        "resourceOffset": 181753440,
+        "length": 11184824,
+        "sha256": "0593e5b02e242d15ad2e41cd6b3e10a12713b407911624cbf458e15fc5e5a389",
+        "mips": [
+          {
+            "level": 0,
+            "w": 4096,
+            "h": 4096,
+            "offset": 0,
+            "length": 8388608,
+            "sha256": "3c61c303601ac26746bf14022555f871417f19403681298ac9dfc7003f56c58d"
+          },
+          {
+            "level": 1,
+            "w": 2048,
+            "h": 2048,
+            "offset": 8388608,
+            "length": 2097152,
+            "sha256": "f5ca01bea31c43bf65016f0bd59f120e0800feef74e8dc98ba47ae1d7d153a99"
+          },
+          {
+            "level": 2,
+            "w": 1024,
+            "h": 1024,
+            "offset": 10485760,
+            "length": 524288,
+            "sha256": "0d5e20d5d6572aac41644636ba9800954db8e95b6f618bf39bce9ae472a15cef"
+          },
+          {
+            "level": 3,
+            "w": 512,
+            "h": 512,
+            "offset": 11010048,
+            "length": 131072,
+            "sha256": "24fd1aff69fb9a3610d1f3bc99271a8812ed548f8a51cff91bdff4b85d72453b"
+          },
+          {
+            "level": 4,
+            "w": 256,
+            "h": 256,
+            "offset": 11141120,
+            "length": 32768,
+            "sha256": "54a4e99b16fda13c15446f04353525a06b051f676731f3c3e68758ab0235f0d4"
+          },
+          {
+            "level": 5,
+            "w": 128,
+            "h": 128,
+            "offset": 11173888,
+            "length": 8192,
+            "sha256": "6c19e231d45f473dd72b9f99853ef844a8ba86cbd705c72439e8dfac2b8f2525"
+          },
+          {
+            "level": 6,
+            "w": 64,
+            "h": 64,
+            "offset": 11182080,
+            "length": 2048,
+            "sha256": "68b86eb359698895391d541a6c3f9f7f46707d69d90a23de4e9771165db88788"
+          },
+          {
+            "level": 7,
+            "w": 32,
+            "h": 32,
+            "offset": 11184128,
+            "length": 512,
+            "sha256": "300a2223d3b308b03e79f49a0aba83ee1a251934f1f8bb44bf62ebdb54a765d8"
+          },
+          {
+            "level": 8,
+            "w": 16,
+            "h": 16,
+            "offset": 11184640,
+            "length": 128,
+            "sha256": "cdee34e64dcc1bce48885ddd3e9db9b46276f4f9375494902fdccb03332cdca0"
+          },
+          {
+            "level": 9,
+            "w": 8,
+            "h": 8,
+            "offset": 11184768,
+            "length": 32,
+            "sha256": "029bb3e29f66b0321289d2a3cbadb131a80c036e36712210349ed0696965e8e1"
+          },
+          {
+            "level": 10,
+            "w": 4,
+            "h": 4,
+            "offset": 11184800,
+            "length": 8,
+            "sha256": "d40a3d9fa11c13a663b5dcb35f7c53d0d3b097522a9736b3499ba22332bcdc78"
+          },
+          {
+            "level": 11,
+            "w": 2,
+            "h": 2,
+            "offset": 11184808,
+            "length": 8,
+            "sha256": "4afe238f2d4d7a5f53f0643cbf8858823f19bceaf2a8ec4f2e15402b942c61f8"
+          },
+          {
+            "level": 12,
+            "w": 1,
+            "h": 1,
+            "offset": 11184816,
+            "length": 8,
+            "sha256": "e091f6e8ed86ab98a00291b851422f54122f37d1aac46cdcfec6b350463752a8"
+          }
+        ]
+      }
+    }
+  },
+  "packSHA256": "c4baeedee82f9c35fef524e4563d76bd70aa086e4cca07f2e07e76b5329111c7"
+}

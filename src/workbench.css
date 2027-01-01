@@ -1,0 +1,234 @@
+/* A single copy of each full control stays inside the original settings panel. */
+body.bench{--mint:#67e7ca;--panel:clamp(368px,28vw,432px);--muted:#aab6c5;--line:#ffffff14;--tile:#242b36;--rim:clamp(15px,1.65vw,26px)}
+.bench header{background:#14181f;gap:12px}
+.bench main{background:radial-gradient(ellipse farthest-side at 36% 43%,#354455,#212933 58%,#111720 114%)}
+.bench #stage:before{background-size:42px 42px;opacity:.95}
+.bench .glass{background-color:#181e28f5}
+.bench #savePreset{background:var(--mint);color:#102d2a;padding:0 15px;gap:8px;width:auto;font-weight:750}
+.bench #savePreset:hover,#applyPins:hover{background:#92f8e0}
+.bench #compareEntry{width:auto;gap:8px;padding:0 12px;border:1px solid #ffffff26;background:#222731;color:#ebeff7}
+.bench #compareEntry:hover{background:#2b3441}
+.bench aside.glass{background:#181d25;min-height:0;flex-shrink:0;border-width:0 0 0 1px;border-color:var(--line);box-shadow:none}
+.bench .panelHead.row{padding-inline:12px;min-height:52px;border-bottom:0}
+.bench #figureRow{background:transparent}
+.bench .panelHead button{flex:none;width:31px}
+.bench .switchFigure{color:var(--muted)}
+.bench #undoParam,.bench #redoParam{font:23px/1 "Segoe UI Symbol",sans-serif}
+.bench #settings{flex:1;min-height:0;overflow-x:hidden;overscroll-behavior:contain;padding:0 var(--rim) 16px}
+.bench #settings[data-current=quick]{display:flex;flex-direction:column;padding-bottom:0}
+.bench #settings>.excluded{display:none!important}
+.bench #settings>details:not(.excluded):not([hidden]){display:block}
+.bench #settings>details>summary{pointer-events:auto;height:49px;font-size:15px}
+.bench #settings>details>summary svg:last-child{display:block}
+.bench #settings>details[open]{padding-bottom:17px}
+.bench #settings summary{transition:color .16s}
+.bench #settings summary:hover{color:var(--mint)}
+.benchNav,.benchFoot,.quickHeading,.pinActions,.engineHint{display:flex;align-items:center;justify-content:space-between}
+.benchNav{flex:none;height:48px;border-bottom:1px solid var(--line);padding:0 12px;gap:2px}
+.benchNav button{height:100%;flex:1;border-radius:0;position:relative;color:var(--muted);font-size:15px;font-weight:620}
+.benchNav button[aria-pressed=true]{color:var(--mint);font-weight:750}
+.benchNav button[aria-pressed=true]:after{content:"";position:absolute;bottom:0;border-radius:2px 2px 0 0;height:3px;width:32px;background:currentColor}
+#findParam{max-width:38px}
+.benchFoot{flex:none;border-top:1px solid var(--line);padding:7px 12px;background:#171b22}
+.benchFoot button,.quickHeading button,.engineHint button,#backToQuick,.pinActions button{width:auto;padding:0 7px;gap:5px;font-size:13px;white-space:nowrap}
+.benchFoot button[aria-pressed=true]{color:var(--mint)}
+.benchFoot svg{width:15px}
+.quick{display:flex;flex-direction:column;flex:1;min-height:max-content}
+.quickSection{flex:1 0 auto;display:flex;flex-direction:column;justify-content:space-evenly;padding:clamp(10px,1.85vh,25px) 0;gap:clamp(8px,1.35vh,22px)}
+.quickSection+.quickSection,.benchAngles{border-top:1px solid var(--line)}
+.bench h3{font-size:16px;font-weight:700;line-height:1.4;margin:0;color:#f0f4fb}
+.quickHeading{height:26px}
+.quickHeading button{font-size:14px;font-weight:540;margin-right:-6px;max-width:72%;height:32px;overflow:hidden}
+.quickHeading button:hover{color:var(--mint)}
+.motionList{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px}
+.motionList button{border:1px solid #ffffff0d;border-radius:10px;color:#c4cddb;gap:6px;flex-direction:column;width:100%;height:clamp(56px,8vh,78px);background:var(--tile);font-size:14px;font-weight:550}
+.motionList i svg{width:23px;height:23px}
+.motionList button:hover{border-color:#ffffff3a;background:#2e3844}
+.motionList button[aria-pressed=true]{color:var(--mint);border-color:#67e7ca94;background:#67e7ca1a}
+.bench .setting>div,.bench .switch{font-size:14px;color:#d4dce8}
+.bench .setting output{font-size:14px}
+.bench .setting input[type=range]{height:21px;margin-top:3px}
+.bench .setting input[type=range]::-webkit-slider-runnable-track{height:5px}
+.bench .setting input[type=range]::-webkit-slider-thumb{width:14px;height:14px;margin-top:-4.5px;box-shadow:0 0 0 2px #181d25}
+.bench .setting input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 5px #67e7ca20}
+.bench .setting input[type=range]:active::-webkit-slider-thumb{background:#e4fff8}
+.bench .setting.shortcut{margin:0;min-width:0}
+.bench .shortcut>div{min-height:28px}
+.bench .shortcut .editableValue,.bench #settings .shortcut .parameterNumber{min-width:74px;max-width:120px;height:28px;padding:2px 8px;background:#10141b;border:1px solid var(--line);border-radius:7px;line-height:22px;color:#e3eaf5;text-align:center;cursor:text;font-size:14px;font-variant-numeric:tabular-nums}
+.bench .shortcut .editableValue:hover{border-color:#ffffff40;color:var(--mint)}
+.bench .shortcutReset{width:25px;height:25px;color:var(--mint);order:0}
+.bench .shortcut output,.bench .shortcut input.parameterNumber{order:1}
+.bench .shortcut[data-source=peerSupport],#peerSupportRow{--mint:#b4b2ff}
+.bench #sizeControl{border-bottom:none;margin-top:12px;padding-bottom:7px}
+.bench .fieldTitle{padding-top:18px}
+.bench .sizing{padding-top:15px}
+.bench #samControls{margin-top:9px}
+.bench #samControls .setting>div{font-size:14px}
+.bench #samControls .editableValue{font-size:12px}
+.bench .benchAngles{padding-top:16px}
+.bench .benchAngles .shortcut{margin-top:13px}
+.bench #massInfo{font-size:12px}
+.bench #skinStudy{padding:8px 0 14px}
+.personTree{padding-top:6px;--branch-line:#3b4654}
+.personTree>.treeBranch{padding:6px 0;border-bottom:1px solid var(--line)}
+.personTree .treeRow,.treeLabel,.treeField{display:flex;align-items:center;min-width:0}
+.personTree .treeRow{gap:8px}
+.personTree .treeLabel{flex:1;justify-content:flex-start;gap:9px;height:45px;padding:0 4px 0 0;color:#edf3fa;font-size:15px;font-weight:680;white-space:nowrap}
+.personTree .treeLabel:hover,.personTree .treeLink:hover{background:#ffffff08;color:var(--mint)}
+.treeLabel .treeArrow,.treeLabel .treeIcon{display:flex;flex:none;color:var(--mint)}
+.treeLabel .treeArrow{color:#a3b2c2;transition:transform .14s}
+.treeLabel .treeArrow svg{width:16px;height:16px}
+.treeLabel[aria-expanded=true] .treeArrow{transform:rotate(90deg)}
+.treeLabel .treeValue{font-size:12px;font-weight:550;color:var(--muted);margin-left:auto;overflow:hidden;text-overflow:ellipsis}
+.personTree .treeChildren{margin-left:8px;padding-left:19px;border-left:1px solid var(--branch-line)}
+.treeChildren>.treeBranch{position:relative}
+.treeChildren>.treeBranch:before{content:"";position:absolute;top:21px;left:-19px;width:15px;height:1px;background:var(--branch-line)}
+.treeChildren .treeLabel{font-size:14px;font-weight:560;height:42px;gap:6px;color:#dce5ef}
+.treeChildren .treeChildren{margin-left:8px;padding-left:14px}
+.personTree .treeSwitch{height:40px;width:42px;position:relative;flex:none}
+.personTree .treeSwitch:before,.personTree .treeSwitch:after{content:"";position:absolute;border-radius:99px}
+.personTree .treeSwitch:before{width:36px;height:20px;background:#414c5c;box-shadow:inset 0 0 0 1px #ffffff18}
+.personTree .treeSwitch:after{width:14px;height:14px;transform:translateX(-8px);background:#d8e0eb;transition:transform .14s}
+.personTree .treeSwitch[aria-pressed=true]:before{background:var(--mint)}
+.personTree .treeSwitch[aria-pressed=true]:after{transform:translateX(8px);background:#112f2b}
+.personTree .treeSwitch:hover:before{box-shadow:0 0 0 3px #67e7ca24}
+.personTree .treeField{justify-content:space-between;gap:8px;min-height:42px;color:#c6d1df;font-size:13px}
+.personTree .treeField select{max-width:67%;min-width:0;border:1px solid var(--line);padding:6px 8px;border-radius:7px;appearance:auto;color:#e1ebf3;background:#202832;font-size:13px}
+.personTree .treeField input[type=checkbox]{width:17px;height:17px;margin-right:10px;accent-color:var(--mint)}
+.personTree .treeField input[type=color]{width:40px;height:30px;padding:0;border:none;background:none}
+.personTree .treeLink{justify-content:flex-start;color:var(--mint);width:auto;font-size:13px;gap:4px}
+.personTree .treeLink svg{width:15px}
+.bench .personTree .setting.shortcut{padding:4px 3px 6px 0}
+.bench .personTree .shortcut>div,.bench .personTree .shortcut .editableValue{font-size:13px}
+.bench .personTree .shortcut .editableValue{min-width:63px}
+.bench .personTree .shortcut:has(input[type=range]:disabled){opacity:.45;pointer-events:none}
+.benchNav:has(#page-components:not([hidden])) button{font-size:14px;min-width:0;padding-inline:0;white-space:nowrap}
+@media(max-width:390px){
+ .benchNav:has(#page-components:not([hidden])) button{font-size:13px}
+ .personTree .treeChildren{padding-left:14px}
+ .treeChildren>.treeBranch:before{left:-14px;width:11px}
+}
+.bench #solverPanel{border-bottom:0;margin:0;padding:0 0 10px}
+.bench #samImprintRow{font-size:13px}
+.bench #garment,.bench #pasties,.bench #bottom,.bench #mode{width:100%;font-size:14px}
+.bench #settings .mode{min-width:0}
+.bench .engineHint{gap:6px;font-size:13px;line-height:1.55;margin-top:12px;padding:10px 0;border-bottom:1px solid var(--line);color:#c2cede}
+.bench .engineHint button{color:var(--mint);height:35px;border:1px solid #67e7ca42;padding:0 9px;background:#67e7ca0d}
+.bench .needsLab{opacity:.55}
+.bench .needsLab input{cursor:not-allowed}
+.bench .needsLab button,.bench .needsLab output{pointer-events:none}
+#backToQuick{margin-top:10px;color:var(--mint)}
+.bench .pinOptions{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;max-height:50dvh;overflow:auto;scrollbar-width:thin}
+.pinOptions h3{grid-column:1/-1;margin:14px 0 6px}
+.pinOptions label{display:flex;align-items:center;gap:9px;color:#ccd4de;height:38px;cursor:pointer}
+.pinOptions input{width:17px;height:17px;accent-color:var(--mint)}
+.pinActions{margin-top:16px}
+#applyPins{background:var(--mint);color:#132a28;padding:0 20px}
+.bench .paramSearch{width:100%;height:43px;padding:0 14px;background:#0f141c;border:1px solid var(--border);border-radius:9px;color:#f5f8ff;cursor:text}
+.paramResults{height:min(420px,52dvh);overflow:auto;scrollbar-width:thin;margin-top:10px}
+.paramResults button{padding:0 11px;justify-content:space-between;text-align:left;width:100%;height:auto;min-height:40px;color:#e1e7f0}
+.paramResults small{font-size:13px;flex:none;color:var(--muted)}
+#figureTools{flex-wrap:wrap}
+#supportTools{flex:0 0 100%;min-width:0;margin-top:8px}
+#supportTools .row{gap:9px}
+#supportTools .box{flex:1;min-width:0}
+#supportHint{font-size:13px;color:var(--muted)}
+#peerSupportRow{margin:12px 0 4px}
+.peer.supportPair header,.peer.supportPair aside{display:none!important}
+@media(min-width:901px) and (min-height:541px){
+ .bench aside.glass{margin:0;border-radius:0}
+ .bench #tools{top:48%}
+ .bench #settings{scrollbar-gutter:stable}
+}
+@media(max-height:820px){
+ .bench .panelHead.row{min-height:45px}
+ .benchNav{height:42px}
+ .benchFoot{padding-block:4px}
+ .quickSection{padding:10px 0;gap:8px}
+ .motionList button{height:57px;gap:4px}
+ .bench .shortcut input[type=range]{height:20px;margin:0 0 -2px}
+ .bench .shortcut>div,.bench .shortcut .editableValue{min-height:26px;height:26px}
+}
+@media(max-height:760px){
+ .quickSection,.supportPair .quickSection{padding:7px 0;gap:5px}
+}
+@media(max-width:1100px){
+ .bench header{gap:6px;padding-inline:14px}
+ .bench #savePreset{font-size:0;width:39px;gap:0;padding:0}
+ .bench .logo{font-size:21px;gap:6px}
+}
+@media(max-width:900px),(max-height:540px){
+ .bench{--rim:16px}
+ .bench aside.glass{height:clamp(225px,47dvh,490px);border-left:0;border-top:1px solid var(--line)}
+ .bench #settings>details[data-group]:not([hidden],.excluded){display:block!important}
+ .bench #settings>details>summary{height:42px}
+ .bench .panelHead.row{min-height:42px;padding:0 8px}
+ .bench .panelHead button{width:30px;height:35px}
+ .bench #figure{width:110px;font-size:15px}
+ .benchNav{height:42px;padding:0 10px}
+ .benchNav button{font-size:14px}
+ .benchFoot{padding:2px 10px}
+ .benchFoot button{height:35px}
+ .bench .quickSection{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:7px;padding:9px 0}
+ .bench .quickHeading,.bench .motionList{grid-column:1/-1}
+ .bench .shortcut input[type=range]{height:28px;touch-action:pan-y}
+ .bench .shortcut .editableValue,.bench #settings .shortcut .parameterNumber{min-width:50px;max-width:88px;font-size:13px;padding-inline:5px}
+ .bench .shortcut>div{gap:1px;font-size:13px;min-height:27px}
+ .bench .shortcutReset{width:20px}
+ .bench .shortcut>div label{white-space:normal}
+ .bench .motionList button{height:54px;gap:5px}
+ .bench .motionList i svg{width:21px;height:21px}
+ .bench #compareEntry,.bench #savePreset{display:none}
+ .bench #dock{height:52px}
+ .bench #dock button{font-size:12px}
+ .bench #live{display:none}
+ .bench #tools button{height:34px;width:34px}
+ .bench #stage #player{padding:4px;gap:1px}
+ .bench #stage #player .resetOne{display:none}
+}
+@media(max-width:390px){
+ .bench .logo{font-size:18px}
+ .bench header{gap:4px;padding-inline:8px}
+ .benchNav{padding-inline:5px}
+ .bench #region{min-width:46px;max-width:90px}
+ .bench .benchFoot button{font-size:12px;padding-inline:3px}
+ .bench #samControls{grid-template-columns:1fr}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .bench main{flex-direction:row}
+ .bench aside.glass{width:min(46%,390px);height:100%}
+ .bench .quickSection{display:flex}
+ .bench .panelHead.row{min-height:37px}
+ .benchNav{height:39px}
+}
+
+
+.bench #settings[data-current=body] .geometryGrid,
+.bench #settings[data-current=body] .benchAngles:not([hidden]){
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 17px
+}
+.bench #settings[data-current=body] details[data-section=Geometry] summary,
+.bench #settings[data-current=body] .benchAngles h3{grid-column:1/-1;margin-bottom:-6px}
+.bench #settings[data-current=body] :is(details[data-section=Geometry],.benchAngles) .setting{margin:0;min-width:0}
+.bench #settings[data-current=body] details[data-section=Geometry] .setting>div{gap:2px;font-size:13px;flex-wrap:wrap}
+.bench #settings[data-current=body] details[data-section=Geometry] output{font-size:13px;padding:0}
+.bench #settings[data-current=body] :is(details[data-section=Geometry],.benchAngles) .resetOne{width:19px;margin:0}
+.bench #settings[data-current=body] .benchAngles .shortcut>div{font-size:13px;flex-wrap:wrap}
+.bench #settings[data-current=body] .benchAngles .shortcut .editableValue{font-size:13px;min-width:44px}
+.bench #settings[data-current=body] .benchAngles .shortcutReset{width:19px}
+.bench #settings .sizing>.setting+ .setting{margin-top:14px}
+.bench .samShape{padding:0 0 9px;border-bottom:1px solid var(--line)}
+.bench #settings>.samShape #samControls{grid-template-columns:1fr 1fr}
+.bench #settings>.samShape .setting>div{flex-wrap:wrap}
+.bench #figureTools #peerSupportRow>div{justify-content:space-between}
+.bench #figureTools #peerSupportRow[hidden]{display:none!important}
+@container settingsPanel (max-width:287px){
+ .bench #settings[data-current=body] .geometryGrid,
+ .bench #settings[data-current=body] .benchAngles:not([hidden]),
+ .bench #settings>.samShape #samControls{grid-template-columns:1fr}
+}
+@media(max-width:900px),(max-height:540px){
+ .bench #settings>.samShape .setting>div{font-size:13px}
+ .bench #settings>.samShape .editableValue{font-size:12px}
+}
+

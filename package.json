@@ -1,0 +1,37 @@
+{
+  "name": "jigglescope",
+  "version": "1.0.0",
+  "description": "Real-time 3D soft-tissue and neural cloth physics simulator in the browser (Three.js + WebGL 2 + PhysX + WebGPU NeDO).",
+  "license": "MIT",
+  "author": "Fater666 (https://x.com/ChengBroth67598)",
+  "homepage": "https://github.com/Fater666/JiggleScope",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Fater666/JiggleScope.git"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/manrope": "^5.3.2",
+    "esbuild": "^0.25.11",
+    "lucide": "^0.545.0",
+    "nedo-web-sim": "0.7.0",
+    "three": "^0.180.0"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "build:local": "node build.mjs --local-textures",
+    "build:volume": "node build.mjs --volume",
+    "serve": "node tools/serve-physx.mjs",
+    "test": "node --test",
+    "check": "npm test && npm run build && node tools/check-milk.mjs JiggleScope.html",
+    "check:local": "npm test && npm run build:local && node tools/check-milk.mjs JiggleScope-Textures.html && node tools/check-milk.mjs JiggleScope-Luna.html",
+    "test:looks": "node tools/vam-looks-smoke.mjs",
+    "test:browser": "node tools/milk-smoke.mjs JiggleScope.html && node tools/skin-smoke.mjs JiggleScope.html && node tools/nedo-smoke.mjs JiggleScope.html",
+    "test:browser:local": "node tools/workbench-smoke.mjs JiggleScope-Textures.html JiggleScope-Luna.html && node tools/milk-smoke.mjs JiggleScope-Textures.html && node tools/sam-textures-smoke.mjs JiggleScope-Textures.html && node tools/nedo-smoke.mjs JiggleScope-Textures.html",
+    "measure": "node tools/measure-physx.mjs"
+  },
+  "devDependencies": {
+    "assemblyscript": "0.28.21",
+    "playwright-core": "1.66.1"
+  }
+}

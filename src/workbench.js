@@ -1,0 +1,438 @@
+import {ranges,usesVam} from './settings.js'
+import {editNumber,rangePosition,setControl} from './parameterDefaults.js'
+import {sectionNames} from './labelsZh.js'
+import {componentTree} from './componentTree.js'
+
+const $=id=>document.getElementById(id)
+const el=(tag,cls='',text='')=>{
+  const n=document.createElement(tag)
+  n.className=cls
+  n.textContent=text
+  return n
+}
+const labels={components:'组件',quick:'常用',body:'体型',clothes:'服装',physics:'物理',scene:'场景',tools:'工具',motion:'动作',all:'全部参数'}
+const sections={
+  Motion:'motion','Butt geometry':'body',Character:'body','Face & hair':'body',Geometry:'body',Anatomy:'body',Pelvis:'body',
+  Clothing:'clothes','Lower clothing':'clothes','Tissue properties':'physics','Butt tissue':'physics',
+  'Scene & camera':'scene','Studio lighting':'scene',Environment:'scene',Simulation:'scene',Contact:'tools'
+}
+const joint='BreastControl-'
+const angles=[joint+'targetRotationX',joint+'targetRotationY']
+const response=[joint+'spring',joint+'damper']
+const common=[
+  ['动作',['speed','amplitude','freq','sway']],
+  ['体型与服装',['breastSize','support','peerSupport','compression','taut','folds','sag','fullness','depth','spacing','roundness','height','asym','samShape','samFat']],
+  ['物理响应',[...response,...angles,joint+'mass',joint+'positionSpringZ',joint+'positionDamperZ','gravity','keyLight','fillLight']]
+]
+const defaultPins=['speed','amplitude','breastSize','support',...response]
+const favoritesKey='jigglelab-ux-preview:favorites:1'
+function favorites(){
+  try{
+    const list=JSON.parse(localStorage.getItem(favoritesKey))
+    if(Array.isArray(list))return new Set(list.map(id=>id.replace('.','-')))
+  }catch{}
+  return new Set(defaultPins)
+}
+const shapeKeys=['sag','fullness','size','depth','roundness','spacing','height','asym']
+const fieldNames={breastSize:'胸部大小',[response[0]]:'回弹力度',[response[1]]:'阻尼',peerSupport:'B 侧承托',samShape:'胸形',samFat:'体脂'}
+function nameOf(source){
+  return fieldNames[source.id]||source.getAttribute('aria-label')||source.labels?.[0]?.textContent.trim()||source.id
+}
+
+// Shortcuts always send the original input event. The source retains the full
+// value, reset target, solver logic and share/preset serialization.
+function shortcut(id,icon,prefix='quick'){
+  const source=$(id),name=nameOf(source)
+  const row=el('div','setting shortcut')
+  row.dataset.source=id
+  const line=el('div'),label=el('label','',name),value=el('output')
+  const input=el('input')
+  input.type='range'
+  input.id=prefix+'-'+id
+  label.htmlFor=input.id
+  input.setAttribute('aria-label',name)
+  for(const key of ['min','max','step'])input[key]=source[key]
+  const reset=document.querySelector('[data-reset-for="'+id+'"]')
+  const button=el('button','shortcutReset')
+  icon(button,'reset')
+  button.title='重置'+name
+  button.setAttribute('aria-label',button.title)
+  button.onclick=()=>reset?.click()
+  line.append(label,value,button)
+  row.append(line,input)
+  input.oninput=e=>{e.stopPropagation();setControl(source,+input.value)}
+  input.ondblclick=()=>reset?.click()
+  input.onkeydown=e=>{
+    if(!id.startsWith(joint)&&!id.startsWith('BreastPhysicsMesh-'))return
+    const step={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key]
+    if(!step)return
+    e.preventDefault()
+    source.dispatchEvent(new KeyboardEvent('keydown',{key:e.key,cancelable:true}))
+  }
+  editNumber(input,value)
+  return {row,update(){
+    input.disabled=source.disabled
+    input.min=source.min
+    rangePosition(input,+source.value,+source.max)
+    value.textContent=id==='breastSize'?source.value+'%':$('val-'+id)?.textContent||source.value
+    input.setAttribute('aria-valuetext',value.textContent)
+    button.hidden=!reset||reset.disabled
+    if(source.title)row.title=source.title
+    if(id==='support')label.textContent=document.body.classList.contains('supportPair')?'A 侧承托':name
+  }}
+}
+
+export function installWorkbench(p,panels,{notice,icon,locked,play}){
+  const body=document.body,settings=$('settings'),aside=settings.parentElement
+  const compact=matchMedia('(max-width:900px), (max-height:540px)')
+  const group=title=>settings.querySelector('details[data-section="'+title+'"]')
+  body.classList.add('bench')
+  function button(id,title,action,symbol,label=title){
+    const b=el('button','',label)
+    b.type='button'
+    b.title=title
+    b.setAttribute('aria-label',title)
+    b.id=id
+    b.onclick=action
+    if(symbol){const s=el('i');b.prepend(s);icon(s,symbol)}
+    return b
+  }
+  const nav=el('div','benchNav'),foot=el('div','benchFoot')
+  nav.setAttribute('aria-label','参数分类')
+  nav.setAttribute('role','group')
+  settings.before(nav)
+  settings.after(foot)
+  let current='quick',pins=favorites()
+  const tabs=['quick','body','clothes','physics','scene','tools']
+  if(globalThis.jiggleMaps)tabs.unshift('components')
+  for(const key of tabs)nav.append(button('page-'+key,labels[key],()=>show(key)))
+  nav.append(button('findParam','搜索参数（/）',search,'search',''))
+  const undo=button('undoParam','撤销上次调参（Ctrl + Z）',()=>restore(past,future),'undo','')
+  const redo=button('redoParam','重做（Ctrl + Shift + Z）',()=>restore(future,past),'redo','')
+  $('defaults').before(undo,redo)
+  const all=button('allParams','全部参数',()=>show(current==='all'?'quick':'all'),'settings')
+  const prefs=button('chooseParams','自选常用',choosePins,'bookmark')
+  const resetPage=button('resetPage','重置本页',resetVisible,'reset')
+  foot.append(all,prefs,resetPage)
+  const save=button('savePreset','保存预设',()=>{
+    $('presets').click()
+    $('presetMenu')?.querySelector('input[name=presetName]')?.focus()
+  },'bookmark')
+  $('presets').after(save)
+  const compare=button('compareEntry','对比与录像',()=>{
+    show('tools')
+    $('output').open=true
+  },'expand','对比')
+  $('wardrobe').before(compare)
+
+  const quick=el('section','quick')
+  quick.id='quick'
+  quick.dataset.studio=''
+  settings.prepend(quick)
+  const pages={quick:'quick',sizeControl:'body',feel:'physics',milkScene:'physics',nodePanel:'physics',graphics:'scene',figureTools:'tools',output:'tools',poseStudio:'tools'}
+  for(const node of settings.children)node.dataset.page=pages[node.id]||sections[node.dataset.section]||'tools'
+  const sizing=settings.querySelector('.sizing')
+  sizing.dataset.page='body'
+  const size=$('sizeControl')
+  size.after(sizing)
+  const geometry=group('Geometry')
+  sizing.after(geometry)
+  const geometryGrid=el('div','geometryGrid')
+  geometryGrid.append(...geometry.querySelectorAll(':scope > .setting'))
+  geometry.append(geometryGrid)
+  // Let the garment's main effects sit next to the style and color selectors.
+  $('palette').after(...['support','compression'].map(key=>$(key).closest('.setting')))
+  const byBody=el('div','benchAngles')
+  byBody.dataset.page='body'
+  geometry.after(byBody)
+  byBody.append(el('h3','','关节角度'))
+  const angleRows=angles.map(id=>shortcut(id,icon))
+  byBody.append(...angleRows.map(item=>item.row))
+  if($('samControls')){
+    const sam=el('section','samShape')
+    sam.dataset.page='body'
+    size.after(sam)
+    sam.append($('samControls'),$('samImprintRow'))
+  }
+  if($('skinStudy')){
+    const skin=$('skinStudy')
+    skin.dataset.page='scene'
+    $('graphics').before(skin)
+  }
+  const modeGroup=group('Motion')
+  const back=button('backToQuick','常用动作',()=>show('quick'),'prev')
+  back.dataset.page='motion'
+  modeGroup.before(back)
+  // The existing schema decides which sections are present and what each
+  // model accepts. Keep native inputs and all delegated listeners in settings.
+  const modeNames={rest:['静止','body'],walk:['行走','walk'],run:['跑步','activity'],takeoff:['起跳','jump'],groove:['律动','paths']}
+  const actionBar=el('div','motionList')
+  for(const [id,[name,symbol]] of Object.entries(modeNames)){
+    const b=button('move-'+id,name,()=>setControl($('mode'),id),symbol)
+    b.dataset.motion=id
+    actionBar.append(b)
+  }
+  const more=button('allMotion','更多动作',()=>show('motion'),null,'更多 ›')
+  const wardrobe=button('chooseWardrobe','选择服装',()=>show('clothes'))
+  const adjust=button('morePhysics','物理细调',()=>show('physics'),null,'')
+  const quickGroups=common.map(([name,keys],i)=>{
+    const container=el('section','quickSection'),head=el('div','quickHeading')
+    head.append(el('h3','',name),[more,wardrobe,adjust][i])
+    container.append(head)
+    if(!i)container.append(actionBar)
+    const entries=keys.filter(id=>$(id)).map(id=>[id,shortcut(id,icon)])
+    container.append(...entries.map(([,item])=>item.row))
+    quick.append(container)
+    return {container,entries}
+  })
+  const engineHints=[]
+  function hint(before,page,label){
+    const row=el('div','engineHint')
+    row.dataset.page=page
+    row.append(el('span','',label),button('useLab-'+page,'切换到体积保持',()=>setControl($('engine'),'lab'),null,'切换到体积保持'))
+    before.before(row)
+    engineHints.push(row)
+  }
+  hint(sizing,'body','调节下垂、饱满度与几何形状')
+  hint(group('Clothing'),'clothes','调节承托与压紧程度')
+  const physicsHeading=el('h3','fieldTitle','胸部形态')
+  physicsHeading.dataset.page='body'
+  size.before(physicsHeading)
+  const tree=globalThis.jiggleMaps?componentTree(p,panels,{show,icon,slider:id=>shortcut(id,icon,'component')}):null
+  if(tree)settings.prepend(tree.root)
+  const home=()=>tree&&usesVam(p)?'components':'quick'
+  const original=()=>usesVam(p)&&p.engine==='physx'
+  function available(id){
+    const source=$(id)
+    if(!source||source.disabled)return false
+    if(source.closest('#BreastControl'))return usesVam(p)&&!p.TittyMagic?.enabled
+    if(source.closest('[hidden]'))return false
+    if(id==='peerSupport')return body.classList.contains('supportPair')
+    if(['speed','amplitude','freq','sway'].includes(id)&&p.mode==='rest')return false
+    if(id==='sway'&&['bend','squat'].includes(p.mode))return false
+    return true
+  }
+  function updateQuick(){
+    const activeMode=$('mode').selectedOptions[0]
+    more.textContent=modeNames[p.mode]?'更多 ›':(activeMode?.text||'更多')+' ›'
+    for(const b of actionBar.children){
+      const option=$('mode').querySelector('option[value="'+b.dataset.motion+'"]')
+      b.hidden=!option||option.disabled||option.parentElement.disabled||option.hidden
+      b.setAttribute('aria-pressed',String(b.dataset.motion===p.mode))
+    }
+    const bottom=p.region==='butt'
+    wardrobe.textContent=$(bottom?'bottom':'garment').selectedOptions[0]?.text+' ›'
+    wardrobe.hidden=$(bottom?'bottom':'garment').closest('.paramChoice').hidden
+    adjust.textContent=usesVam(p)?(p.TittyMagic?.enabled?'TittyMagic':p.engine==='physx'?'PhysX':'体积保持')+' ›':'微调 ›'
+    for(const [i,{container,entries}] of quickGroups.entries()){
+      let any=false
+      for(const [key,item] of entries){
+        const forced=body.classList.contains('supportPair')&&['support','peerSupport'].includes(key)
+        item.row.hidden=(!pins.has(key)&&!forced)||!available(key)
+        if(!item.row.hidden){item.update();any=true}
+      }
+      container.hidden=!any&&(i===2||i===1&&wardrobe.hidden)
+    }
+    const anglesActive=usesVam(p)&&!p.TittyMagic?.enabled
+    byBody.hidden=!anglesActive
+    if(anglesActive)angleRows.forEach(item=>item.update())
+  }
+  function update(){
+    const px=original()
+    for(const row of engineHints)row.hidden=!px||row.dataset.page==='clothes'&&!p.cloth
+    for(const key of [...shapeKeys,'support','compression']){
+      $(key).disabled=px
+      $(key).closest('.setting').classList.toggle('needsLab',px)
+    }
+    for(const row of settings.querySelectorAll('.samShape'))row.hidden=p.figure!=='sam'||$('milkScene').hidden
+    physicsHeading.hidden=size.hidden
+    if(tree){
+      $('page-components').hidden=!usesVam(p)
+      if(current==='components'&&!usesVam(p))show('quick')
+      if(usesVam(p))tree.sync()
+    }
+    updateQuick()
+    track()
+  }
+  function show(page,focus){
+    current=page
+    if(compact.matches){
+      panels.panel('settings')
+      const dock=page==='clothes'?'clothes':page==='tools'?'contact':'settings'
+      for(const b of document.querySelectorAll('#dock button'))b.classList.toggle('selected',b.dataset.panel===dock)
+    }
+    aside.hidden=false
+    $('showPanel').hidden=true
+    for(const item of settings.children){
+      const shown=page==='all'?item!==quick&&item!==back&&item!==byBody&&item!==tree?.root:item.dataset.page===page
+      item.classList.toggle('excluded',!shown)
+      if(shown&&item.tagName==='DETAILS'&&page!=='all'&&['Geometry','Character','Butt geometry','Clothing','Lower clothing','Motion','Studio lighting','Environment'].includes(item.dataset.section))item.open=true
+    }
+    for(const key of tabs)$('page-'+key).setAttribute('aria-pressed',String(key===page||page==='motion'&&key==='quick'))
+    all.setAttribute('aria-pressed',String(page==='all'))
+    prefs.hidden=page!=='quick'
+    resetPage.hidden=['all','tools','components'].includes(page)
+    if(tree)tree.fold.hidden=page!=='components'
+    settings.dataset.current=page
+    settings.scrollTop=0
+    updateQuick()
+    if(focus)reveal(focus)
+  }
+  $('wardrobe').onclick=()=>show('clothes')
+  for(const b of document.querySelectorAll('#dock button')){
+    const target={settings:'quick',clothes:'clothes',contact:'tools'}[b.dataset.panel]
+    if(target)b.onclick=()=>{
+      const page=target==='quick'?home():target
+      if(!aside.hidden&&current===page){panels.panel('');return}
+      show(page)
+      if(b.dataset.panel==='contact')reveal($('pressure'))
+    }
+  }
+  const resize=()=>{if(!compact.matches||innerHeight>580)show(current)}
+  compact.addEventListener('change',resize)
+  document.addEventListener('jiggle-support-demo',()=>{
+    if($('compareView'))$('closeB').click()
+    if($('peerSupport'))setControl($('peerSupport'),160)
+    $('rate').value='1'
+    $('rate').oninput()
+    $('focus').click()
+    play()
+    $('supportCompare')?.click()
+    show('quick')
+  })
+  const observer=new MutationObserver(()=>updateQuick())
+  observer.observe(body,{attributes:true,attributeFilter:['class']})
+  $('peerSupport')?.addEventListener('input',updateQuick)
+  const past=[],future=[]
+  let last=structuredClone(p),restoring=false,dragging=false,recorded=false
+  function historyState(){
+    undo.disabled=!past.length
+    redo.disabled=!future.length
+  }
+  function track(){
+    const next=structuredClone(p)
+    if(!restoring&&!locked()&&JSON.stringify(next)!==JSON.stringify(last)){
+      if(!dragging||!recorded)past.push(last)
+      if(past.length>50)past.shift()
+      recorded=true
+      future.length=0
+    }
+    last=next
+    historyState()
+  }
+  document.addEventListener('pointerdown',e=>{
+    dragging=e.target.matches('input[type=range],input[type=color]')
+    recorded=false
+  },true)
+  for(const event of ['pointerup','pointercancel','blur'])window.addEventListener(event,()=>{dragging=false})
+  function restore(from,to){
+    if(locked()||!from.length)return
+    to.push(structuredClone(p))
+    restoring=true
+    try{panels.apply(from.pop())}finally{restoring=false;historyState()}
+  }
+  function resetVisible(){
+    if(locked())return
+    const inputs=[...settings.querySelectorAll(':scope > :not(.excluded) [data-reset-for],:scope > :not(.excluded) .shortcut')]
+    const controls=new Set(inputs.filter(n=>!n.closest('[hidden]')).map(n=>n.dataset.source?document.querySelector('[data-reset-for="'+n.dataset.source+'"]'):n))
+    dragging=true;recorded=false
+    try{
+      for(const control of controls)if(control&&!control.disabled&&!control.closest('[hidden]')&&!$(control.dataset.resetFor)?.disabled){
+        const source=$(control.dataset.resetFor)
+        if(source?.type==='range'&&source.id!=='peerSupport')control.click()
+      }
+    }finally{dragging=false}
+    notice('已重置本页滑杆')
+  }
+
+  function popup(title){
+    const d=$('modal')
+    d.querySelector('h2').textContent=title
+    const article=d.querySelector('article')
+    article.replaceChildren()
+    return {article,open:()=>d.showModal(),close:()=>d.close()}
+  }
+  function choosePins(){
+    const {article,open,close}=popup('自选常用参数')
+    const options=el('div','pinOptions')
+    for(const [label,keys] of common){
+      options.append(el('h3','',label))
+      for(const key of keys){
+        if(!$(key)||key==='peerSupport')continue
+        const input=el('input')
+        input.type='checkbox'
+        input.value=key
+        input.checked=pins.has(key)
+        const row=el('label')
+        row.append(input,nameOf($(key)))
+        options.append(row)
+      }
+    }
+    const actions=el('div','pinActions')
+    actions.append(button('resetPins','恢复推荐项',()=>{
+      for(const input of options.querySelectorAll('input'))input.checked=defaultPins.includes(input.value)
+    }),button('applyPins','完成',()=>{
+      pins=new Set([...options.querySelectorAll('input:checked')].map(n=>n.value))
+      try{localStorage.setItem(favoritesKey,JSON.stringify([...pins]))}catch{notice('常用项仅本次有效')}
+      close()
+      show('quick')
+    }))
+    article.append(options,actions)
+    open()
+  }
+  function reveal(node){
+    if(node.closest('#BreastControl,#BreastPhysicsMesh')){
+      const i=Number(!!node.closest('#BreastPhysicsMesh'))
+      settings.querySelectorAll('#vamPhysics .physicsTabs button')[i]?.click()
+    }
+    for(let n=node;n&&n!==settings;n=n.parentElement)if(n.tagName==='DETAILS')n.open=true
+    const target=node.closest('.needsLab')?settings.querySelector('.engineHint:not(.excluded) button'):node
+    requestAnimationFrame(()=>{
+      target?.scrollIntoView({block:'center'})
+      target?.focus({preventScroll:true})
+    })
+  }
+  function search(){
+    const {article,open,close}=popup('搜索参数')
+    const input=el('input','paramSearch'),results=el('div','paramResults')
+    input.type='search'
+    input.placeholder='搜索参数或服装款式'
+    input.setAttribute('aria-label','搜索参数或服装款式')
+    function render(){
+      results.replaceChildren()
+      const word=input.value.trim().toLowerCase()
+      for(const source of settings.querySelectorAll('input[id],select[id]')){
+        if(!source.closest('[data-page]')||source.closest('#quick,.benchAngles,#componentTree')||source.type==='file')continue
+        if(source.closest('[hidden]')&&(!source.closest('#BreastControl,#BreastPhysicsMesh')||p.TittyMagic?.enabled||!usesVam(p)))continue
+        const page=source.closest('[data-page]').dataset.page
+        const group=source.closest('details[data-section]')?.dataset.section
+        const title=nameOf(source)
+        const terms=[title,source.id,source.getAttribute('aria-label'),sectionNames[group],labels[page]]
+        if(word&&source.options)terms.push(...[...source.options].filter(o=>!o.hidden).map(o=>o.text))
+        if(!terms.join(' ').toLowerCase().includes(word))continue
+        const row=el('button','',title)
+        row.append(el('small','',labels[page]))
+        row.onclick=()=>{close();show(page,source)}
+        results.append(row)
+      }
+      if(!results.children.length)results.append(el('p','','当前人物与模式没有匹配的参数'))
+    }
+    input.oninput=render
+    input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)results.querySelector('button')?.click()}
+    article.append(input,results)
+    render();open();input.focus()
+  }
+  window.addEventListener('keydown',e=>{
+    if($('modal').open||e.isComposing||e.target.matches('select,textarea,input:not([type=range])'))return
+    if((e.metaKey||e.ctrlKey)&&e.code==='KeyZ'){
+      e.preventDefault()
+      if(e.shiftKey)redo.click();else undo.click()
+    }else if(e.key==='/'){e.preventDefault();search()}
+  })
+  panels.onSync(update)
+  if(tree)foot.append(tree.fold)
+  update()
+  show(home())
+  if(compact.matches&&innerHeight<=580)panels.panel('')
+}
+
