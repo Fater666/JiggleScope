@@ -2,6 +2,7 @@ import {compileKernels} from './tools/compile-kernels.mjs'
 import {checkPasties} from './tools/pasties-pack.mjs'
 import {checkOil} from './tools/oil-pack.mjs'
 import {build} from 'esbuild'
+import {createHash} from 'node:crypto'
 import {existsSync,readFileSync as read,writeFileSync,mkdirSync,readdirSync,copyFileSync} from 'node:fs'
 
 const localTextures=process.argv.includes('--local-textures')||process.argv.includes('--sam-skin')
@@ -95,8 +96,6 @@ const page=lf(
 )
 const favicon=read('src/icons/favicon.svg').toString('base64')
 let output=page
-  .replace('<script>/*pwa*/</script>','')
-  .replace(/<!-- site-icons -->[\s\S]*?<!-- \/site-icons -->/,`<link rel="icon" href="data:image/svg+xml;base64,${favicon}">`)
   .replace('<html lang="en">','<html lang="en" data-milk>')
 
 if(skins){
@@ -149,22 +148,39 @@ const provenance=`<!-- Code: MIT License. Derived 3D geometry & bundled CC asset
      ${localTextures?'Local build.':publicCC?'Public CC build.':'Map-free build.'} -->\n`
 output=output.replace('<!-- JiggleScope',provenance+'<!-- JiggleScope')
 
+const standalone=output
+  .replace('<script>/*pwa*/</script>','')
+  .replace(/<!-- site-icons -->[\s\S]*?<!-- \/site-icons -->/,`<link rel="icon" href="data:image/svg+xml;base64,${favicon}">`)
+
 if(localTextures){
-  writeFileSync('JiggleScope-Textures.html',output)
-  writeFileSync('JiggleScope-Luna.html',output
+  writeFileSync('JiggleScope-Textures.html',standalone)
+  writeFileSync('JiggleScope-Luna.html',standalone
     .replace('<html lang="en" data-milk>','<html lang="en" data-milk data-luna>')
     .replace('<title>JiggleScope · Real-Time Soft Tissue &amp; Neural Cloth Simulator</title>','<title>JiggleScope · Luna Light Support Study</title>'))
   console.log('Built local full editions: JiggleScope-Textures.html, JiggleScope-Luna.html')
 }else if(volumeOnly){
-  writeFileSync('JiggleScope-Volume.html',output)
+  writeFileSync('JiggleScope-Volume.html',standalone)
   console.log('Built lightweight volume edition: JiggleScope-Volume.html')
 }else if(noTextures){
-  writeFileSync('JiggleScope-Lite.html',output)
+  writeFileSync('JiggleScope-Lite.html',standalone)
   console.log('Built map-free PhysX edition: JiggleScope-Lite.html')
 }else{
-  writeFileSync('JiggleScope.html',output)
+  writeFileSync('JiggleScope.html',standalone)
   mkdirSync('dist',{recursive:true})
-  for(const name of readdirSync('src/icons'))copyFileSync('src/icons/'+name,'dist/'+name)
-  writeFileSync('dist/index.html',output)
-  console.log('Built public CC edition: JiggleScope.html, dist/index.html')
+  const iconFiles=readdirSync('src/icons').sort()
+  for(const name of iconFiles)copyFileSync('src/icons/'+name,'dist/'+name)
+  const pwaScript=(await build({...options,plugins:[],entryPoints:['src/pwa.js']})).outputFiles[0].text
+  const webOutput=output
+    .replace('<script>/*pwa*/</script>',()=>`<script>${pwaScript.replace(/<\/script/gi,'<\\/script')}</script>`)
+    .replace(/<!-- site-icons -->\n?|\n?<!-- \/site-icons -->/g,'')
+  writeFileSync('dist/index.html',webOutput)
+  const hash=createHash('sha256').update(webOutput)
+  for(const name of iconFiles)hash.update(read('src/icons/'+name))
+  const version=hash.digest('hex').slice(0,12)
+  const sw=lf(read('src/sw.js','utf8'))
+    .replace('__VERSION__',version)
+    .replace('__ASSETS__',JSON.stringify(['./',...iconFiles]))
+  writeFileSync('dist/sw.js',sw)
+  writeFileSync('dist/.nojekyll','')
+  console.log('Built public CC edition: JiggleScope.html, dist/index.html (PWA v'+version+')')
 }

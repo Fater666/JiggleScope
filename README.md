@@ -8,6 +8,8 @@
 
 **JiggleScope** is a real-time 3D soft-tissue dynamics and cloth physics simulator running locally in the browser, built on **Three.js + WebGL 2 + PhysX 5.12 (WASM) + WebGPU NeDO neural cloth**, and can be bundled into a single fully offline HTML file.
 
+> **Live Web App / iOS PWA**: Open [https://fater666.github.io/JiggleScope/](https://fater666.github.io/JiggleScope/) directly in your browser. On iPhone/iPad, open it in **Safari** → tap **Share** → **Add to Home Screen** to install as a full-screen offline web app.
+>
 > **Author / Updates**: Follow [@ChengBroth67598](https://x.com/ChengBroth67598) on X (Twitter) for demo videos and release updates.
 >
 > **Content Notice (18+)**: This project is a 3D soft-tissue and garment physics simulation study tool. It launches clothed in a sports bra by default and includes optional skin and torso detail textures sourced from community Creative Commons assets.
