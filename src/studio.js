@@ -258,20 +258,25 @@ export function studio(canvas,axes){
    cameraUpdate()
  }
  function cameraUpdate(){
-   const room=clamp(1-114/Math.max(canvas.clientHeight,1),.52,.8)
+   const mobileFocus=region==='breasts'&&!portrait&&camera.aspect<1.12&&matchMedia('(max-width:900px)').matches
+   const sheetOpen=mobileFocus&&!!document.body.dataset.panel
+   const room=mobileFocus?(sheetOpen?.9:.84):clamp(1-114/Math.max(canvas.clientHeight,1),.52,.8)
    // On a phone, extended arms in profile can reach behind the tool strip.
    // Fit the whole gesture once per mode, without following individual steps.
    const profile=reach*Math.sin(yaw)**2*clamp((.95-camera.aspect)/.36,0,1)
    if(portrait)aim.set(0,36,0).applyMatrix4(root.matrixWorld)
+   else if(mobileFocus)aim.set(0,(sheetOpen?3.2:1.6)+center,profile*20+sectionZ)
    else aim.set(0,-2.6+center,profile*20+sectionZ)
    // Reserve the left tool strip and chart without tracking the oscillation.
    if(profileMode==='bend')aim.z-=8
-   else if(profileMode){
+   else if(profileMode&&!mobileFocus){
      const shift=profileMode==='bounce'?9*clamp((1.65-camera.aspect)/.45,0,1):5*clamp((1.25-camera.aspect)/.55,0,1)
      aim.x-=shift*Math.cos(yaw)
      aim.z+=shift*Math.sin(yaw)
    }
-   const r=(portrait?Math.max(124,84/camera.aspect):Math.max(178*framing*.8/room,(torsoWidth+252*profile)/camera.aspect))*distance
+   const r=(portrait?Math.max(124,84/camera.aspect):
+     mobileFocus?Math.max((sheetOpen?124:134)*framing,(104+210*profile)/camera.aspect):
+     Math.max(178*framing*.8/room,(torsoWidth+252*profile)/camera.aspect))*distance
    camera.position.set(Math.sin(yaw)*Math.cos(pitch)*r,Math.sin(pitch)*r,Math.cos(yaw)*Math.cos(pitch)*r).add(aim)
    camera.lookAt(aim)
    camera.updateMatrixWorld()

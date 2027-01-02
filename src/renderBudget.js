@@ -22,8 +22,8 @@ export function pixelScale(mode,automatic){
   return mode==='fine'?1.2:mode==='eco'?Math.min(.72,automatic):automatic
 }
 export function pixelRatio(w,h,dpr,mobile,scale){
-  const limit=(mobile?1.2e6:2.3e6)*scale*scale
-  return Math.min(Math.min(dpr,mobile?1.5:1.65)*scale,Math.sqrt(limit/(w*h)))
+  const limit=(mobile?2.4e6:2.6e6)*scale*scale
+  return Math.min(Math.min(dpr,mobile?2.5:1.75)*scale,Math.sqrt(limit/(w*h)))
 }
 
 // Avoid changing garment topology under a grip or an existing recording.
