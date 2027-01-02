@@ -13,12 +13,10 @@ export const characterNames=milkEdition
   ?{...torsoFigures,aofie:'Aofie V2',...stockFigures}
   :{...stockFigures,aofie:'Aofie V2'}
 export const figureKeys=Object.keys(characterNames)
-const fullKeys=figureKeys.filter(key=>!isTorsoOnly(key))
-export function adjacentFigure(key,direction,full=false){
-  const keys=full?fullKeys:figureKeys
-  const i=keys.indexOf(key)
-  if(i===-1)return direction>0?keys[0]:'aofie'
-  return keys[(i+direction+keys.length)%keys.length]
+export function adjacentFigure(key,direction){
+  const i=figureKeys.indexOf(key)
+  if(i===-1)return direction>0?figureKeys[0]:'aofie'
+  return figureKeys[(i+direction+figureKeys.length)%figureKeys.length]
 }
 export function referenceFigure(key){
   if(key==='luna'||key==='redux')return 'sam'

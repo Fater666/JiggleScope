@@ -14,7 +14,7 @@ const study=skins||!volumeOnly
 const milk=true
 
 const untextured={name:'untextured',setup(b){
-  b.onLoad({filter:/[\\/]aofie(Full)?Data\.js$/},({path})=>{
+  b.onLoad({filter:/[\\/]aofieData\.js$/},({path})=>{
     const contents=read(path,'utf8')
       .replace(/^export const aofieMaps=.*$/m,'export const aofieMaps={}')
       .replace(/^export const faceJpeg=.*$/m,'export const faceJpeg=""')
@@ -51,9 +51,6 @@ const js=await build({
   define:{
     MILK_EDITION:String(milk),
     KERNELS:JSON.stringify(kernels.toString('base64')),
-    HD_VISIBILITY:JSON.stringify(read('assets/visibility.bin').toString('base64')),
-    HD_HASH:JSON.stringify(''),
-    HD_SIZE:'0',
     RESIZE_SOURCE:JSON.stringify(worker.outputFiles[0].text)
   }
 })
@@ -112,9 +109,9 @@ if(skins){
     const outfitPath=process.env.AOFIE_OUTFIT||'.research/aofie-outfit.json'
     if(existsSync(outfitPath)){
       const outfit=read(outfitPath,'utf8')
-      const {scene,top,bottom}=JSON.parse(outfit)
+      const {scene,top}=JSON.parse(outfit)
       if(outfit.includes('<')||scene!=='Lox.Aofie_V2.2.var')throw Error('Invalid Aofie outfit pack')
-      if(![...top.slots,...bottom.slots].every(s=>s.BumpMapST&&s.SpecTexST&&s.specColor&&s.subColor))
+      if(!top.slots.every(s=>s.BumpMapST&&s.SpecTexST&&s.specColor&&s.subColor))
         throw Error('Aofie material parameters are missing. Rebuild with tools/pack-aofie-outfit.py.')
       output=output.replace('</head>',()=>'<script id="outfit-pack" type="application/json">'+outfit+'</script>\n</head>')
     }

@@ -28,11 +28,9 @@ export function pixelRatio(w,h,dpr,mobile,scale){
 
 // Avoid changing garment topology under a grip or an existing recording.
 // Hysteresis keeps the active surface stable around the zoom threshold.
-export function compactSurface(mode,region,distance,scale,current=false){
+export function compactSurface(mode,distance,scale,current=false){
   if(mode==='fine')return false
   if(mode==='eco')return true
-  if(region==='full'||region==='both')return distance>(current?.56:.68)
-  if(region==='butt')return distance>(current?.72:.86)
   return distance>(current?1.25:1.45)||scale<=(current?.93:.8)
 }
 

@@ -5,8 +5,7 @@ import {jumpStudy} from '../src/settings.js'
 import {nativeTorso} from '../src/nativeTorso.js'
 import {VamTissue} from '../src/vamTissue.js'
 import {TorsoPlayer,torsoClips} from '../src/torsoClips.js'
-import {TorsoFrame} from '../src/motion.js'
-import {positionRig} from '../src/hips.js'
+import {TorsoFrame,positionRig} from '../src/motion.js'
 import {prepareVamSurface} from '../src/vamBinding.js'
 import {createSculpture} from '../src/sculpt.js'
 
@@ -19,7 +18,7 @@ function cycle(person,override){
   const body=new VamTissue(p,1,person)
   player.start(p,manual,pose,false)
   const orient=()=>{
-    positionRig(root,null,pose,turn,p)
+    positionRig(root,pose,turn)
     return frame.sample(root.matrix,dt,p)
   }
   for(let i=-2;i<=0;i++){player.read(p.mode,i*dt,pose);orient()}

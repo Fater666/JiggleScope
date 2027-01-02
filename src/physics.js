@@ -1,7 +1,6 @@
 import {isCharacter} from './figureLibrary.js'
 import {resistance} from './softness.js'
 import {scaleForm,scalePoint} from './sizeProfile.js'
-import {HipLayers} from './dynamics.js'
 import {outfit,garmentWeights} from './wardrobe.js'
 import {restraint} from './fasteners.js'
 
@@ -19,7 +18,7 @@ export function padOverlap(x,y,z,pad,spread){
   return Math.min(d+r,1.6*r)*(1-t)**2*clamp(3-d/r,0,1)
 }
 export function shape(p,side){
-  const fitted=p.region==='breasts'&&isCharacter(p.figure)
+  const fitted=isCharacter(p.figure)
   const reference=fitted?100:Math.min(p.breastSize,150)
   const size=p.size*(1+side*p.asym/100),s=reference/100
   // Distribute growth over the footprint too. The chest wall limits medial expansion.
@@ -39,15 +38,11 @@ export function tissueMass(p,{r,h,d}){
 export function projectionAt(g){
   return 1-.046*g-.18*Math.max(g,0)**2
 }
-// The posterior prominence sits medial to the femur. The broad upper
-// attachment runs out towards the hip, the lower fibres taper inward.
-export function lateralOffset(form,depth,g){
-  if(!form.rear)return .12*depth
-  return form.r*(.115*g-.145*clamp(depth/form.d,0,1)**2)
+export function lateralOffset(form,depth){
+  return .12*depth
 }
-export function widthAt(g,form){
-  // Narrow towards the iliac crest above the greater trochanter.
-  return 1-.065*g-(form?.rear ? .16*Math.max(0,g)**2 : 0)
+export function widthAt(g){
+  return 1-.065*g
 }
 // Vertical shear leaves the attachment fixed. For each depth the offset
 // is independent of height, so changing sag preserves cross-sectional area.
@@ -56,14 +51,13 @@ export function profileOffset(form,depth){
   const drop=form.sag-.25
   // Settle the midsection along with the tip instead of stretching just the front.
   const arc=drop>0 ? 1-(1-t)**2.4 : t*t*(3-2*t)
-  return (form.rear?-.045:.085)*depth-form.h*.56*drop*arc
+  return .085*depth-form.h*.56*drop*arc
 }
 
 // Transfer fullness towards the lower pole between wall and apex.
 export function sectionHeight(form,depth,upper){
   const t=clamp(depth/form.d,0,1)
   const transfer=.25*form.fullness*4*t*(1-t)*(1.25-.5*t)
-  if(form.rear)return form.h*(upper?1+.32*form.upper:.71+.24*form.fullness)
   return form.h*(upper?1.29-transfer*.72:.91+transfer)
 }
 
@@ -100,10 +94,10 @@ export class Tissue {
       const a=3*(i+j*row+k*plane), u=2*i/N-1,v=2*j/N-1,t=k/L
       const f=u*Math.sqrt(1-v*v/2),g=v*Math.sqrt(1-u*u/2)
       const z=t*d*Math.sqrt(Math.max(.038,1-f*f-g*g))*projectionAt(g)
-      const lateral=r*f*widthAt(g,form)+lateralOffset(form,z,g)
-      x[a]=side*(form.rear?Math.max(.16,c+lateral):c+lateral)
+      const lateral=r*f*widthAt(g)+lateralOffset(form,z)
+      x[a]=side*(c+lateral)
       x[a+1]=y+g*sectionHeight(source,z,g>0)+profileOffset(source,z)
-      x[a+2]=form.rear?-6-z:7.65+z-.25*lateral
+      x[a+2]=7.65+z-.25*lateral
       if(this.seedNodes){
         this.seedNodes[a]=x[a];this.seedNodes[a+1]=x[a+1];this.seedNodes[a+2]=x[a+2]
         scalePoint(x,a,form.growth)
@@ -129,7 +123,7 @@ export class Tissue {
       const ref=this.seedNodes||x
       const u=((ref[a]+ref[b])*.5*side-c)/r
       const v=((ref[a+1]+ref[b+1])*.5-y)/h
-      const w=(form.rear?-(ref[a+2]+ref[b+2])*.5-6:(ref[a+2]+ref[b+2])*.5-7.65)/d-.38
+      const w=((ref[a+2]+ref[b+2])*.5-7.65)/d-.38
       this.core[i]=clamp((u*u+v*v+1.75*w*w)**1.5,0,1)
     }
     this.cells=Float64Array.from(cells)
@@ -138,7 +132,6 @@ export class Tissue {
     this.tip=3*(L*plane+Math.floor(N/2)*(row+1))
     this.mean=[0,0,0]
     this.force=[0,0,0]
-    if(form.rear)this.layers=new HipLayers()
     this.slide=new Float64Array(3)
     this.slideSpeed=new Float64Array(3)
     this.offset=x.slice().fill(0)
@@ -146,7 +139,7 @@ export class Tissue {
     this.mobility=x.slice().fill(0)
     for(let a=0;a<x.length;a+=3){
       const ref=this.seedNodes||x
-      const depth=(form.rear?-ref[a+2]-6:ref[a+2]-7.65+.25*(side*ref[a]-c))/d
+      const depth=(ref[a+2]-7.65+.25*(side*ref[a]-c))/d
       // Transfer shear through the whole mobile volume. The wall stays fixed,
       // but even the middle layer moves almost as far as the front surface.
       this.mobility[a]=this.weight[a]*(1-(1-clamp(depth,0,1))**6)
@@ -154,7 +147,6 @@ export class Tissue {
   }
 
   resetSlide(){
-    this.layers?.reset()
     this.slide.fill(0);this.slideSpeed.fill(0)
     this.offset.fill(0);this.offsetSpeed.fill(0)
   }
@@ -167,17 +159,16 @@ export class Tissue {
     if(rotation){
       const {translation,accel}=rotation
       for(let q=0;q<3;q++){
-        drive[q]=clamp(translation[q]-accel[q]*side*c-accel[q+3]*y-accel[q+6]*(this.form.rear?-6-.65*d:7.65+.65*d),-4200,4200)
+        drive[q]=clamp(translation[q]-accel[q]*side*c-accel[q+3]*y-accel[q+6]*(7.65+.65*d),-4200,4200)
       }
     }
     const compliance=stiff/1.42*(.65+.35*p.ligament/52)
-    const damping=(this.form.rear?20+11*p.activation:5)+p.viscosity*.18+p.drag*.055+support*14
-    const rear=this.form.rear
-    const k=rear?[820,1480,1340]:[105,183,123],limits=rear?[.26*r,.36*h,.24*d]:[.48*r,.62*h,.3*d]
+    const damping=5+p.viscosity*.18+p.drag*.055+support*14
+    const k=[105,183,123],limits=[.48*r,.62*h,.3*d]
     // Oblique support converts vertical stretch and recovery into a lateral
     // restoring load, so radial movement can peak before vertical movement.
-    const radial=rear?54*compliance*s[1]+1.2*v[1]:80*compliance*s[1]+2*v[1]
-    const load=[drive[0]-side*radial,drive[1]+.13*side*drive[0]+.13*drive[2],drive[2]+(rear?-.12:.18)*drive[1]]
+    const radial=80*compliance*s[1]+2*v[1]
+    const load=[drive[0]-side*radial,drive[1]+.13*side*drive[0]+.13*drive[2],drive[2]+.18*drive[1]]
     for(let q=0;q<3;q++){
       const stretch=s[q]/limits[q]
       const spring=k[q]*compliance*(1+1.3*stretch**4)+support*(q===0?710:540)
@@ -196,8 +187,8 @@ export class Tissue {
     const mass=tissueMass(p,form)
     // Attachment area grows with size too. Bound explicit stiffness at very low masses.
     const area=form.r*form.h/56.25
-    const stiff=(.48+p.elastic/80+p.gland/350)*clamp((.5*area/mass)**.8,.32,2.6)*(form.rear?1:resistance(p))
-    const item=form.rear?null:outfit(p),support=form.rear?p.hipSupport:item?p.support/100*supportScale*restraint(p,this.form.side):0
+    const stiff=(.48+p.elastic/80+p.gland/350)*clamp((.5*area/mass)**.8,.32,2.6)*resistance(p)
+    const item=outfit(p),support=item?p.support/100*supportScale*restraint(p,this.form.side):0
     if(item!==this.worn){
       this.worn=item
       this.coverage=item&&item.id!==1?garmentWeights(this,item):null
@@ -207,47 +198,13 @@ export class Tissue {
     const dt2=dt*dt
     const {offset,offsetSpeed,slide,mobility}=this
     const collective=this.advanceSlide(dt,p,rotation,stiff,support)
-    if(form.rear)this.layers.step(dt,p,collective,support,form.side,stiff)
-    // Hip flexion stretches the posterior envelope over the femur.
-    // A reciprocal depth scale redistributes bulk into width and length.
-    // The attachment stays fixed and the material solver handles local strain.
-    const widen=form.rear ? .072*p.stretchHip:0
-    const lengthen=form.rear ? .095*p.stretchHip-.032*p.activation:0
-    const retract=1-1/((1+widen)*(1+lengthen))
     prev.set(x)
     for(let a=0;a<x.length;a+=3){
-      let dx=0,dy=0,dz=0,band=0,blend=0,outerWeight=0
-      if(form.rear){
-        const height=clamp((rest[a+1]-form.y)/form.h,-1,1)
-        // Load shortens and thickens the upper, lateral region most.
-        // Inferior fibres track the thigh more closely through swing.
-        const outer=(form.side*rest[a]-form.c)/form.r
-        band=height
-        const depth=clamp((-rest[a+2]-6)/form.d,0,1)
-        outerWeight=clamp((depth-.5+p.fat*.006)*1.6,0,1)
-        blend=(p.layerMotion??100)*.0016*(.64+.72*outerWeight)
-        const contraction=p.activation*(1+.42*height+.28*outer)
-        dx=widen*(rest[a]-form.side*form.c*.46)+form.side*.19*contraction
-        dy=(rest[a+1]-form.y)*lengthen-(.43-.38*height)*p.flex-.46*p.stretchHip+.47*contraction
-        dz=(-rest[a+2]-6)*retract-.46*contraction
-        // Approximate the posterior thigh as a capsule. Only correct
-        // additional compression beyond the overlap in the neutral pose.
-        if(height<-.2&&p.flex<0){
-          const below=-39-rest[a+1],back=-rest[a+2]
-          const along=below*Math.sqrt(1-p.flex*p.flex)-p.flex*back
-          const radius2=(rest[a]-form.side*form.c)**2+below*below+back*back
-          const neutral=Math.min(10.5,Math.sqrt(radius2-Math.max(0,below)**2))
-          const gap=Math.sqrt(Math.max(0,radius2-Math.max(0,along)**2))
-          const push=Math.max(0,neutral-gap)*(-height-.2)*.55
-          dy+=.38*push;dz-=push
-        }
-      }
       for(let q=0;q<3;q++){
         const i=a+q
         x[i]-=offset[i]
         vel[i]-=offsetSpeed[i]
-        const shear=blend?blend*(this.layers.sample(band,outerWeight,q)-slide[q]):0
-        const next=mobility[a]*(slide[q]+shear+(q===0?dx:q===1?dy:dz))
+        const next=mobility[a]*slide[q]
         offsetSpeed[i]=(next-offset[i])/dt
         offset[i]=next
       }
@@ -256,15 +213,15 @@ export class Tissue {
     const driveSum=[0,0,0]
     for(let a=0;a<x.length;a+=3){
       if(!weight[a])continue
-      const depth=clamp((form.rear?-rest[a+2]-6:rest[a+2]-7.65+.25*(rest[a]*form.side-form.c))/form.d,0,1)
+      const depth=clamp((rest[a+2]-7.65+.25*(rest[a]*form.side-form.c))/form.d,0,1)
       const ligament=p.ligament*clamp(.61+1.08*(rest[a+1]-form.y)/form.h,.06,1.8)
       const tension=Math.max(0,(rest[a+1]-x[a+1])/form.h-.28)
       const localSupport=coverage?support*coverage[a]:support
-      const spring=stiff*((form.rear?245:60)+ligament*4.8+localSupport*1200+1400*tension*tension)
+      const spring=stiff*(60+ligament*4.8+localSupport*1200+1400*tension*tension)
       const rx=x[a],ry=x[a+1],rz=x[a+2]
       for(let q=0;q<3;q++){
         const i=a+q
-        const bias=form.rear?depth*(q===1?p.activation*.68-.35*p.flex:q===2?1.3*localSupport-.4*p.activation:0):(q===2?-p.compression*.021:q===1?1.05:0)*Math.min(1,localSupport)*depth
+        const bias=(q===2?-p.compression*.021:q===1?1.05:0)*Math.min(1,localSupport)*depth
         const delta=x[i]-rest[i]
         let drive=acc[q]
         if(rotation){
@@ -314,10 +271,7 @@ export class Tissue {
           x[i]=rest[i]+dx*s;x[i+1]=rest[i+1]+dy*s;x[i+2]=rest[i+2]+dz*s
         }
         x[i]=form.side*Math.max(.08,form.side*(x[i]+offset[i]))-offset[i]
-        if(form.rear){
-          x[i+2]=Math.min(x[i+2],-5.6-offset[i+2])
-          if(p.seat&&x[i+2]<-6)x[i+1]=Math.max(x[i+1],p.seat-offset[i+1])
-        }else x[i+2]=Math.max(x[i+2],7.5-.25*((x[i]+offset[i])*form.side-(form.seed||form).c)-offset[i+2])
+        x[i+2]=Math.max(x[i+2],7.5-.25*((x[i]+offset[i])*form.side-(form.seed||form).c)-offset[i+2])
       }
     }
     for(let a=0;a<x.length;a+=3){

@@ -12,8 +12,7 @@ import {prepareVamSurface} from '../src/vamBinding.js'
 import {createSculpture} from '../src/sculpt.js'
 import {AOFIE_Y} from '../src/aofieBinding.js'
 import {createAofiePosture} from '../src/aofiePosture.js'
-import {TorsoFrame} from '../src/motion.js'
-import {positionRig} from '../src/hips.js'
+import {TorsoFrame,positionRig} from '../src/motion.js'
 import {sampleTorso,torsoClips} from '../src/torsoClips.js'
 import {createChecker} from '../tools/triangle-check.mjs'
 
@@ -35,7 +34,7 @@ function checkRelease(figure,mode,hz,settings){
   const frame=new TorsoFrame(),root=new Object3D(),pose=new Float64Array(6),turn=new Quaternion()
   function orient(i){
     sampleTorso(mode,i*dt,pose)
-    positionRig(root,null,pose,turn,p)
+    positionRig(root,pose,turn)
     return frame.sample(root.matrix,dt,p)
   }
   for(let i=-2;i<=0;i++)orient(i)

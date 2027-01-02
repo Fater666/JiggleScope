@@ -13,7 +13,7 @@ after(()=>asset.dispose())
 function setup(options={}){
   const p={...aofieStart,...options},bodies=[-1,1].map(s=>new Tissue(p,s))
   const surface=prepareAofie(asset,bodies,p)
-  const model=createSculpture(bodies,surface,false,false)
+  const model=createSculpture(bodies,surface,false)
   const {position,normal,strain}=model.geo.attributes
   function advance(steps,contacts=[]){
     for(const b of bodies)for(let i=0;i<steps;i++)b.step(1/p.hz,p,[0,-100*p.gravity,0],contacts)

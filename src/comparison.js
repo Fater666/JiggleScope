@@ -131,7 +131,6 @@ export function comparison(panels,getConfig,follow,draw,restart){
         frame.initialB.figure=person
         if(isTorsoOnly(person))frame.initialB.binding='vam'
         if(frame.initialB.BreastControl&&!frame.initialB.milkLock)Object.assign(frame.initialB,personDefaults(person))
-        if(frame.initialB.region==='full')frame.initialB.cloth=false
         frame.dataset.match='true'
       }
       if(bend)Object.assign(frame.initialB,{mode:'bend',freq:.55})

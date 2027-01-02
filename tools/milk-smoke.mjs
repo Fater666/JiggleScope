@@ -177,7 +177,7 @@ try{
   await page.waitForTimeout(850)
   await el('record').click()
   await el('replay').click()
-  assert.ok(await el('region').isDisabled())
+  assert.ok(await el('figure').isDisabled())
   await el('replay').click()
   await el('presets').click()
   await el('copyLink').click()

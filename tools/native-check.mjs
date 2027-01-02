@@ -13,8 +13,7 @@ import {prepareVamSurface} from '../src/vamBinding.js'
 import {createSculpture} from '../src/sculpt.js'
 import {AOFIE_Y} from '../src/aofieBinding.js'
 import {createAofiePosture} from '../src/aofiePosture.js'
-import {TorsoFrame} from '../src/motion.js'
-import {positionRig} from '../src/hips.js'
+import {TorsoFrame,positionRig} from '../src/motion.js'
 import {sampleTorso,torsoClips} from '../src/torsoClips.js'
 import {figureKeys} from '../src/figureLibrary.js'
 import {Object3D,Quaternion,Vector3} from 'three'
@@ -78,7 +77,7 @@ for(const figure of list(2,figureKeys))for(const breastSize of sizes){
     const period=torsoClips[mode].duration/dt,n=Math.round(cycles*period),frame=new TorsoFrame()
     const orient=i=>{
       sampleTorso(mode,i*dt,pose)
-      positionRig(root,null,pose,turn,p)
+      positionRig(root,pose,turn)
       return frame.sample(root.matrix,dt,p)
     }
     for(let j=-2;j<=0;j++)orient(j)

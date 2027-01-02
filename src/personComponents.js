@@ -40,7 +40,7 @@ export function createPersonComponents(){
     remember(p)
     if(!usesVam(next))return false
     const entry=saved.get(next.figure)
-    // On first entering a torso from a full-body outfit or grid, preserve the
+    // On first entering a torso from grid binding, preserve the
     // scene's own settings. Fresh figure selections get the dressed defaults.
     if(!entry&&next.figure===p.figure)return false
     Object.assign(p,entry?.values??appearance(defaults))

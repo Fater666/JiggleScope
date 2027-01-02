@@ -10,13 +10,13 @@ export function parameterDefault(p,key){
   if(p.lightRig==='aofie'&&Object.hasOwn(sceneLightDefaults,key))return sceneLightDefaults[key]
   if(p.milkLock!==undefined){
     if(key==='hz')return 60
-    if(p.figure==='aofie'&&p.region==='breasts'&&globalThis.jiggleMaps&&globalThis.document?.body?.classList.contains('bench')){
+    if(p.figure==='aofie'&&globalThis.jiggleMaps&&globalThis.document?.body?.classList.contains('bench')){
       if(key==='mode')return 'walk'
       if(key==='garment')return 'sport'
     }
     if((p.figure==='luna'||p.figure==='redux')&&key==='mode')return 'rest'
     if((p.figure==='luna'||p.figure==='redux')&&key==='garment')return 'sport'
-    if(key==='mode'&&p.region==='breasts')return globalThis.jigglePhysX?'frontPress':'milk'
+    if(key==='mode')return globalThis.jigglePhysX?'frontPress':'milk'
   }
   if(key==='softness')return 50
   if(key==='quality')return 'auto'
@@ -24,11 +24,10 @@ export function parameterDefault(p,key){
   if(key==='garment')return ''
   if(key==='patchTint')return pastiePreset(p.pasties)?.slots[0].color??initial.patchTint
   const gallery=isCharacter(p.figure)
-  if(key==='mode')return gallery&&p.region==='breasts'?galleryStart.mode:initial.mode
+  if(key==='mode')return gallery?galleryStart.mode:initial.mode
   const garment=p.cloth?outfits[p.garment]:null
   if(garment){
     if(key==='tint')return garment.color
-    if(key==='bottomTint'&&garment.bottomColor)return garment.bottomColor
     if(key==='support'||key==='compression')return garment[key]
   }
   return (gallery?galleryStart:initial)[key]

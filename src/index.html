@@ -37,7 +37,6 @@
 <header>
   <div class="logo"><svg width="35" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round">
   <path d="M3 18Q8 3 18 9T33 8M3 24Q8 9 18 15T33 14M3 30Q8 15 18 21T33 20"/></svg>JiggleScope</div>
-  <select id="region" aria-label="Simulation region"></select>
   <button class="box" hidden id="settingsB">B · Settings</button>
   <div class="spacer"></div><div id="live"><i></i><span id="fps">— FPS</span></div>
   <button class="box" id="install" aria-label="Install JiggleScope" title="Install JiggleScope" hidden>
@@ -57,7 +56,7 @@
     <button class="box" hidden id="closeB">A / B ×</button>
     <button class="box" hidden id="stopVideo">● Stop Recording</button>
     <div id="top">
-      <label class="glass select"><i data-i="box"></i><select id="camera" aria-label="Camera view"><option value="default">Perspective</option><option value="custom" hidden>Custom</option><option value="front">Front</option><option id="portraitOption" value="portrait" hidden>Portrait</option><option value="side">Side</option><option value="raised">High angle</option><option value="opposite">Other side</option><option value="back">Back</option><option value="top">Top</option></select><i data-i="down"></i></label>
+      <label class="glass select"><i data-i="box"></i><select id="camera" aria-label="Camera view"><option value="default">Perspective</option><option value="custom" hidden>Custom</option><option value="front">Front</option><option value="side">Side</option><option value="raised">High angle</option><option value="opposite">Other side</option><option value="back">Back</option><option value="top">Top</option></select><i data-i="down"></i></label>
       <div class="glass row" id="display">
         <button id="surface" class="selected" title="Surface" data-i="sphere"></button>
         <button id="wire" title="Physics mesh" data-i="mesh"></button>
@@ -66,9 +65,14 @@
         <button id="vectors" title="Force vectors" data-i="vectors"></button>
       </div>
     </div>
+    <button id="gyroFab" class="glass row" type="button" title="Shake or tilt phone to jiggle soft tissue">
+      <i data-i="gyro"></i><span>Gyro Shake</span>
+    </button>
     <div id="gyroHud" class="glass row" hidden>
       <span class="gyroDot" aria-hidden="true"></span>
-      <span id="gyroHudText">Gyroscope</span>
+      <span id="gyroHudText">Gyro Shake</span>
+      <span id="gyroMeter" aria-hidden="true"><i></i></span>
+      <button id="gyroHudBoost" class="box" type="button" title="Cycle shake force">1×</button>
       <button id="gyroHudEnable" class="box" type="button" hidden>Enable</button>
       <button id="gyroHudCenter" class="box" type="button" hidden title="Recenter holding angle">Recenter</button>
       <button id="gyroHudClose" type="button" data-i="close" title="Exit gyroscope mode" aria-label="Exit gyroscope mode"></button>
@@ -101,7 +105,7 @@
     <div id="scale" class="glass" hidden>Relative strain<div></div><span>Low</span><span>High</span></div>
     <div id="chart" class="glass">
       <div class="row"><i data-i="chart"></i><select id="metric" aria-label="Chart metric"><option>Displacement</option><option>Velocity</option><option>Acceleration</option></select><i data-i="down"></i><span class="spacer"></span><button id="expand" title="Expand chart" data-i="expand"></button><button id="hideChart" title="Collapse chart" data-i="minus"></button></div>
-      <select id="trace" aria-label="Measured region" hidden><option value="both">All · Butt dashed</option><option value="breasts">Chest</option><option value="butt">Butt</option></select><canvas id="plot"></canvas>
+      <canvas id="plot"></canvas>
       <div class="legend"><span>Left</span><span>Right</span><b id="units">mm</b></div>
       <div class="plotAxis" aria-label="Measurement axis"><button data-axis="0" title="Left / Right">X</button><button data-axis="1" class="selected" title="Up / Down">Y</button><button data-axis="2" title="Front / Back">Z</button><output id="span" title="Peak-to-peak span for left and right sides in current window"></output></div>
     </div>
@@ -132,6 +136,7 @@
   <button data-panel="clothes"><i data-i="shirt"></i>Outfit</button>
   <button data-panel="contact"><i data-i="hand"></i>Contact</button>
   <button data-panel="chart"><i data-i="chart"></i>Chart</button>
+  <button id="dockGyro" type="button" aria-pressed="false" title="Phone gyro shake"><i data-i="gyro"></i>Gyro</button>
 </nav>
 <dialog id="modal"><div class="row"><h2></h2><span class="spacer"></span><button id="close" title="Close" data-i="close"></button></div><article></article></dialog>
 <script>/*pwa*/</script>

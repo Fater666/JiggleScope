@@ -7,8 +7,7 @@ import {studyStart,aofieStart} from '../src/settings.js'
 import {VamTissue} from '../src/vamTissue.js'
 import {prepareVamSurface} from '../src/vamBinding.js'
 import {createSculpture} from '../src/sculpt.js'
-import {TorsoFrame} from '../src/motion.js'
-import {positionRig} from '../src/hips.js'
+import {TorsoFrame,positionRig} from '../src/motion.js'
 import {sampleTorso,torsoClips} from '../src/torsoClips.js'
 
 const asset=createAofieAsset(),plain=torsoReference(asset,false)
@@ -75,7 +74,7 @@ test('takeoff leaves active triangles facing forward at small, reference and enl
     let rangeLow=Infinity,rangeHigh=-Infinity,peakError=0
     for(let tick=0;tick<2*count;tick++){
       sampleTorso(mode,tick*dt,pose)
-      positionRig(root,null,pose,turn,p)
+      positionRig(root,pose,turn)
       const drive=frame.sample(root.matrix,dt,p)
       for(const body of pair)body.step(dt,p,drive.drive,[],drive)
       if(tick<count)continue

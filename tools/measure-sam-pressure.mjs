@@ -4,10 +4,9 @@ import {nativeTorso} from '../src/nativeTorso.js'
 import {VamTissue} from '../src/vamTissue.js'
 import {stepBreasts,frontPress} from '../src/breastContact.js'
 import {measures} from './pressure-metrics.mjs'
-import {TorsoFrame} from '../src/motion.js'
+import {TorsoFrame,positionRig} from '../src/motion.js'
 import {sampleTorso,torsoClips} from '../src/torsoClips.js'
 import {Object3D,Quaternion} from 'three'
-import {positionRig} from '../src/hips.js'
 export function pressureTrace(mode,options={},cycles=5){
   const p=milkProfile({...milkStudy,...options,mode}),a=nativeTorso(p.figure,p.breastSize,p)
   const bs=[-1,1].map(s=>new VamTissue(p,s,a)),dt=1/p.hz
@@ -16,7 +15,7 @@ export function pressureTrace(mode,options={},cycles=5){
   const clip=torsoClips[mode]
   const orient=t=>{
     if(clip)sampleTorso(mode,t,pose)
-    positionRig(rig,null,pose,q,p)
+    positionRig(rig,pose,q)
     return f.sample(rig.matrix,dt,p)
   }
   for(let n=-2;n<=0;n++)orient(n*dt)

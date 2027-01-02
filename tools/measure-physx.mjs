@@ -7,8 +7,7 @@ import {VamTissue} from '../src/vamTissue.js'
 import {releasePerson} from '../src/personRig.js'
 import {stepBreasts,frontPress} from '../src/breastContact.js'
 import {sampleTorso,torsoClips} from '../src/torsoClips.js'
-import {TorsoFrame} from '../src/motion.js'
-import {positionRig} from '../src/hips.js'
+import {TorsoFrame,positionRig} from '../src/motion.js'
 import {measures} from './pressure-metrics.mjs'
 import {testRuntime} from './physx/node-runtime.mjs'
 import {createChecker} from './triangle-check.mjs'
@@ -35,7 +34,7 @@ export function runStudy(engine,mode,options={},cycles=3,trace=null,check=false)
  const orient=t=>{
    if(clip)sampleTorso(mode,t,pose)
    for(let k=0;k<3;k++)pose[k]*=p.amplitude/100
-   positionRig(root,null,pose,q,p)
+   positionRig(root,pose,q)
    return frame.sample(root.matrix,dt,p)
  }
  for(let i=-2;i<=0;i++)orient(i*dt)

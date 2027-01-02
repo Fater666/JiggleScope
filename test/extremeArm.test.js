@@ -7,8 +7,7 @@ import {softnessValues} from '../src/softness.js'
 import {VamTissue} from '../src/vamTissue.js'
 import {stepBreasts} from '../src/breastContact.js'
 import {TorsoPlayer} from '../src/torsoClips.js'
-import {TorsoFrame} from '../src/motion.js'
-import {positionRig} from '../src/hips.js'
+import {TorsoFrame,positionRig} from '../src/motion.js'
 import {AOFIE_Y} from '../src/aofieBinding.js'
 import {createAofiePosture} from '../src/aofiePosture.js'
 import {prepareVamSurface} from '../src/vamBinding.js'
@@ -23,7 +22,7 @@ function takeoff(figure,overrides,inspect){
   const player=new TorsoPlayer(),frame=new TorsoFrame(),pose=new Float64Array(6),manual=pose.slice()
   const root=new Object3D(),turn=new Quaternion(),apply=createAofiePosture(ref,AOFIE_Y)
   const orient=()=>{
-    positionRig(root,null,pose,turn,p)
+    positionRig(root,pose,turn)
     return frame.sample(root.matrix,dt,p)
   }
   player.start(p,manual,pose,false)

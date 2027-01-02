@@ -59,10 +59,9 @@ export function sceneLights(scene){
   function update(p,shadowCount=0){
     const on=group.visible=p.lightRig==='aofie'
     if(!on)return false
-    const full=p.region==='full',scale=full?p.stature/185:1
-    // Full stands on the rig floor. Register the cropped study at the
-    // chest joint of the saved pose, independent of the display cuts.
-    const height=full?130.85:125.164,z=full?0:1.482
+    // Register the chest study at the chest joint of the saved pose,
+    // independent of the display cuts.
+    const height=125.164,z=1.482
     const yaw=group.rotation.y=p.azimuth*rad
     if(lastYaw!==yaw){rotateSky(probe,yaw);lastYaw=yaw}
     const key=p.keyLight*.01,fill=p.fillLight*.01
@@ -70,9 +69,9 @@ export function sceneLights(scene){
     probe.intensity=source.skyIntensity*fill
     tint.setScalar(1).lerp(p.warmth>=0?warm:cool,Math.abs(p.warmth)*.01)
     for(const {light,record:r,color,rank} of lamps){
-      light.position.set(r.position[0],r.position[1]-height,r.position[2]-z).multiplyScalar(scale)
-      light.target.position.fromArray(r.direction).multiplyScalar(100*scale).add(light.position)
-      light.distance=r.range*scale
+      light.position.set(r.position[0],r.position[1]-height,r.position[2]-z)
+      light.target.position.fromArray(r.direction).multiplyScalar(100).add(light.position)
+      light.distance=r.range
       light.castShadow=r.shadows&&rank<shadowCount
       light.color.copy(color).multiply(tint)
       const gain=r.position[2]>50?key:fill

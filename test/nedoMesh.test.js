@@ -8,8 +8,6 @@ import {initial,milkStudy,milkProfile} from '../src/settings.js'
 import {outfits} from '../src/wardrobe.js'
 import {neckline,cutSurface} from '../src/patterns.js'
 import {makeSkirt} from '../src/skirt.js'
-import {hipBodies,hipSurface} from '../src/hips.js'
-import {lowerPattern} from '../src/lowerCloth.js'
 import {nativeTorso} from '../src/nativeTorso.js'
 import {nativeClothSurface} from '../src/nativeCloth.js'
 import {VamTissue} from '../src/vamTissue.js'
@@ -45,15 +43,6 @@ test('Sam garment cuts and both skirts produce valid NeDO meshes in metres',()=>
     const geo=skirt.mesh.geometry
     geo.setAttribute('original',geo.attributes.position.clone())
     inspect(new Drape({geo,base:geo.attributes.position.array},item,true),name+' skirt')
-  }
-})
-
-test('lower-body patterns remain well-conditioned after coarsening',()=>{
-  const p={...initial,region:'both',grid:4},pair=hipBodies(p)
-  const source=createSculpture(pair,hipSurface(p,pair)).geo
-  for(const name of ['sport','leggings']){
-    const layer=cutSurface(source,lowerPattern(name))
-    inspect(new Drape(layer,outfits.sport,false,2.25),name)
   }
 })
 

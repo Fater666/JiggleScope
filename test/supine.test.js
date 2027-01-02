@@ -3,8 +3,7 @@ import assert from 'node:assert/strict'
 import {Object3D,Quaternion,Vector3} from 'three'
 import {supineStudy,isTorsoMode} from '../src/settings.js'
 import {configurationLink,readConfiguration} from '../src/share.js'
-import {positionRig} from '../src/hips.js'
-import {TorsoFrame} from '../src/motion.js'
+import {TorsoFrame,positionRig} from '../src/motion.js'
 import {TorsoPlayer,sampleTorso,torsoClips} from '../src/torsoClips.js'
 
 const near=(v,t,eps=1e-7)=>assert.ok(Math.abs(v-t)<eps,v+' expected '+t)
@@ -17,7 +16,7 @@ test('supine stroke remains face up and transfers acceleration only along the sp
   assert.ok(isTorsoMode(p.mode))
   for(let n=-2;n<240;n++){
     sampleTorso(p.mode,n*dt,pose)
-    positionRig(root,null,pose,turn,p)
+    positionRig(root,pose,turn)
     const sample=frame.sample(root.matrix,dt,p)
     if(n<0)continue
     span.push(root.position.z)
@@ -52,11 +51,11 @@ test('switching between prone and supine blends orientation and keeps the offlin
   const manual=zeros(),pose=sampleTorso('sample',.25,zeros())
   const player=new TorsoPlayer(),root=new Object3D(),turn=new Quaternion()
   player.start(p,manual,pose,true)
-  positionRig(root,null,pose,turn,p)
+  positionRig(root,pose,turn)
   for(let n=0;n<150;n++){
     const prev=root.quaternion.clone()
     player.advance(p,manual,1/120,pose)
-    positionRig(root,null,pose,turn,p)
+    positionRig(root,pose,turn)
     assert.ok(prev.angleTo(root.quaternion)<.055)
   }
   near(pose[3],-Math.PI/2)

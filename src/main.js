@@ -1,24 +1,20 @@
 import {kernels} from './kernels.js'
 import {renderBudget,pixelScale,compactSurface} from './renderBudget.js'
 import {graphics} from './graphics.js'
-import {newHipDrive,positionRig,lowerOutfit,hipBodies,hipParameters,contactHips,advanceLegs} from './hips.js'
-import {BodyDynamics} from './dynamics.js'
-import {bodyOptions,lookDefaults,artOptions,sceneDefaults,sceneLightDefaults} from './appearance.js'
-import {editor} from './editor.js'
+import {sceneDefaults,sceneLightDefaults} from './appearance.js'
 import {comparison,peer} from './comparison.js'
 import {video} from './video.js'
-import {gait,spinePose,motionFields} from './performance.js'
-import {footTarget} from './skeleton.js'
+import {gait,motionFields} from './performance.js'
 import {VamTissue} from './vamTissue.js'
 import {stepBreasts,probeContacts,frontPress} from './breastContact.js'
 import {isCharacter,isStock,isTorsoOnly,torsoFigures} from './figureLibrary.js'
-import {initial,hipShape,isTorsoMode,galleryStart,jumpStudy,gravityStudy,rangeStudy,contactStudy,supineStudy,usesVam} from './settings.js'
+import {initial,isTorsoMode,galleryStart,jumpStudy,gravityStudy,rangeStudy,contactStudy,supineStudy,usesVam} from './settings.js'
 import {TorsoPlayer,torsoClips} from './torsoClips.js'
 import {ui,icon,notice,plot,$,updateClothSolverStatus} from './ui.js'
 import {studio} from './studio.js'
 import {controls} from './control.js'
 import {Tissue} from './physics.js'
-import {TorsoFrame,advancePose} from './motion.js'
+import {TorsoFrame,advancePose,positionRig} from './motion.js'
 import {PhoneMotion} from './gyro.js'
 import {readConfiguration,samMapDefaults} from './share.js'
 import {physxStart} from './hsPanel.js'
@@ -53,20 +49,15 @@ function prepare(values){
  if(!globalThis.jiggleMaps&&profile.finish==='samSkin')profile.finish=globalThis.jigglePhysX?'hs':'ice'
  return milkProfile({...profile,engine:globalThis.jigglePhysX?(values.engine??'physx'):'lab'})
 }
-const p=prepare({...initial,...(shared??startProfile)}),state={lower:[],bodies:[],replay:false},display={nodes:{anchors:false,influences:false,xray:false,links:true,mesh:false,original:false},quality:'auto',wire:false,heat:false,vectors:false,paths:false}
+const p=prepare({...initial,...(shared??startProfile)}),state={bodies:[],replay:false},display={nodes:{anchors:false,influences:false,xray:false,links:true,mesh:false,original:false},quality:'auto',wire:false,heat:false,vectors:false,paths:false}
 const scene=studio($('view'),$('axes')),root=scene.root
 const controller=controls(scene,$('view'),p,state,notice)
 let playing=true,recording=false,time=0,phase=0,credit=0,changed=0
 let frames=[],samples=[],savedLive,resumeFabric,index=0,recordTime=0
 const pose=new Float64Array(6),poseV=pose.slice()
-const torsoFrame=new TorsoFrame(),hipFrame=new TorsoFrame()
-const hipMatrix=root.matrix.clone()
-let hipInertia
-const legs=[0,0],hipDrive=newHipDrive()
-let seat=0,lowerDirty=0,region
+const torsoFrame=new TorsoFrame()
 let drive=[0,-981,0],clothInertia
-const dynamics=new BodyDynamics()
-const visualKeys=Object.keys({...bodyOptions,...lookDefaults,...artOptions,...sceneDefaults,...sceneLightDefaults,...(globalThis.jiggleMaps?samMapDefaults:{})})
+const visualKeys=Object.keys({...sceneDefaults,...sceneLightDefaults,...(globalThis.jiggleMaps?samMapDefaults:{})})
 const swing=[0,0],swingRate=[0,0]
 const transition={}
 let postureBlend=null
@@ -80,7 +71,6 @@ function motion(dt){
    applyMotion(step||linked)
    return
  }
- poses.advance(dt)
  if(isTorsoMode(p.mode)){
    if(transition.mode!==p.mode){
      postureBlend={fromMode:transition.mode,fromPhase:phase,blend:0}
@@ -101,38 +91,16 @@ function motion(dt){
  const motionPrefs=gait(p)
  phase+=Math.PI*2*dt*motionPrefs.freq*motionPrefs.speed
  const target=p.mode==='gyro'?phone.drivePose(controller.pose,dt,p,performance.now()):controller.pose
- if(transition.mode!==motionPrefs.mode){
-   transition.legs=legs.slice()
-   if(state.lower.length){
-     const previous={...p,mode:transition.mode||'rest'}
-     hipDrive.footStart=[-1,1].map(side=>footTarget(previous,phase,side,pose,hipDrive))
-   }
- }
- if(motionPrefs.beltStride&&state.lower.length){
-   // Counter the belt slope, with a slight uphill trunk lean.
-   const forward=target.slice()
-   forward[3]+=1.25*Math.atan(p.incline/100)
-   advancePose(phase,motionPrefs,forward,dt,pose,poseV,transition)
- }else advancePose(phase,motionPrefs,target,dt,pose,poseV,transition)
- if(state.lower.length){
-   advanceLegs(legs,motionPrefs,phase,dt,hipDrive,transition)
-   seat=0
-   if(p.mode==='sit'){
-     // The contact plane and visible seat share pelvis-local coordinates.
-     hipDrive.pitch=-pose[3]
-     hipDrive.seatZ=-28-pose[2]
-     seat=-82.6-pose[1]
-   }
- }
+ advancePose(phase,motionPrefs,target,dt,pose,poseV,transition)
  if(postureBlend){
    const u=transition.progress??1
    if(u>=1)postureBlend=null
    else postureBlend.blend=u*u*(3-2*u)
  }
- setPose(spinePose(pose,poses.current(),p),controller.turn.advance(dt))
+ setPose(pose,controller.turn.advance(dt))
 }
-function setPose(a,turn=controller.turn.current,prefs=p){
- positionRig(root,scene.pelvis,a,turn,prefs,hipDrive)
+function setPose(a,turn=controller.turn.current){
+ positionRig(root,a,turn)
 }
 let probe=null,lastContact=-Infinity,currentInput=[]
 function selectProbe(mode){
@@ -150,11 +118,7 @@ function tick(dt,contacts){
  // treating a fast slider drag as a throw or a sudden torso acceleration.
  if(p.mode==='gravityPose')torsoFrame.reset()
  const inertia=torsoFrame.sample(root.matrix,dt,p)
- if(!linked&&p.mode==='gyro')phone.applyAcceleration(inertia,p.shakeGain,scene.cameraRotation,torsoFrame.inverse)
- if(state.lower.length){
-   hipInertia=hipFrame.sample(hipMatrix.multiplyMatrices(root.matrix,scene.pelvis.matrix),dt,p)
-   if(!linked&&p.mode==='gyro')phone.applyAcceleration(hipInertia,p.shakeGain,scene.cameraRotation,hipFrame.inverse)
- }
+ if(!linked&&p.mode==='gyro')phone.applyAcceleration(inertia,p.shakeGain,scene.cameraRotation,torsoFrame.inverse,p.gravity,p.tiltGain)
  drive=inertia.drive
  clothInertia=inertia
  // A damped pendulum at the hem, relative to the moving waist.
@@ -164,7 +128,7 @@ function tick(dt,contacts){
    swingRate[j]=(swingRate[j]+dt*(.31*drive-53*swing[j]))/(1+dt*8)
    swing[j]=Math.max(-6,Math.min(6,swing[j]+dt*swingRate[j]))
  }
- const data=[[],[],[]],hip=[[],[],[]]
+ const data=[[],[],[]]
  const removal=controller.pull?.removal
  function record(body,b,data,oldV){
    const velocity=body.marker(body.vel)
@@ -176,41 +140,31 @@ function tick(dt,contacts){
  if(frozen()){
    state.contact=null
    state.bodies.forEach((body,b)=>record(body,b,data,null))
- }else if(region!=='butt'){
+ }else{
    const before=state.bodies.map(body=>body.marker(body.vel))
    const test=linked?linked.probe:probe
    const currentMotion=linked?.motion??p
    const impulses=test?probeContacts(state.bodies,test.mode,time+dt-test.start):
      milkEdition&&currentMotion.mode==='frontPress'?frontPress(state.bodies,phase,p.radius,
        torsoClips.frontPress.depth*currentMotion.amplitude/100):[]
-   state.contact=stepBreasts(state.bodies,dt,p,inertia.drive,impulses.length?contacts.concat(impulses):contacts,inertia,removal?.lower?1:removal?.support)
+   state.contact=stepBreasts(state.bodies,dt,p,inertia.drive,impulses.length?contacts.concat(impulses):contacts,inertia,removal?.support)
    if(milkEdition&&contacts.some(c=>c.ball))$('view').dataset.press=state.bodies.some(b=>b.pressing)?'active':'outside'
    else if(milkEdition&&$('view').dataset.press)delete $('view').dataset.press
    if(state.contact?.depth)lastContact=time+dt
    state.bodies.forEach((body,b)=>record(body,b,data,before[b]))
  }
- if(state.lower.length){
-   state.lower.forEach((body,b)=>{
-     const oldV=body.marker(body.vel),params=hipParameters(p,legs[b],seat,hipDrive,b)
-     if(removal&&(removal.lower||['dress','suit'].includes(lowerOutfit(params))))params.hipSupport*=removal.support
-     body.step(dt,params,hipInertia.drive,contacts,hipInertia)
-     record(body,b,hip,oldV)
-   })
-   contactHips(state.lower)
-   dynamics.step(dt,p,inertia,hipInertia,legs,state.lower)
- }
  time+=dt
  const limit=state.bodies.some(b=>b.joint?.atLimit)
  const guard=state.bodies.some(b=>b.joint?.protected)
- samples.push({t:time,data,hip,limit,guard})
+ samples.push({t:time,data,limit,guard})
  if(samples.length>1100)samples.splice(0,100)
 }
 function snapshot(){
- return {...Object.fromEntries(visualKeys.map(k=>[k,p[k]])),region:p.region,secondaryPose:dynamics.x.slice(),
-   time,phase,posture:postureBlend&&{...postureBlend},q:poses.current(false),sway:p.sway,beltSpeed:p.beltSpeed,incline:p.incline,stature:p.stature,breadth:p.breadth,reach:p.reach,breath:p.breath,heelHeight:p.heelHeight,hipDrive:{...hipDrive,load:hipDrive.load.slice()},legs:legs.slice(),seat,bottom:p.bottom,bottomTint:p.bottomTint,bottomFolds:p.bottomFolds,bottomTight:p.bottomTight,
-   tilt:p.tilt,hipTurn:p.hipTurn,hipRoll:p.hipRoll,finish:p.finish,hsIntensity:p.hsIntensity,hsRadius:p.hsRadius,swing:swing.slice(),pose:pose.slice(),turn:controller.turn.current.clone(),contact:controller.snapshot(),
+ return {...Object.fromEntries(visualKeys.map(k=>[k,p[k]])),
+   time,phase,posture:postureBlend&&{...postureBlend},sway:p.sway,beltSpeed:p.beltSpeed,heelHeight:p.heelHeight,
+   finish:p.finish,hsIntensity:p.hsIntensity,hsRadius:p.hsRadius,swing:swing.slice(),pose:pose.slice(),turn:controller.turn.current.clone(),contact:controller.snapshot(),
    physicalSurface:storeSurface(state.bodies[0]),
-   bodies:[...state.bodies,...state.lower].map(b=>({x:Float32Array.from(b.x),force:b.force,slide:b.motion?b.slide.slice():undefined,flatten:b.flatten})),sample:samples.at(-1),
+   bodies:state.bodies.map(b=>({x:Float32Array.from(b.x),force:b.force,slide:b.motion?b.slide.slice():undefined,flatten:b.flatten})),sample:samples.at(-1),
    fit:p.fit,peeled:p.peeled,action:controller.pull?.action?{...controller.pull.action}:null,
    cloth:p.cloth,clothSolver:p.clothSolver,garment:p.garment,tint:p.tint,pasties:p.pasties,patchSize:p.patchSize,patchTint:p.patchTint,
    censor:p.censor,nippleDiameter:p.nippleDiameter,nippleHeight:p.nippleHeight,areolaDiameter:p.areolaDiameter,nippleTint:p.nippleTint,areolaTint:p.areolaTint,
@@ -218,8 +172,8 @@ function snapshot(){
 }
 function showFrame(f){
  replaySurface(state.bodies[0],f.physicalSurface)
- time=f.time;Object.assign(hipDrive,f.hipDrive,{load:f.hipDrive.load.slice()});legs.splice(0,2,...f.legs);seat=f.seat;setPose(spinePose(f.pose,f.q,f),f.turn,f)
- ;[...state.bodies,...state.lower].forEach((b,i)=>{
+ time=f.time;setPose(f.pose,f.turn)
+ state.bodies.forEach((b,i)=>{
    b.x.set(f.bodies[i].x);b.force=f.bodies[i].force
    if(f.bodies[i].slide)b.slide.set(f.bodies[i].slide)
    if(b.joint)b.flatten=f.bodies[i].flatten
@@ -235,9 +189,10 @@ function stopRecord(){
  $('replay').disabled=!frames.length
 }
 function lockSettings(value){
- $('region').disabled=value
  $('figure').disabled=value
  if($('gyroQuick'))$('gyroQuick').disabled=value
+ if($('dockGyro'))$('dockGyro').disabled=value
+ if($('gyroFab'))$('gyroFab').disabled=value
  for(const section of $('settings').children)if(section.id!=='output')section.inert=value
 }
 function exitReplay(){
@@ -259,7 +214,6 @@ function reset(keepMotion=false){
  scene.clothing.reset()
  controller.clear()
  if(!keepMotion){
-   Object.assign(hipDrive,newHipDrive());legs.fill(0);seat=0
    controller.pose.fill(0)
    controller.turn.reset()
    pose.fill(0);poseV.fill(0);setPose(pose)
@@ -267,9 +221,9 @@ function reset(keepMotion=false){
    transition.mode=null;postureBlend=null
  }
  credit=0;samples=[]
- dynamics.reset();swing.fill(0);swingRate.fill(0)
- torsoFrame.reset();hipFrame.reset();hipInertia=null
- for(const b of [...state.bodies,...state.lower]){b.resetSlide();b.x.set(b.rest);b.vel.fill(0);b.force=[0,0,0]}
+ swing.fill(0);swingRate.fill(0)
+ torsoFrame.reset()
+ for(const b of state.bodies){b.resetSlide();b.x.set(b.rest);b.vel.fill(0);b.force=[0,0,0]}
  const dt=1/p.hz
  let load=[-100*p.ax,-100*(p.gravity+p.ay),-100*p.az]
  if(p.mode==='gravityPose'&&!keepMotion){
@@ -298,24 +252,6 @@ function reset(keepMotion=false){
  }
  for(let i=0;i<Math.ceil(.8*p.hz);i++)state.contact=stepBreasts(state.bodies,dt,p,load,[],settleFrame)
  for(const b of state.bodies)b.baseline=b.marker()
- settleLower()
-}
-function settleLower(){
- const params=hipParameters(p)
- for(const b of state.lower){
-   for(let i=0;i<Math.ceil(.55*p.hz);i++)b.step(1/p.hz,params,[-100*p.ax,-100*(p.gravity+p.ay),-100*p.az])
-   b.baseline=b.marker()
- }
-}
-function buildLower(){
- lowerDirty=0
- const switched=region!==p.region
- region=p.region
- state.lower=region==='breasts'?[]:hipBodies(p)
- scene.setLower(state.lower,p)
- if(switched){restoreHD();autoCamera=true}
- if(autoCamera)frameMode(p.mode)
-
 }
 let worker,pending,revision=0,workerFailed=false
 function rebuild(keepMotion=false){
@@ -324,11 +260,11 @@ function rebuild(keepMotion=false){
  frames=[];exitReplay()
  if(nativeUI&&usesVam(p))Object.assign(p,prepare(p))
  state.bodies=[-1,1].map(s=>usesVam(p)?new VamTissue(p,s,scene.torsoSource(p)):new Tissue(p,s))
- scene.rebuild(state.bodies,undefined,p.region==='full',compactSurface(display.quality,p.region,1,1),p)
- buildLower()
+ scene.rebuild(state.bodies,undefined,compactSurface(display.quality,1,1),p)
+ if(autoCamera)frameMode(p.mode)
  reset(keepMotion);changed=0
 }
-function requestSurface(lower=false){
+function requestSurface(){
  if(pending)return
  if(workerFailed){rebuild(true);return}
  try{
@@ -341,33 +277,28 @@ function requestSurface(lower=false){
        pending=null
        if(!job||job.revision!==revision)return
        if(data.failed){worker.onerror();return}
-       const next=job.params.lower?hipBodies(job.params):[-1,1].map(side=>new Tissue(job.params,side))
+       const next=[-1,1].map(side=>new Tissue(job.params,side))
        next.forEach((b,i)=>{
-         const previous=(job.params.lower?state.lower:state.bodies)[i]
+         const previous=state.bodies[i]
          b.x.set(data.settled[i])
          if(playing&&previous.count===b.count){
            b.vel.set(previous.vel)
            b.slide.set(previous.slide);b.slideSpeed.set(previous.slideSpeed)
-           if(b.layers){
-             b.layers.x.set(previous.layers.x);b.layers.v.set(previous.layers.v)
-           }
            b.offset.set(previous.offset);b.offsetSpeed.set(previous.offsetSpeed)
            for(let j=0;j<b.x.length;j++)b.x[j]=b.rest[j]+previous.x[j]-previous.rest[j]
          }
        })
        controller.clear()
        frames=[];stopRecord();samples=[]
-       if(job.params.lower){state.lower=next;scene.setLower(next,p,data)}
-       else{state.bodies=next;scene.rebuild(next,data,undefined,undefined,job.params)}
+       state.bodies=next;scene.rebuild(next,data,undefined,job.params)
        next.forEach((b,i)=>{b.baseline=b.marker(data.settled[i])})
      }
      worker.onerror=()=>{workerFailed=true;pending=null;rebuild(true)}
    }
-   const staticLoad=!lower&&isTorsoMode(p.mode)?new TorsoFrame().sample(root.matrix,1/p.hz,p).drive:null
-   pending={params:{...p,lower,staticLoad},revision}
+   const staticLoad=isTorsoMode(p.mode)?new TorsoFrame().sample(root.matrix,1/p.hz,p).drive:null
+   pending={params:{...p,staticLoad},revision}
    worker.postMessage(pending.params)
-   if(lower)lowerDirty=0
-   else changed=0
+   changed=0
  }catch{
    pending=null;workerFailed=true;rebuild(true)
  }
@@ -377,9 +308,9 @@ function change(key,val){
    selectProbe(null)
    delete $('view').dataset.press
  }
- if(['figure','region','mode','binding','jointMode'].includes(key)&&p[key]!==val)selectProbe(null)
- if(isTorsoOnly(p.figure)&&((key==='region'&&val!=='breasts')||(key==='binding'&&val!=='vam'))){
-   notice(torsoFigures[p.figure]+' supports VaM upper body only; switch figures for other views')
+ if(['figure','mode','binding','jointMode'].includes(key)&&p[key]!==val)selectProbe(null)
+ if(isTorsoOnly(p.figure)&&key==='binding'&&val!=='vam'){
+   notice(torsoFigures[p.figure]+' supports VaM surface binding only')
    return false
  }
  if(key==='engine'||key==='binding'||key==='jointMode'){
@@ -396,16 +327,11 @@ function change(key,val){
  if(key==='figure'){
    if(recording||state.replay){notice('Finish recording or replay before switching figures');return false}
    if(val!==p.figure){
-     if(isTorsoOnly(val)&&p.region!=='breasts'){notice('Switch to Chest view first');return false}
      const binding=isTorsoOnly(val)||isStock(val)&&!isCharacter(p.figure)?'vam':p.binding
      const previousMode=p.mode
      const restored=people?.switchTo(p,{figure:val,binding})
      p.binding=binding
-     if(isCharacter(val)&&p.region==='full')controller.choose('orbit')
-     if(isStock(val)){
-       p.censor=true
-       if(p.region==='full'){p.cloth=false;p.bottom='none'}
-     }
+     if(isStock(val))p.censor=true
      controller.clear()
      frames=[];stopRecord()
      p.figure=val
@@ -414,14 +340,13 @@ function change(key,val){
      rebuild(previousMode===p.mode)
    }
  }
- if((key==='region'||(key==='figure'&&!isCharacter(val)))&&!recording&&!peer&&$('compareView')?.dataset.match)$('closeB').click()
- if(key==='mode'||(key==='region'&&!recording))poses.close(key==='region')
+ if(key==='figure'&&!isCharacter(val)&&!recording&&!peer&&$('compareView')?.dataset.match)$('closeB').click()
  if(key==='mode'&&(isTorsoMode(val)||isTorsoMode(p.mode)||val==='gravityPose'||p.mode==='gravityPose')){
    controller.clear()
    if(autoCamera&&$('camera').value!=='custom')frameMode(val)
  }
- if(['garment','bottom','pasties','patchSize','refit'].includes(key))controller.clear()
- if(key==='garment'&&p.region==='breasts'&&isCharacter(p.figure)&&!!val!==p.cloth){
+ if(['garment','pasties','patchSize','refit'].includes(key))controller.clear()
+ if(key==='garment'&&isCharacter(p.figure)&&!!val!==p.cloth){
    if(recording||state.replay){notice('Finish recording or replay first');return false}
    // Garments are a separate layer on the native solver. Keep its current
    // state, phase, pose and contacts when the garment is switched.
@@ -429,12 +354,6 @@ function change(key,val){
  }
  if(key==='garment'||key==='refit')p.fit=0
  if(key==='pasties'||key==='refit')p.peeled=0
- if(key==='region'||(state.lower.length&&(key==='grid'||Object.hasOwn(hipShape,key)))){
-   if(recording){notice('Finish recording before changing the mesh');return false}
-   if(key==='region'&&val!==p.region)people?.switchTo(p,{region:val})
-   lowerDirty=performance.now()
-   $('replay').disabled=true
- }
  if(['breastSize','samShape','samFat','samImprint','sag','fullness','size','asym','height','depth','spacing','roundness','grid'].includes(key)){
    if(recording){notice('Finish recording before changing the mesh');return false}
    if(usesVam(p)){
@@ -448,7 +367,7 @@ function change(key,val){
  return true
 }
 const panels=ui(p,change,values=>{
- poses.close(false);exitReplay()
+ exitReplay()
  // Links, presets and undo carry an explicit profile. Save the outgoing
  // person without replacing any of the incoming snapshot's values.
  people?.remember(p)
@@ -461,56 +380,26 @@ for(const id of ['onePush','twoPush'])$(id).onclick=()=>{
  selectProbe(probe?.mode===id?null:id)
  if(probe&&!playing)pause(false)
 }
-const restoreHD=graphics(p,display,scene,controller,panels,notice,peer)
-let prior
-const poses=editor(scene,peer,{
- pause,
- enter(){
-   if(recording||linked){notice('Finish recording or disable motion sync first');return false}
-   prior={mode:p.mode,freq:p.freq,playing}
-   p.mode='rest'
-   reset();pause(true);panels.sync()
-   return true
- },
- leave(restore){
-   if(restore){p.mode=prior.mode;p.freq=prior.freq;panels.sync()}
-   pause(!prior.playing);setPose(pose)
-   torsoFrame.reset();hipFrame.reset()
- }
-})
-function motionSnapshot(current,q){
+graphics(display)
+function motionSnapshot(current){
  return {
    probe:state.replay?null:probe,
    fraction:playing&&!recording&&!state.replay?Math.min(1,credit*p.hz):1,
    applied:currentInput,
-   time,phase:current.phase??phase,posture:state.replay?current.posture:postureBlend&&{...postureBlend},q:q&&{...q,editing:false},turn:(current.turn??controller.turn.current).clone(),
-   pose:(current.pose??pose).slice(),lower:!!state.lower.length,legs:legs.slice(),seat,
-   hipDrive:{...hipDrive,load:hipDrive.load.slice()},
+   time,phase:current.phase??phase,posture:state.replay?current.posture:postureBlend&&{...postureBlend},turn:(current.turn??controller.turn.current).clone(),
+   pose:(current.pose??pose).slice(),
    motion:Object.fromEntries(motionFields.map(k=>[k,current[k]]))
  }
 }
 function applyMotion(s){
  phase=s.phase;pose.set(s.pose)
- if(s.lower){
-   Object.assign(hipDrive,s.hipDrive,{load:s.hipDrive.load.slice()})
-   legs.splice(0,2,...s.legs);seat=s.seat
- }else if(state.lower.length){
-   advanceLegs(legs,gait({...p,...s.motion}),phase,1/p.hz,hipDrive)
-   seat=0
- }
- setPose(spinePose(pose,s.q,p),s.turn)
+ setPose(pose,s.turn)
 }
 const compare=comparison(panels,()=>({...p,censor:true}),s=>{
- if(s&&isTorsoMode(s.motion.mode)&&p.region!=='breasts'){
-   s=null
-   const host=window.frameElement.ownerDocument
-   host.getElementById('linkMotion').checked=false
-   notice('Select Chest in window B before syncing torso clips')
- }
  if(!!linked!==!!s){
    if(s){exitReplay();stopRecord();controller.clear()}
    else{transition.mode=null;poseV.fill(0)}
-   torsoFrame.reset();hipFrame.reset();credit=0
+   torsoFrame.reset();credit=0
    document.body.classList.toggle('linked',!!s)
    $('settingsB').textContent=s?'B · Synced':'B · Settings'
  }
@@ -534,10 +423,10 @@ const capture=peer?null:video(compare)
 let autoCamera=true
 function frameMode(mode){
  const profile={milk:'default',sample:'side',gravityPose:'side',supine:'raised',v121:'side',bounce:'opposite',v101:'front',bend:'side'}
- const name=p.region==='breasts'&&profile[mode]||'default'
+ const name=profile[mode]||'default'
  $('camera').value=name
  scene.viewpoint(name)
- if(milkEdition&&(mode==='milk'||mode==='frontPress')&&p.region==='breasts'){
+ if(milkEdition&&(mode==='milk'||mode==='frontPress')){
    scene.rotate(-59,1)
    if(window.innerWidth>=1040)scene.zoom(-155)
    else if(window.innerHeight>window.innerWidth)scene.zoom(-170)
@@ -555,7 +444,7 @@ $('camera').onchange=()=>{
  if(!state.replay&&(!isTorsoMode(p.mode)||Math.abs(controller.turn.current.w)<1-1e-12)){
    controller.turn.reset()
    setPose(pose)
-   torsoFrame.reset();hipFrame.reset();hipInertia=null
+   torsoFrame.reset()
  }
  scene.viewpoint($('camera').value)
 }
@@ -594,7 +483,7 @@ $('step').onclick=()=>{
 }
 $('record').onclick=()=>{
  if(recording){stopRecord();notice('Recording finished — ready to replay');return}
- if(changed||pending||lowerDirty)rebuild(true)
+ if(changed||pending)rebuild(true)
  frames=[{...snapshot(),fabric:scene.clothing.snapshot()}];recordTime=time;recording=true;pause(false)
  $('record').classList.add('active');$('record').title='Stop recording';$('replay').disabled=true
  notice('Recording (up to 30 s)')
@@ -617,7 +506,7 @@ window.onkeydown=e=>{
 }
 function advance(dt){
  tick(dt,controller.contacts(dt))
- if(compare.syncing())substeps.push(motionSnapshot(p,poses.current()))
+ if(compare.syncing())substeps.push(motionSnapshot(p))
  if(recording&&time-frames.at(-1).time>=1/60-.00001){
    frames.push(snapshot())
    if(time-recordTime>=30){stopRecord();notice('Reached 30 s recording limit')}
@@ -717,19 +606,15 @@ let quality=1,automatic=1,lastView=''
 let last=performance.now(),stats=last,count=0,chartAt=-1,work=0
 function frame(now){
  const start=performance.now()
- const view=[p.region,display.hd,display.quality,p.locationSet,p.lightRig,p.shadows,p.mirror,!!p.aperture,!!p.occlusion].join('/')
+ const view=[display.quality,p.lightRig,p.shadows].join('/')
  if(lastView!==view){
    lastView=view;budget.reset();automatic=1;count=0;stats=now;work=0
  }
  const nextQuality=pixelScale(display.quality,automatic)
  if(quality!==nextQuality){quality=nextQuality;scene.quality(quality)}
- const elapsed=Math.max(0,Math.min(state.lower.length?.042:.075,(now-last)/1000));last=now
- if(region!==p.region||(lowerDirty&&now>=lowerDirty)){
-   if(region!==p.region)rebuild()
-   else requestSurface(true)
- }
+ const elapsed=Math.max(0,Math.min(.075,(now-last)/1000));last=now
  if(changed&&now>=changed){
-   if(isCharacter(p.figure)&&p.region==='breasts'){
+   if(isCharacter(p.figure)){
      const old=state.bodies
      const sameBinding=usesVam(p)&&old[0].native
      rebuild(true)
@@ -760,7 +645,7 @@ function frame(now){
    const dt=1/p.hz
    if(linked.samePerson&&time>linked.time+1e-6)reset()
    if(time>linked.time+1e-6||linked.time-time>(milkEdition?2*dt+1e-7:.12)){
-     time=linked.time;torsoFrame.reset();hipFrame.reset();samples=[]
+     time=linked.time;torsoFrame.reset();samples=[]
    }
    while(time+dt<=linked.time+1e-7)tick(dt,controller.contacts(dt))
    applyMotion(linked)
@@ -782,19 +667,13 @@ function frame(now){
  const current=linked?{...p,...linked.motion,posture:linked.posture}:state.replay?{...p,...frames[index],censor:p.censor||frames[index].censor}:p
  if(state.bodies[0]?.px)state.bodies[0].px.interpolation=frozen()?1:linked?linked.fraction:
    playing&&!recording&&!state.replay?Math.min(1,credit*p.hz):1
- const q=linked?linked.q:state.replay?current.q:poses.current()
- const a=spinePose(current.pose??pose,q,current)
- if(!state.replay&&!linked){
-   poses.refresh()
-   if(q||current.region==='full')setPose(a)
- }
  scene.paths(display.paths,state.replay?frames:samples,state.replay?index:samples.length-1,time)
  display.lockMesh=recording||frames.length>0||state.replay
  if(globalThis.jiggleMaps)display.mapQuality=linked?.syncCamera?linked.mapQuality:undefined
- scene.draw(current,display,controller.pads,state.replay?current.swing:swing,time,drive,controller.pull,state.replay?current.fabric:resumeFabric,clothInertia,current.legs||legs,current.seat??seat,hipInertia,hipDrive,current.phase??phase,a,q,current.secondaryPose||dynamics.x,state.replay||linked?current.posture:postureBlend)
+ scene.draw(current,display,controller.pads,state.replay?current.swing:swing,time,drive,controller.pull,state.replay?current.fabric:resumeFabric,clothInertia,current.phase??phase,state.replay||linked?current.posture:postureBlend)
  updateClothSolverStatus(scene.clothing.status)
  work+=performance.now()-start
- compare.render(()=>({...motionSnapshot(current,q),steps:substeps,mapQuality:display.quality,camera:scene.getCamera($('camera').value)}))
+ compare.render(()=>({...motionSnapshot(current),steps:substeps,mapQuality:display.quality,camera:scene.getCamera($('camera').value)}))
  substeps.length=0
  capture?.()
  resumeFabric=null
@@ -804,6 +683,10 @@ function frame(now){
  }
  const pad=n=>String(Math.floor(n)).padStart(2,'0')
  $('timer').textContent=pad(time/60)+':'+pad(time%60)+'.'+pad(time*100%100)
+ if(p.mode==='gyro'){
+   const bar=$('gyroMeter')?.firstElementChild
+   if(bar)bar.style.transform='scaleX('+(.08+.92*phone.level).toFixed(3)+')'
+ }
  jointReadout(current)
  if(now-chartAt>40&&!$('chart').hidden&&!$('chart').classList.contains('mini')){
    plot(state.replay?frames.slice(0,index+1).map(f=>f.sample).filter(Boolean):samples,time)

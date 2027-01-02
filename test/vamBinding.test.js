@@ -24,7 +24,7 @@ test('the fitted surface carries every target, explicit influence and auto ancho
   const surface=prepareVamSurface(asset,bodies,{})
   assert.equal(surface.faces,asset.indices)
   assert.notEqual(surface.positions,asset.rest)
-  const model=createSculpture(bodies,surface,false,false)
+  const model=createSculpture(bodies,surface,false)
   const attrs=model.geo.attributes,pos=attrs.position.array
   model.update(false)
   let targets=0,influenced=0,auto=0

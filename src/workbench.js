@@ -12,9 +12,9 @@ const el=(tag,cls='',text='')=>{
 }
 const labels={components:'Parts',quick:'Quick',body:'Body',clothes:'Outfit',physics:'Physics',scene:'Scene',tools:'Tools',motion:'Motion',all:'All Params'}
 const sections={
-  Motion:'motion','Butt geometry':'body',Character:'body','Face & hair':'body',Geometry:'body',Anatomy:'body',Pelvis:'body',
-  Clothing:'clothes','Lower clothing':'clothes','Tissue properties':'physics','Butt tissue':'physics',
-  'Scene & camera':'scene','Studio lighting':'scene',Environment:'scene',Simulation:'scene',Contact:'tools'
+  Motion:'motion',Geometry:'body',Anatomy:'body',
+  Clothing:'clothes','Tissue properties':'physics',
+  'Studio lighting':'scene',Environment:'scene',Simulation:'scene',Contact:'tools'
 }
 const joint='BreastControl-'
 const angles=[joint+'targetRotationX',joint+'targetRotationY']
@@ -160,7 +160,7 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
   quick.id='quick'
   quick.dataset.studio=''
   settings.prepend(quick)
-  const pages={quick:'quick',sizeControl:'body',feel:'physics',milkScene:'physics',nodePanel:'physics',graphics:'scene',figureTools:'tools',output:'tools',poseStudio:'tools'}
+  const pages={quick:'quick',sizeControl:'body',feel:'physics',milkScene:'physics',nodePanel:'physics',graphics:'scene',figureTools:'tools',output:'tools'}
   for(const node of settings.children)node.dataset.page=pages[node.id]||sections[node.dataset.section]||'tools'
   const sizing=settings.querySelector('.sizing')
   sizing.dataset.page='body'
@@ -272,9 +272,8 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
       b.hidden=!option||option.disabled||option.parentElement.disabled||option.hidden
       b.setAttribute('aria-pressed',String(b.dataset.motion===p.mode))
     }
-    const bottom=p.region==='butt'
-    wardrobe.textContent=$(bottom?'bottom':'garment').selectedOptions[0]?.text+' ›'
-    wardrobe.hidden=$(bottom?'bottom':'garment').closest('.paramChoice').hidden
+    wardrobe.textContent=$('garment').selectedOptions[0]?.text+' ›'
+    wardrobe.hidden=$('garment').closest('.paramChoice').hidden
     adjust.textContent=usesVam(p)?(p.TittyMagic?.enabled?'TittyMagic':p.engine==='physx'?'PhysX':'Volume')+' ›':'Tune ›'
     for(const [i,{container,entries}] of quickGroups.entries()){
       let any=false
@@ -313,14 +312,14 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
     if(compact.matches){
       panels.panel('settings')
       const dock=page==='clothes'?'clothes':page==='tools'?'contact':'settings'
-      for(const b of document.querySelectorAll('#dock button'))b.classList.toggle('selected',b.dataset.panel===dock)
+      for(const b of document.querySelectorAll('#dock button[data-panel]'))b.classList.toggle('selected',b.dataset.panel===dock)
     }
     aside.hidden=false
     $('showPanel').hidden=true
     for(const item of settings.children){
       const shown=page==='all'?item!==quick&&item!==back&&item!==byBody&&item!==tree?.root:item.dataset.page===page
       item.classList.toggle('excluded',!shown)
-      if(shown&&item.tagName==='DETAILS'&&page!=='all'&&['Geometry','Character','Butt geometry','Clothing','Lower clothing','Motion','Studio lighting','Environment'].includes(item.dataset.section))item.open=true
+      if(shown&&item.tagName==='DETAILS'&&page!=='all'&&['Geometry','Clothing','Motion','Studio lighting','Environment'].includes(item.dataset.section))item.open=true
     }
     for(const key of tabs)$('page-'+key).setAttribute('aria-pressed',String(key===page||page==='motion'&&key==='quick'))
     if(compact.matches)$('page-'+(page==='motion'?'quick':page))?.scrollIntoView({inline:'nearest',block:'nearest'})
@@ -335,7 +334,7 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
     if(focus)reveal(focus)
   }
   $('wardrobe').onclick=()=>show('clothes')
-  for(const b of document.querySelectorAll('#dock button')){
+  for(const b of document.querySelectorAll('#dock button[data-panel]')){
     const target={settings:'quick',clothes:'clothes',contact:'tools'}[b.dataset.panel]
     if(target)b.onclick=()=>{
       const page=target==='quick'?home():target

@@ -8,7 +8,7 @@ import {sceneLightDefaults} from '../src/appearance.js'
 import {parameterDefault} from '../src/parameterDefaults.js'
 import {configurationLink,readConfiguration} from '../src/share.js'
 
-const preset={...aofieStart,...sceneLightDefaults,lightRig:'aofie',mode:'rest',region:'full',stature:185}
+const preset={...aofieStart,...sceneLightDefaults,lightRig:'aofie',mode:'rest'}
 const close=(x,y)=>assert.ok(Math.abs(x-y)<1e-5,x+' / '+y)
 function fixture(){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera()
@@ -36,8 +36,8 @@ test('AofieScene replaces the studio lamps and keeps each controller in stage sp
   assert.equal(new Set(spots.map(l=>l.position.toArray().join())).size,6)
   const front=spots.find(l=>l.name==='InvisibleLight#3')
   close(front.position.x,9.816521)
-  close(front.position.y,166.612708-130.85)
-  close(front.position.z,124.778149)
+  close(front.position.y,166.612708-125.164)
+  close(front.position.z,124.778149-1.482)
   close(front.angle*360/Math.PI,101.681)
   close(front.distance,208.7889)
   const rim=spots.find(l=>l.name==='InvisibleLight#2')
@@ -48,10 +48,10 @@ test('AofieScene replaces the studio lamps and keeps each controller in stage sp
   const power=front.intensity
   show({...preset,azimuth:90,keyLight:50})
   const world=front.getWorldPosition(new T.Vector3())
-  close(world.x,124.778149)
+  close(world.x,124.778149-1.482)
   close(world.z,-9.816521)
   close(front.intensity,power/2)
-  const native=show({...preset,region:'breasts',finish:'samSkin'})
+  const native=show({...preset,finish:'samSkin'})
   assert.equal(native.spots.length,6)
   assert.equal(native.spots.filter(s=>s.castShadow).length,2)
   close(front.position.y,166.612708-125.164)

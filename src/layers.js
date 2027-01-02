@@ -1,4 +1,3 @@
-import {combined} from './settings.js'
 import * as T from 'three'
 import {hasClasp,seam,target,clasp,sideBit,covered,peel} from './fasteners.js'
 import {finish} from './fabric.js'
@@ -153,7 +152,7 @@ export function layers(root,uniforms){
     decals(source,p,action)
     for(const b of buckles)b.visible=false
     outer.visible=!!item
-    outer.material=(p.region==='full'||p.lightRig==='aofie')&&!uniforms.heat.value?physical:patterned
+    outer.material=p.lightRig==='aofie'&&!uniforms.heat.value?physical:patterned
     if(item?.id===11&&!uniforms.heat.value){
       crop??=outfitMaterials('top')[0]
       crop.color.set(p.tint)
@@ -173,17 +172,15 @@ export function layers(root,uniforms){
         const cut=neckline(item.id,uniforms.hem.value,uniforms.apex.value,opening)
         // Fit the sports top to the original Aofie neckline, including its
         // armholes. A horizontal cut would also dress the separate arm caps.
-        const pattern=edge&&item.id===1?(x,y,z,i)=>edge[i]+.04:
-          combined(p.region)&&item.id===8?(x,y,z)=>Math.min(y+14.9,cut(x,y,z)):cut
-        const layer=item.id===11?looseCropTop(source):cutSurface(source,pattern,
-          edge ? (item.id===1?0:.25) : combined(p.region)&&[1,6,7,8].includes(item.id)?.76:0)
+        const pattern=edge&&item.id===1?(x,y,z,i)=>edge[i]+.04:cut
+        const layer=item.id===11?looseCropTop(source):cutSurface(source,pattern,edge?(item.id===1?0:.25):0)
         if(opening)fitNativePanel(layer,item,source)
         else if(!edge||item.id!==1)tailor(layer,item,uniforms.apex.value,uniforms.hem.value)
         outer.geometry=layer.geo
-        top=new Drape(layer,item,false,combined(p.region)&&[1,6,7,8].includes(item.id)?(source.userData.compact?2.55:2):undefined)
+        top=new Drape(layer,item,false)
         if(hasClasp(item.id))top.join=seam(layer.geo,uniforms.hem.value)
         top.contact=new SkinContact(source,uniforms.apex.value)
-        if(item.skirt&&!combined(p.region)){
+        if(item.skirt){
           // Build a reproducible reference lattice even mid-swing or on replay.
           skirt(item,uniforms.tint.value,[0,0])
           const geo=skirt.mesh.geometry
@@ -193,7 +190,7 @@ export function layers(root,uniforms){
         }
       }
     }
-    skirt(combined(p.region)?null:item,uniforms.tint.value,swing)
+    skirt(item,uniforms.tint.value,swing)
     const elapsed=Math.min(.075,Math.max(0,time-previous))
     previous=time
     if(!top)return
@@ -212,7 +209,7 @@ export function layers(root,uniforms){
       bottom?.sample()
     }
     nedo.update(top,bottom,p,elapsed,drive,removal,replay)
-    const steps=Math.ceil(elapsed*(top.fit||top.open?120:combined(p.region)?60:90)-1e-6)
+    const steps=Math.ceil(elapsed*(top.fit||top.open?120:90)-1e-6)
     // Advance both dress panels together so they exchange contact impulses
     // before velocities are committed. Preserve the fit during removal.
     if(replay){

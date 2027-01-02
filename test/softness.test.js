@@ -2,9 +2,8 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {Object3D,Quaternion} from 'three'
 import {Tissue} from '../src/physics.js'
-import {TorsoFrame} from '../src/motion.js'
+import {TorsoFrame,positionRig} from '../src/motion.js'
 import {sampleTorso} from '../src/torsoClips.js'
-import {positionRig} from '../src/hips.js'
 import {aofieStart,ranges,sections,presets,presetLabels} from '../src/settings.js'
 import {sectionNames} from '../src/labels.js'
 import {softnessValues,readSoftness,softnessStep,softnessKeys} from '../src/softness.js'
@@ -54,7 +53,7 @@ test('Aofie horizontal clip responds to softness while mass and camera motion st
     const turn=new Quaternion(),frame=new TorsoFrame(),ys=[]
     for(let i=0;i<300;i++){
       sampleTorso('sample',i*dt,pose)
-      positionRig(rig,null,pose,turn,p)
+      positionRig(rig,pose,turn)
       const inertia=frame.sample(rig.matrix,dt,p)
       b.step(dt,p,inertia.drive,[],inertia)
       if(i>=240)ys.push(b.x[b.tip+1])

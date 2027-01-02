@@ -6,8 +6,7 @@ import {milkStudy,milkProfile} from '../src/settings.js'
 import {nativeTorso} from '../src/nativeTorso.js'
 import {VamTissue} from '../src/vamTissue.js'
 import {stepBreasts} from '../src/breastContact.js'
-import {positionRig} from '../src/hips.js'
-import {TorsoFrame} from '../src/motion.js'
+import {TorsoFrame,positionRig} from '../src/motion.js'
 import {sampleTorso,torsoClips} from '../src/torsoClips.js'
 
 export function measureMilk(figure,mode,cycles=10,trace=null){
@@ -19,7 +18,7 @@ export function measureMilk(figure,mode,cycles=10,trace=null){
   const pose=new Float64Array(6)
   const orient=t=>{
     sampleTorso(mode,t,pose)
-    positionRig(root,null,pose,turn,p)
+    positionRig(root,pose,turn)
     return frame.sample(root.matrix,dt,p)
   }
   for(let i=-2;i<=0;i++)orient(i*dt)

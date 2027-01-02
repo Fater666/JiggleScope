@@ -35,12 +35,12 @@ try{
         [input.id,input.type==='checkbox'?input.checked:Number(input.value)])
       return {
         figure:get('figure').value,model:canvas.dataset.figure,solver:canvas.dataset.solver,
-        binding:canvas.dataset.binding,region:get('region').value,mode:get('mode').value,
+        binding:canvas.dataset.binding,mode:get('mode').value,
         garment:get('garment').value,finish:get('finish').value,physics:Object.fromEntries(params)
       }
     })
     const {physics,...profile}=state
-    assert.deepEqual(profile,{figure,model:figure,solver:'physx',binding:'vam',region:'breasts',
+    assert.deepEqual(profile,{figure,model:figure,solver:'physx',binding:'vam',
       mode:'rest',garment:'sport',finish:'samSkin'})
     assert.equal(await scope.locator('#physicsSource').textContent(),looks[figure].name)
     assert.equal(await scope.locator('#solverInfo strong').first().textContent(),'Left primary joint')
@@ -56,11 +56,7 @@ try{
   }
   async function checkLimits(){
     assert.ok(await el('binding').isDisabled())
-    const region=el('region')
-    if(await region.isEnabled()&&await region.locator('option[value="full"]').isEnabled()){
-      await region.selectOption('full')
-    }
-    assert.equal(await region.inputValue(),'breasts')
+    assert.equal(await el('region').count(),0)
   }
   const checkStart=()=>checkLook('luna','luna',page,{'BreastControl-targetRotationX':5})
   await page.goto(url)

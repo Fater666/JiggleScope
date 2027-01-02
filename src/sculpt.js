@@ -24,7 +24,7 @@ export function section(y){
 }
 const blend=(a,b,k)=>Math.min(a,b)-Math.max(k-Math.abs(a-b),0)**2/(4*k)
 const gauss=x=>Math.exp(-x*x)
-export function base(x,y,z,[w,d,cz],full=false){
+export function base(x,y,z,[w,d,cz]){
   const f=x/w,g=(z-cz)/d
   let body=(Math.sqrt(f*f+g*g)-1)*d
   if(z>0){
@@ -43,7 +43,7 @@ export function base(x,y,z,[w,d,cz],full=false){
     body+=.72*gauss(x/1.65)*gauss((y-1)/22)
     body-=.7*gauss((x-8.4)/5)*gauss((y-10)/7)
   }
-  if(!full&&x>9&&y>0){
+  if(x>9&&y>0){
     const t=clamp((17-y)*.078,0,1)
     const ax=16.7+t*3.8
     let arm=Math.sqrt((x-ax)**2+((z+1.45)*.91)**2+(y-17+t/.078)**2)-(5.55-1.15*t+.38*gauss((t-.22)/.34))
@@ -53,21 +53,20 @@ export function base(x,y,z,[w,d,cz],full=false){
   return -blend(-body,Math.min(y+31,31-y),.55)
 }
 const H=.42,NX=133,NY=163,NZ=101,S=NX*NY
-const fields=[]
+let baseField
 const X=i=>(i-66)*H,Y=j=>(j-81)*H,Z=k=>(k-36)*H
-function sculpt(forms,full){
-  let field=fields[+full]
-  if(!field){
-    field=fields[+full]=new Float32Array(S*NZ)
+function sculpt(forms){
+  if(!baseField){
+    baseField=new Float32Array(S*NZ)
     for(let j=0;j<NY;j++){
       const y=Y(j),r=section(y)
       for(let i=66;i<NX;i++)for(let k=0;k<NZ;k++){
         const offset=k*S+j*NX
-        field[offset+i]=field[offset+132-i]=base(X(i),y,Z(k),r,full)
+        baseField[offset+i]=baseField[offset+132-i]=base(X(i),y,Z(k),r)
       }
     }
   }
-  const values=field.slice()
+  const values=baseField.slice()
   for(let k=45;k<NZ;k++)for(let j=39;j<149;j++)for(let i=12;i<121;i++){
     const n=k*S+j*NX+i,x=X(i),y=Y(j),z=Z(k)
     for(const form of forms){
@@ -148,10 +147,10 @@ export function bind(rest,body){
   const {r,y,c,h,d,side}=body.form, nodes=body.rest
   const ids=[],influence=[],coeff=[],starts=[0],sigma=Math.max(r*.45,d*.33)
   for(let i=0;i<rest.length;i+=3){
-    const x=rest[i]*side,u=x-c,z=body.form.rear?-rest[i+2]-6:rest[i+2]-7.65+.25*u,v=rest[i+1]-y-profileOffset(body.form,z)
+    const x=rest[i]*side,u=x-c,z=rest[i+2]-7.65+.25*u,v=rest[i+1]-y-profileOffset(body.form,z)
     if(x<=0||z<=-.14*d||Math.abs(u)>r*1.6||Math.abs(v)>h*2)continue
     const g=v/sectionHeight(body.form,z,v>0),a=clamp(g,-1,1)
-    const radius=Math.sqrt(((u-lateralOffset(body.form,z,a))/(r*widthAt(a,body.form)))**2+g*g+(z/(d*projectionAt(a)))**2)
+    const radius=Math.sqrt(((u-lateralOffset(body.form,z))/(r*widthAt(a)))**2+g*g+(z/(d*projectionAt(a)))**2)
     // The cage already accounts for depth. Blend only the attachment margin
     // into the adjacent torso, keeping the upper and lower poles mobile.
     const t=clamp((1.6-radius)/.59,0,1)*clamp((z/d+.14)/.52,0,1)*clamp(x/2.3,0,1)
@@ -229,8 +228,8 @@ export function surfaceLevels(bodies,field,grid,levels){
   if(typeof levels==='function')return levels(dense,7).then(finish)
   return finish(smoothMesh(dense,7))
 }
-export function prepareSurface(bodies,full=false,levels=false){
-  return surfaceLevels(bodies,sculpt(bodies.map(b=>b.form.seed||b.form),full),null,levels)
+export function prepareSurface(bodies,levels=false){
+  return surfaceLevels(bodies,sculpt(bodies.map(b=>b.form.seed||b.form)),null,levels)
 }
 // Follow one material point on the rendered surface. The graph and the
 // headless comparison use the same interpolation as the visible mesh.
@@ -257,7 +256,7 @@ export function surfaceMarker(body,{ids,starts,influence,coeff},positions){
     return v
   }
 }
-export function createSculpture(bodies,surface=prepareSurface(bodies),full=false,compact=false){
+export function createSculpture(bodies,surface=prepareSurface(bodies),compact=false){
   const {positions,faces,bindings}=compact?surface.compact:surface
   const geo=new T.BufferGeometry()
   geo.userData.compact=compact
@@ -270,7 +269,7 @@ export function createSculpture(bodies,surface=prepareSurface(bodies),full=false
   geo.setAttribute('original',new T.BufferAttribute(rest,3))
   geo.setAttribute('strain',new T.BufferAttribute(strain,1))
   const physical=!!bodies[0].px
-  const normals=bodies[0].form.rear||full||physical?surfaceNormals(geo):normalUpdater(geo,bindings)
+  const normals=physical?surfaceNormals(geo):normalUpdater(geo,bindings)
   bodies.forEach((body,i)=>{body.marker=surfaceMarker(body,surface.bindings[i],surface.positions)})
   const correct=!physical&&bodies[0].motion?studyCorrection(rest,bodies,bindings):null
   const guard=!physical&&bodies[0].sets?fittedGuard(rest,faces,bindings,bodies.flatMap(b=>b.sets)):null

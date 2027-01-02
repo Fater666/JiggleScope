@@ -93,7 +93,7 @@ aside.glass{margin:18px 18px 18px 0;display:flex;flex-direction:column;width:var
 .comparing #figureBadge,.peer #figureBadge{display:block}
 .peer #figureBadge{top:86px;left:10px}
 .peer.syncCamera #figureBadge{top:52px}
-.peer.syncCamera #top,.peer.syncCamera #region{display:none}
+.peer.syncCamera #top{display:none}
 .peer.syncCamera #view{cursor:default}
 @media(max-height:520px),(max-width:780px){
  #figureBadge,.peer #figureBadge{top:55px;padding:4px 8px;font-size:11px}
@@ -105,7 +105,6 @@ aside.glass{margin:18px 18px 18px 0;display:flex;flex-direction:column;width:var
 #figureRow:hover{background:#ffffff0a}
 #figure{font-size:16px;font-weight:750;min-width:0;width:122px;margin-right:-18px;color:#e9f4ff;text-align:center;text-align-last:center}
 #figureRow svg{color:var(--mint)}
-body[data-figure=aofie] #hdLoad,body[data-figure=aofie] #hdStatus{display:none}
 .panelHead>svg{margin-right:7px;color:#e0e7ef}
 #showPanel{top:var(--edge);right:var(--edge)}
 #showPanel:not([hidden])~*{display:none}
@@ -312,15 +311,21 @@ body:not(.torsoClip) #bendCompare{display:none}
 #gyroPanel button,.quickGyro button,.treeGyro button{flex:1 0 auto;padding:0 10px}
 #gyroPanel .setting,.mode+#gyroPanel+.setting{margin-top:15px}
 #enableGyro,#copyLink,.gyroPrimary{color:var(--mint);background:#55e5c712;border-color:#55e5c74d}
-#gyroQuick{gap:7px;padding:0 12px;color:#d6e1ec;white-space:nowrap;flex-shrink:0}
-#gyroQuick.selected,#gyroQuick[aria-pressed=true]{color:var(--mint);background:#55e5c71c;border-color:#55e5c770;box-shadow:0 0 12px #55e5c724}
-#gyroHud{position:absolute;top:calc(var(--edge) + 52px);left:var(--edge);z-index:3;padding:4px 6px 4px 11px;gap:8px;border-radius:11px;font-size:12px;color:#dbe7f2;max-width:calc(100% - 2*var(--edge))}
-#gyroHud .gyroDot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:none}
-#gyroHud[data-status=active] .gyroDot{background:var(--mint);box-shadow:0 0 9px #55e5c7}
+#gyroQuick{gap:7px;padding:0 13px;color:var(--mint);background:#55e5c718;border-color:#55e5c766;font-weight:720;white-space:nowrap;flex-shrink:0}
+#gyroQuick:hover{background:#55e5c72b;border-color:#55e5c799}
+#gyroQuick.selected,#gyroQuick[aria-pressed=true]{color:#0b2422;background:var(--mint);border-color:#84f7e0;box-shadow:0 0 16px #55e5c766}
+#gyroFab{position:absolute;bottom:var(--edge);right:var(--edge);z-index:3;width:auto;height:42px;padding:0 16px;gap:8px;border-radius:999px;font-size:13.5px;font-weight:750;color:#82f5dd;border:1.5px solid #55e5c775;background:linear-gradient(135deg,#153337ee,#12202bee);box-shadow:0 8px 24px #0006,0 0 18px #55e5c724;white-space:nowrap}
+#gyroFab:hover{background:linear-gradient(135deg,#1c4449f5,#162b38f5);border-color:var(--mint);color:#b7fff0;box-shadow:0 8px 26px #0007,0 0 22px #55e5c742}
+#gyroHud{position:absolute;top:calc(var(--edge) + 52px);left:var(--edge);z-index:3;padding:5px 7px 5px 12px;gap:8px;border-radius:999px;font-size:12.5px;font-weight:700;color:#e6f6f2;border:1.5px solid #55e5c766;background:#12252bef;box-shadow:0 8px 24px #0006,0 0 18px #55e5c722;max-width:calc(100% - 2*var(--edge))}
+#gyroHud .gyroDot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+#gyroHud[data-status=active] .gyroDot{background:var(--mint);box-shadow:0 0 10px #55e5c7}
 #gyroHud[data-status=waiting] .gyroDot,#gyroHud[data-status=requesting] .gyroDot{background:#ffcf66;box-shadow:0 0 8px #ffcf6688}
 #gyroHud[data-status=error] .gyroDot{background:#ff7b89}
-#gyroHud .box{height:28px;padding:0 9px;font-size:11px;color:var(--mint);border-color:#55e5c74d;background:#55e5c712}
-#gyroHudClose{width:28px;height:28px}
+#gyroMeter{width:38px;height:6px;border-radius:99px;background:#ffffff1c;overflow:hidden;flex:none}
+#gyroMeter i{display:block;width:100%;height:100%;border-radius:99px;background:linear-gradient(90deg,#55e5c7,#9cfbe7);transform-origin:left center;transform:scaleX(.08);transition:transform .04s linear}
+#gyroHud .box{height:28px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:700;color:var(--mint);border-color:#55e5c755;background:#55e5c716}
+#gyroHud #gyroHudBoost{min-width:38px;padding:0 8px;color:#0b2422;background:var(--mint);border-color:transparent}
+#gyroHudClose{width:28px;height:28px;border-radius:999px}
 .shareRow{justify-content:space-between;margin-bottom:10px;gap:8px}
 #shareStatus{color:var(--mint);font-size:12px}
 #shareStatus:not(:empty){margin:8px 0 14px}

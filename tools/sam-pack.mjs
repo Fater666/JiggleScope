@@ -41,13 +41,11 @@ export function samPack(html){
   const pasties=optionalPack('pasties-pack',checkPasties)
   const outfit=optionalPack('outfit-pack')
   if(outfit===undefined)return {html,data,ccPublic,pasties,oil}
-  const {scene,top,bottom}=JSON.parse(outfit)
+  const {scene,top}=JSON.parse(outfit)
   assert.equal(scene,'Lox.Aofie_V2.2.var')
   assert.equal(top.uid,'xxxa:LooseCropTop')
-  assert.equal(bottom.uid,'maru01:panty014')
   assert.equal(top.slots[0].color,'#ffffff')
-  assert.ok(bottom.slots.every(s=>s.color==='#a1bf7a'))
-  for(const part of [top,bottom])for(const map of Object.values(part.maps)){
+  for(const map of Object.values(top.maps)){
     const bytes=Buffer.from(map,'base64')
     assert.equal(bytes.readUInt16BE(),0xffd8)
     assert.equal(bytes.readUInt16BE(bytes.length-2),0xffd9)

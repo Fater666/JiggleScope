@@ -27,20 +27,6 @@ export class ModelTurn {
   }
 }
 
-// Periodic monotone cubic interpolation. Equal endpoints share a slope.
-export function sampleAngle(keys,t){
-  let j=1
-  while(keys[j][0]<t)j++
-  const [a,x]=keys[j-1],[b,y]=keys[j]
-  const u=(t-a)/(b-a)
-  function slope(i){
-    const [t0,v0]=keys[i], [ta,va]=keys[i?i-1:keys.length-2], [tb,vb]=keys[i===keys.length-1?1:i+1]
-    const l=(v0-va)/(t0-ta+(i===0?1:0)),r=(vb-v0)/(tb-t0+(i===keys.length-1?1:0))
-    return l*r>0?2*l*r/(l+r):0
-  }
-  return x+(y-x)*u*u*(3-2*u)+(b-a)*u*(1-u)*((1-u)*slope(j-1)-u*slope(j))
-}
-
 // One stride spans two footfalls. Positive transfer loads the +X hip.
 // Delay the lateral peak until the supporting thigh is nearly vertical.
 export function heelTransfer(phase){
@@ -82,16 +68,10 @@ export function motionTarget(phase,p,manual){
   }
   if(p.mode==='walk'||(p.mode==='heels'&&heels<1)){
     const left=Math.sin(stride),forward=Math.cos(stride)
-    const cropped=p.region==='breasts'
-    const lateral=cropped?1.04*left+.65*forward:2.12*heelTransfer(phase)
-    const roll=.6*left+(cropped ? .18 : .11)*forward
+    const lateral=1.04*left+.65*forward
+    const roll=.6*left+.18*forward
     add(...[lateral,2.75*s-.12*c-.17*Math.cos(phase*2),-1.27*s+.19*c,
       .035+.01*s-.014*c,sway*(1.32*left-.65*forward),-sway*roll].map(v=>v*(1-heels)))
-  }
-  if(p.region!=='breasts'&&(p.mode==='walk'||p.mode==='heels')){
-    // Accelerate out of weight acceptance, then rise over the stance foot.
-    const load=.5+.5*Math.cos(phase-4*Math.PI*.45)
-    add(0,1.54*load*load-.3)
   }
   if(p.mode==='run'){
     // Short loading pulse at foot strike, longer recovery. These harmonics
@@ -101,8 +81,7 @@ export function motionTarget(phase,p,manual){
     const left=Math.sin(stride),forward=Math.cos(stride)
     // Shoulder rotation drives opposite fore/aft loads on the two sides.
     const transfer=Math.cos(3*stride)
-    const rise=p.region==='breasts'?3.39*s+.58*c+1.02*impact+.46*(forward-left):
-      -4.3*Math.cos(phase-4*Math.PI*.455)
+    const rise=3.39*s+.58*c+1.02*impact+.46*(forward-left)
     add(1.13*left-.76*forward-.45*transfer,rise,.29*s-.52*c,
       .18+.012*s-.038*c,sway*(2.61*forward-1.7*left-.19*transfer),-sway*(1.15*left+.75*forward))
   }
@@ -113,19 +92,10 @@ export function motionTarget(phase,p,manual){
   }
   const dip=(1-c)*.5,step=Math.sin(stride)
   if(p.mode==='bend')add(0,-3.8*dip,-14*dip,.91*dip,0,0)
-  if(p.mode==='squat'){
-    if(p.region==='breasts')add(0,-13*dip,-5*dip,.34*dip,0,0)
-    else{
-      // Reach back first. Vertical travel accelerates as the knees bend.
-      const hinge=dip*(1.35-.35*dip)
-      add(0,-30*dip**1.85,-27*hinge,.73*hinge/Math.max(1,amp/1.15),0,0)
-    }
-  }
+  if(p.mode==='squat')add(0,-13*dip,-5*dip,.34*dip,0,0)
   if(p.mode==='lunge'){
     const {depth,back}=reverseLunge(phase)
-    // Keep the cropped chest view centered while retaining the same beat.
-    const travel=p.region==='breasts' ? .38 : 1
-    add(step*(6-3*dip),-33*depth*travel,(-18*back-10*depth)*travel,.27*dip,sway*.32*step,-.025*step)
+    add(step*(6-3*dip),-33*depth*.38,(-18*back-10*depth)*.38,.27*dip,sway*.32*step,-.025*step)
   }
   if(p.mode==='stairs'){
     const support=heelTransfer(phase)
@@ -137,10 +107,6 @@ export function motionTarget(phase,p,manual){
     // Soften the supporting knee on the beat, then tap with the free foot.
     add(6.3*step,-2.1*(1+c)+.5*s,1.25*s,.095+.046*c,
       sway*(1.16*step+.37*Math.cos(stride)),.075*step)
-  }
-  if(p.mode==='sit'){
-    if(p.region==='breasts')add(0,-6,0,.045,0,0)
-    else {goal[1]-=36;goal[2]-=34;goal[3]+=.045}
   }
   return goal
 }
@@ -155,13 +121,9 @@ export function advancePose(phase,p,manual,dt,pose,poseV,transition=null){
       transition.progress=0
     }
     if(transition.progress<1){
-      const sitting=p.mode==='sit'&&p.region!=='breasts'
-      const t=transition.progress=Math.min(1,transition.progress+dt/(sitting?1:.45))
+      const t=transition.progress=Math.min(1,transition.progress+dt/.45)
       const ease=t*t*(3-2*t)
-      // Reach back and hinge before lowering onto the seat. Recover upright
-      // as the thighs approach horizontal.
-      for(let i=0;i<6;i++)goal[i]=transition.start[i]+(goal[i]-transition.start[i])*(sitting&&i===1?ease*ease:ease)
-      if(sitting)goal[3]+=.41*Math.sin(Math.PI*ease)
+      for(let i=0;i<6;i++)goal[i]=transition.start[i]+(goal[i]-transition.start[i])*ease
     }
   }
   for(let i=0;i<6;i++){
@@ -169,6 +131,13 @@ export function advancePose(phase,p,manual,dt,pose,poseV,transition=null){
     pose[i]=goal[i]+(d+v*dt)*f
     poseV[i]=(poseV[i]-w*v*dt)*f
   }
+}
+
+export function positionRig(root,a,turn){
+  root.position.fromArray(a)
+  root.rotation.set(a[3],a[4],a[5],'YXZ')
+  root.quaternion.premultiply(turn)
+  root.updateMatrixWorld()
 }
 
 // Track the origin and the three rotating basis vectors. Sampling both

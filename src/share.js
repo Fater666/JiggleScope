@@ -1,5 +1,5 @@
-import {palettes,menus} from './appearance.js'
-import {initial,modes,torsoModes,isTorsoMode,ranges,regions,finishes,bottoms,figures,nodeModes,jointModes,clothSolvers,entryMax} from './settings.js'
+import {menus} from './appearance.js'
+import {initial,modes,torsoModes,isTorsoMode,ranges,finishes,figures,nodeModes,jointModes,clothSolvers,entryMax} from './settings.js'
 import {softnessLimit,softnessStep} from './softness.js'
 import {outfits} from './wardrobe.js'
 import {decals} from './patterns.js'
@@ -17,15 +17,15 @@ import {hasClasp,hasStraps} from './fasteners.js'
 const defaults={...initial,mode:'walk',fit:0,peeled:0}
 export {samMapDefaults}
 const samIntegerRanges={samOil:[0,samOilMax],samVeins:[0,samVeinMax],samVeinStyle:[1,samVeinStyles]}
-const colors=[...Object.keys(palettes),'bottomTint','tint','patchTint','nippleTint','areolaTint']
-const choices={...menus,binding:nodeModes,jointMode:jointModes,clothSolver:clothSolvers,figure:milk?{...figures,...torsoFigures}:figures,region:regions,finish:milk?{...finishes,hs:'Skin · HS SSS'}:finishes,bottom:bottoms,mode:{...modes,...torsoModes,...(milk?{milk:'Matched Stroke',frontPress:'Front Press'}:{})},garment:outfits,pasties:hasPasties?{...decals,...korisakiStyles}:decals}
+const colors=['tint','patchTint','nippleTint','areolaTint']
+const choices={...menus,binding:nodeModes,jointMode:jointModes,clothSolver:clothSolvers,figure:milk?{...figures,...torsoFigures}:figures,finish:milk?{...finishes,hs:'Skin · HS SSS'}:finishes,mode:{...modes,...torsoModes,...(milk?{milk:'Matched Stroke',frontPress:'Front Press'}:{})},garment:outfits,pasties:hasPasties?{...decals,...korisakiStyles}:decals}
 
 export function configurationLink(p,base){
   const url=new URL(base)
   const data=new URLSearchParams({jl:'1'})
   for(const key of Object.keys(defaults)){
     const value=p[key]
-    const explicit=(p.region==='full'&&['cloth','bottom'].includes(key))||(isTorsoMode(p.mode)&&key==='cloth')
+    const explicit=isTorsoMode(p.mode)&&key==='cloth'
     if(key==='censor'||value===undefined||(value===defaults[key]&&!explicit))continue
     data.set(key,String(value))
   }
@@ -61,6 +61,10 @@ export function readConfiguration(hash){
     if(seen.has(key))return null
     seen.add(key)
     if(key==='jl')continue
+    if(key==='region'){
+      if(value==='breasts')continue
+      return null
+    }
     if(key.includes('.')){
       const parts=key.split('.'),[id,field]=parts
       if(id==='tm'&&parts.length===2&&Object.hasOwn(magicFields,field)){
@@ -120,16 +124,8 @@ export function readConfiguration(hash){
   if(Object.keys(physics).length){
     try{Object.assign(result,personSettings(physics,personDefaults(physicsReference(result),!!physics.geometry||isTorsoOnly(result.figure))))}catch{return null}
   }
-  if(isTorsoOnly(result.figure)&&(result.region!=='breasts'||result.binding!=='vam'))return null
-  if(isTorsoMode(result.mode)){
-    if(result.region!=='breasts')return null
-    if(!seen.has('cloth')&&result.mode!=='supine')result.cloth=true
-  }
-  if(result.mode==='gravityPose'&&result.region!=='breasts')return null
-  if(result.region==='full'){
-    if(!seen.has('cloth'))result.cloth=true
-    if(!seen.has('bottom'))result.bottom='leggings'
-  }
+  if(isTorsoOnly(result.figure)&&result.binding!=='vam')return null
+  if(isTorsoMode(result.mode)&&!seen.has('cloth')&&result.mode!=='supine')result.cloth=true
   const id=result.cloth?outfits[result.garment].id:0
   if((result.fit&3)&&!hasStraps(id))return null
   if((result.fit&4)&&!hasClasp(id))return null

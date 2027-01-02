@@ -1,15 +1,13 @@
 import {isCharacter,characterNames,isTorsoOnly} from './figureLibrary.js'
-import {bodyOptions,artOptions,lookDefaults,sceneDefaults} from './appearance.js'
-import {fullOptions} from './performance.js'
+import {sceneDefaults} from './appearance.js'
+import {sceneOptions} from './performance.js'
 import {softnessMax,softnessLimit,softnessValues} from './softness.js'
 import {personDefaults,personSettings,physicsReference} from './vamParameters.js'
 import {magicDefaults,readMagic} from './tittyMagic.js'
 import {milk,milkEdition,samControls} from './milk.js'
 import {wear} from './wardrobe.js'
-export const combined=region=>region==='both'||region==='full'
 
 // Label, initial value, minimum, maximum, step, unit
-export const regions={breasts:'Chest',both:'Chest & Butt',butt:'Butt',full:'Full Body'}
 export const jointModes={joint:'New Joint',classic:'Legacy'}
 export const clothSolvers={nedo:'NeDO · Neural',classic:'Classic'}
 export const jointRanges={
@@ -32,29 +30,11 @@ export const entryMax={
   surfaceTravel:1000,surfaceMass:5000,tiltGain:300,shakeGain:500
 }
 export const finishes={ice:'Ice Blue',jade:'Jade Green',clay:'Terracotta',graphite:'Graphite'}
-export const bottoms={none:'None',briefs:'Briefs',thong:'Thong',shorts:'Shorts',leggings:'Leggings',jeans:'Jeans',skirt:'Skirt',rubber:'Latex Shorts',sport:'Running Shorts',harness:'Hip Harness'}
-export const hipShape={
-  buttSize:['Butt size',126,60,150,1,'%'],buttWidth:['Width',106,75,125,1,'%'],buttHeight:['Height',.7,-4,4,.1,'cm'],
-  buttDepth:['Projection',109,60,145,1,'%'],buttRound:['Roundness',106,75,125,1,'%'],buttSag:['Sag',18,0,100,1,'%'],
-  buttSpacing:['Spacing',18.2,14,20,.2,'cm'],buttAsym:['Asymmetry',0,-12,12,1,'%'],
-  buttUpper:['Upper fullness',79,0,100,1,'%'],buttLower:['Lower fullness',77,0,100,1,'%'],
-  crease:['Fold depth',60,0,100,1,'%'],pelvis:['Pelvis width',106,85,115,1,'%'],thigh:['Thigh volume',111,75,125,1,'%']
-}
-export const hipPhysics={
-  layerMotion:['Layered motion',100,0,150,5,'%'],secondary:['Torso & leg coupling',100,0,150,5,'%'],
-  buttMass:['Base mass',1.4,.5,3,.05,'kg'],buttElastic:['Elastic stiffness',64,0,100,1,'%'],buttViscosity:['Viscous damping',41,0,100,1,'%'],
-  buttRigidity:['Structural rigidity',60,0,100,1,'%'],buttDensity:['Density',990,700,1300,10,'kg/m³'],buttStretch:['Stretchability',46,1,100,1,'%'],
-  buttCompress:['Compressibility',28,0,100,1,'%'],buttVolume:['Volume preservation',91,0,100,1,'%'],buttDamping:['Damping',23,0,100,1,'%'],
-  fat:['Fat ratio',46,0,100,1,'%'],muscle:['Muscle ratio',54,0,100,1,'%'],tone:['Muscle tone',45,0,100,1,'%'],buttSkin:['Skin tension',60,0,100,1,'%']
-}
 export const ranges={
-  ...fullOptions,...bodyOptions,...artOptions,...jointRanges,...experimentRanges,
+  ...sceneOptions,...jointRanges,...experimentRanges,
   gravityPull:['Prone pull',100,0,1000,5,'%'],poseAngle:['Tilt angle',90,-90,90,1,'°'],
   gravitySpread:['Supine spread',100,0,300,5,'%'],
-  ...hipShape,...hipPhysics,tilt:['Pelvic tilt',0,-25,25,1,'°'],hipTurn:['Pelvic twist',0,-45,45,1,'°'],hipRoll:['Pelvic roll',0,-20,20,1,'°'],
-  bottomSlip:['Lower slip rate',100,0,250,5,'%'],bottomPull:['Lower pull distance',4,0,10,.1,'cm'],
-  bottomTight:['Lower tension',48,0,100,1,'%'],bottomFolds:['Lower folds',50,0,100,1,'%'],bottomSupport:['Lower support',30,0,100,1,'%'],
-  tiltGain:['Tilt sensitivity',100,0,200,1,'%'],shakeGain:['Accel sensitivity',100,0,200,1,'%'],
+  tiltGain:['Tilt gravity',100,0,200,1,'%'],shakeGain:['Shake force',100,0,200,1,'%'],
   speed:['Motion speed',1,.05,4,.05,'×'], amplitude:['Amplitude',100,0,500,1,'%'],
   heelHeight:['Heel height',8,0,15,.5,'cm'],
   freq:['Frequency',1.7,.3,3.5,.05,'Hz'],sway:['Sway angle',5,0,20,.5,'°'],
@@ -81,10 +61,10 @@ export const ranges={
 }
 export const figures={...characterNames,lab:'JiggleLab'}
 export const nodeModes={vam:'VaM Surface Nodes',grid:'JiggleLab Volume Grid'}
-export const usesVam=p=>p.region==='breasts'&&isCharacter(p.figure)&&p.binding==='vam'
-export const initial={binding:'grid',jointMode:'joint',figure:'lab',...lookDefaults,...sceneDefaults,...Object.fromEntries(Object.entries(ranges).map(([k,r])=>[k,r[1]])),region:'breasts',finish:'ice',bottom:'none',bottomTint:'#167973',mode:'heels',cloth:false,clothSolver:'nedo',garment:'sport',tint:'#246071',pasties:'',patchTint:'#a52151',
+export const usesVam=p=>isCharacter(p.figure)&&p.binding==='vam'
+export const initial={binding:'grid',jointMode:'joint',figure:'lab',...sceneDefaults,...Object.fromEntries(Object.entries(ranges).map(([k,r])=>[k,r[1]])),finish:'ice',mode:'heels',cloth:false,clothSolver:'nedo',garment:'sport',tint:'#246071',pasties:'',patchTint:'#a52151',
   censor:true,nippleTint:'#796e9a',areolaTint:'#978fae',softnessExtra:0}
-export const modes={rest:'Rest',supine:'Supine Stroke',gravityPose:'Static Prone',heels:'Heels Walk',walk:'Flat Walk',treadmill:'Treadmill',run:'Run',jump:'Jump',bend:'Bend Over',gyro:'Gyroscope',squat:'Squat',lunge:'Lunge',circle:'Hip Circle',hips:'Hip Sway',stairs:'Stairs',sit:'Sit',dance:'Dance',manual:'Manual Pelvis'}
+export const modes={rest:'Rest',supine:'Supine Stroke',gravityPose:'Static Prone',heels:'Heels Walk',walk:'Flat Walk',treadmill:'Treadmill',run:'Run',jump:'Jump',bend:'Bend Over',gyro:'Gyroscope',squat:'Squat',lunge:'Lunge',circle:'Hip Circle',hips:'Hip Sway',stairs:'Stairs',dance:'Dance'}
 export const torsoModes={...(milkEdition?{milk:'Matched Stroke',frontPress:'Front Press'}:{}),sample:'Horizontal Prone',takeoff:'Takeoff',groove:'Groove',v101:'V101',v121:'V121',bounce:'Bounce · 54°'}
 export const isTorsoMode=mode=>mode==='supine'||((mode==='milk'||mode==='frontPress')&&!!milk)||Object.hasOwn(torsoModes,mode)
 export const localStart={...initial,mode:'sample',cloth:true,tint:'#3ba8bd',azimuth:26,fillLight:115,keyLight:90}
@@ -123,7 +103,7 @@ export function milkProfile(values){
   const lock=values.milkLock??(values.figure==='sam')
   const defaults=personDefaults(physicsReference(values),true)
   const profile={samImprint:false,personPhysics:true,...values,...samControls(values),milkLock:lock,...personSettings(values,defaults)}
-  if(isTorsoOnly(profile.figure))Object.assign(profile,{region:'breasts',binding:'vam',censor:true})
+  if(isTorsoOnly(profile.figure))Object.assign(profile,{binding:'vam',censor:true})
   return magicProfile({...profile,TittyMagic:values.TittyMagic||{...magicDefaults(),enabled:false}})
 }
 
@@ -145,30 +125,17 @@ export function magicProfile(values){
 }
 // Keep the preset names stable as identifiers for existing profiles and tests.
 export const presetLabels={
-  'Default model':'Default Model','Full body · studio':'Full Body · Studio','Loft · mirror':'Loft · Mirror',
-  'Gym · squats':'Gym · Squats','Full body · treadmill':'Full Body · Treadmill','Heels · full view':'Chest & Butt · Heels Walk',
-  'Brazilian · walk':'Brazilian · Walk','Classic · walk':'Classic · Walk','Dual · stairs':'Chest & Butt · Stairs',
-  'Butt · squats':'Butt · Squats','Light jog':'Light Jog','Unsupported jumps':'Unsupported Jumps',
+  'Default model':'Default Model','Light jog':'Light Jog','Unsupported jumps':'Unsupported Jumps',
   'Zero gravity':'Zero Gravity','Soft tissue':'Soft Tissue'
 }
-export const presets={'Default model':{},'Full body · studio':{region:'full',cloth:true,bottom:'leggings'},
-  'Loft · mirror':{region:'full',cloth:true,bottom:'leggings',locationSet:'home',mirror:'left',shadows:'soft',occlusion:40,aperture:35,hairstyle:'bun'},
-  'Gym · squats':{region:'full',cloth:true,bottom:'sport',mode:'squat',freq:.45,locationSet:'gym',shadows:'soft',occlusion:30,aperture:20},
-  'Full body · treadmill':{region:'full',mode:'treadmill',cloth:true,bottom:'sport',beltSpeed:9},'Heels · full view':{mode:'heels',region:'both',cloth:true,bottom:'leggings'},'Brazilian · walk':{region:'butt'},'Classic · walk':{region:'butt',buttSize:100,buttWidth:100,buttHeight:0,buttDepth:100,buttRound:100,buttSag:24,buttSpacing:17,buttUpper:60,buttLower:65,pelvis:100,thigh:100},'Dual · stairs':{region:'both',mode:'stairs',freq:1.35,cloth:true,bottom:'sport'},'Butt · squats':{region:'butt',mode:'squat',freq:.45,bottom:'leggings'},'Light jog':{mode:'run',freq:2.6,cloth:true},'Unsupported jumps':{mode:'jump',freq:1.25},'Zero gravity':{mode:'rest',gravity:0,drag:1},'Soft tissue':{elastic:26,ligament:26,skin:25,stretch:72,viscosity:22}}
+export const presets={'Default model':{},'Light jog':{mode:'run',freq:2.6,cloth:true},'Unsupported jumps':{mode:'jump',freq:1.25},'Zero gravity':{mode:'rest',gravity:0,drag:1},'Soft tissue':{elastic:26,ligament:26,skin:25,stretch:72,viscosity:22}}
 export const sections=[
-  ['activity','Motion',['mode','heelHeight','speed','amplitude','beltSpeed','incline','freq','sway']],
-  ['body','Butt geometry',Object.keys(hipShape)],
-  ['body','Character',['stature','bodyWeight','leanMass','bodyFat','breadth','shoulders','waist','reach','posture','breath']],
-  ['body','Face & hair',['skinColor','faceWidth','jaw','eyeColor','hairstyle','hairColor','hairMotion']],
-  ['box','Scene & camera',['locationSet','mirror','shadows','occlusion','aperture','focusDepth']],
-  ['earth','Studio lighting',['lightRig','keyLight','azimuth','fillLight','warmth','scattering','contactShade']],
-  ['layers','Butt tissue',Object.keys(hipPhysics)],
-  ['move','Pelvis',['tilt','hipTurn','hipRoll']],
+  ['activity','Motion',['mode','heelHeight','speed','amplitude','beltSpeed','freq','sway']],
+  ['earth','Studio lighting',['lightRig','shadows','keyLight','azimuth','fillLight','warmth']],
   ['layers','Tissue properties',['mass','elastic','viscosity','density','rigidity','stretch','compress','volume']],
   ['body','Geometry',['size','depth','roundness','spacing','height','asym']],
   ['dna','Anatomy',['censor','nippleDiameter','nippleHeight','areolaDiameter','nippleTint','areolaTint','gland','ligament','skin']],
   ['shirt','Clothing',['garment','clothSolver','tint','pasties','patchSize','taut','folds','slipRate','pull','support','compression']],
-  ['shirt','Lower clothing',['bottom','bottomTint','bottomTight','bottomFolds','bottomSupport','bottomSlip','bottomPull']],
   ['earth','Environment',['gravity','drag','ax','ay','az']],
   ['hand','Contact',['curl','pressure','grip','handOpacity','push','friction','radius']],
   ['cpu','Simulation',['finish','grid','iterations','hz']]

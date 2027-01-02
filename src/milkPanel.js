@@ -52,7 +52,7 @@ export function milkPanel(p,change,sync,resetControl,notice){
     rows.push({key,el,out,reset,value})
   }
   return ()=>{
-    host.hidden=p.region!=='breasts'||p.binding!=='vam'||!p.BreastControl
+    host.hidden=p.binding!=='vam'||!p.BreastControl
     syncSolver?.()
     lock.checked=p.milkLock
     const key=source()

@@ -99,13 +99,12 @@ test('The physics lock carries solver settings without replacing the other perso
   assert.equal(p.BreastControl.mass,.48)
 })
 
-test('Grid, full-body, and lab views leave the native component set intact',()=>{
+test('Grid and lab views leave the native component set intact',()=>{
   const {p,move}=session()
   move({figure:'victoria'})
   p.samOil=68
   p.garment='lace'
   for(const [away,back] of [
-    [{region:'full'},{region:'breasts'}],
     [{binding:'grid'},{binding:'vam'}],
     [{figure:'lab'},{figure:'victoria'}]
   ]){

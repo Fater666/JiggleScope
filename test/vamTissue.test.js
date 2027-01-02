@@ -10,8 +10,7 @@ import {createSculpture} from '../src/sculpt.js'
 import {aofieStart as p,usesVam} from '../src/settings.js'
 import {readConfiguration,configurationLink} from '../src/share.js'
 import {sampleTorso,torsoClips} from '../src/torsoClips.js'
-import {TorsoFrame} from '../src/motion.js'
-import {positionRig} from '../src/hips.js'
+import {TorsoFrame,positionRig} from '../src/motion.js'
 import {softnessValues} from '../src/softness.js'
 
 const asset=createAofieAsset(),g=[0,-981,0],dt=1/120
@@ -37,7 +36,6 @@ function matches(pair,v){
 }
 test('VaM configuration is local to Aofie torso. Old preset links still select the grid',()=>{
   assert.equal(usesVam(p),true)
-  assert.equal(usesVam({...p,region:'full'}),false)
   assert.equal(usesVam({...p,figure:'lab'}),false)
   assert.equal(usesVam(readConfiguration('#jl=1&figure=aofie&mode=sample')),false)
   const q=readConfiguration(new URL(configurationLink(p,'file:///test.html')).hash)
@@ -74,7 +72,7 @@ test('all six recorded motions keep every target attached, heat and ordinary ski
    const samples=[]
    for(let i=0;i<n;i++){
      sampleTorso(mode,i*dt,pose)
-     positionRig(root,null,pose,turn,p)
+     positionRig(root,pose,turn)
      const inertia=frame.sample(root.matrix,dt,p)
      for(const b of pair)b.step(dt,p,inertia.drive,[],inertia)
      if(i%6===0){

@@ -12,7 +12,7 @@ export const outfits={
   bustier:  {id:9,name:'Latex Bustier',    color:'#851939',support:48,compression:61},
   corset:   {id:10,name:'Laced Corset',    color:'#433563',support:65,compression:72},
   ...(globalThis.jiggleMaps?.outfit?{
-    aofie:{id:11,name:'Aofie · Loose Crop Top',color:'#ffffff',bottomColor:'#a1bf7a',support:9,compression:6,slack:.87}
+    aofie:{id:11,name:'Aofie · Loose Crop Top',color:'#ffffff',support:9,compression:6,slack:.87}
   }:{})
 }
 export function wear(p,name){
@@ -23,7 +23,6 @@ export function wear(p,name){
   p.tint=item.color
   p.support=item.support
   p.compression=item.compression
-  if(item.bottomColor)p.bottomTint=item.bottomColor
 }
 export function outfit(p){
   return p.cloth?(outfits[p.garment]||outfits.sport):null

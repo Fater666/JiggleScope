@@ -4,13 +4,11 @@ import {softnessStep,softnessMax,setSoftness,readSoftness} from './softness.js'
 import {parameterDefault,setControl,editNumber,rangePosition} from './parameterDefaults.js'
 import {experimentRanges,rangeStudy,supineStudy,magicStudy} from './settings.js'
 import {sectionNames,parameterTips,helpText,nativeHelp} from './labels.js'
-import {characterPanel} from './characterPanel.js'
-import {menus as appearanceMenus,palettes,sceneLightDefaults} from './appearance.js'
-import {combined,figures,aofieStart,studyStart,galleryStart,jumpStudy,gravityStudy,softStudy,nodeModes,usesVam,jointModes,jointRanges,clothSolvers} from './settings.js'
+import {menus as appearanceMenus,sceneLightDefaults} from './appearance.js'
+import {figures,aofieStart,studyStart,galleryStart,jumpStudy,gravityStudy,softStudy,nodeModes,usesVam,jointModes,jointRanges,clothSolvers} from './settings.js'
 import {ChevronLeft,ChevronRight,Spline,MoveHorizontal,Pin,createElement,Bookmark,ChevronDown,CircleHelp,Box,Orbit,Move,Hand,HandGrab,Pointer,Scan,RotateCcw,Pause,Play,StepForward,Repeat2,PanelRight,SlidersHorizontal,Activity,Layers,Shirt,Dna,Earth,Cpu,ChartSpline,Maximize2,Minus,X,Trash2,Volleyball,Waypoints,Flame,Move3d,PersonStanding,Footprints,Plus,Square,Vibrate} from 'lucide'
-import {regions,bottoms,finishes,ranges,modes,torsoModes,isTorsoMode,localStart,sections,initial,presets,presetLabels} from './settings.js'
+import {finishes,ranges,modes,torsoModes,isTorsoMode,localStart,sections,initial,presets,presetLabels} from './settings.js'
 import {torsoClips} from './torsoClips.js'
-import {hipForm,hipParameters} from './hips.js'
 import {shape,tissueMass} from './physics.js'
 import {morphControl} from './nativeTorso.js'
 import {outfits,wear} from './wardrobe.js'
@@ -62,7 +60,6 @@ export function notice(text){
 export function ui(p,change,apply,phone,host={}){
  const settings=$('settings')
  const choices=items=>Object.entries(items).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')
- $('region').innerHTML=choices(regions)
  $('figure').innerHTML='<optgroup label="VaM Figures">'+choices(characterNames)+'</optgroup>'+choices({lab:figures.lab})
  $('peerFigure').innerHTML=choices(characterNames)
  $('peerFigure').value=referenceFigure(p.figure)
@@ -74,14 +71,12 @@ export function ui(p,change,apply,phone,host={}){
    field.value=key
    field.dispatchEvent(new Event('input',{bubbles:true}))
  }
- $('prevFigure').onclick=()=>selectFigure(adjacentFigure(p.figure,-1,p.region!=='breasts'))
- $('nextFigure').onclick=()=>selectFigure(adjacentFigure(p.figure,1,p.region!=='breasts'))
- const names={hairstyle:'Hairstyle',locationSet:'Scene',mirror:'Mirror',shadows:'Shadows',clothSolver:'Cloth solver',lightRig:'Light rig'}
+ $('prevFigure').onclick=()=>selectFigure(adjacentFigure(p.figure,-1))
+ $('nextFigure').onclick=()=>selectFigure(adjacentFigure(p.figure,1))
+ const names={shadows:'Shadows',clothSolver:'Cloth solver',lightRig:'Light rig'}
  function field(key){
-   if(Object.hasOwn(palettes,key))return '<label class="row switch tintRow">'+palettes[key]+'<input type="color" id="'+key+'"></label>'
    if(Object.hasOwn(menus,key))return '<label class="menuLine">'+names[key]+'<select id="'+key+'">'+choices(menus[key])+'</select></label>'
-   if(key==='bottomTint')return '<label class="row switch tintRow">Lower color<input type="color" id="bottomTint"></label>'
-   if(key==='bottom'||key==='finish')return '<label class="select mode"><select id="'+key+'" aria-label="'+(key==='bottom'?'Lower clothing':'Material')+'">'+choices(key==='bottom'?bottoms:finishes)+'</select><i data-i="down"></i></label>'
+   if(key==='finish')return '<label class="select mode"><select id="finish" aria-label="Material">'+choices(finishes)+'</select><i data-i="down"></i></label>'
    if(key==='censor')return '<label class="row switch">Censor anatomy<input id="censor" type="checkbox" checked></label>'
    if(key==='nippleTint'||key==='areolaTint')return '<label class="row switch tintRow">'+(key==='nippleTint'?'Nipple color':'Areola color')+'<input type="color" id="'+key+'"></label>'
    if(key==='pasties')return '<div class="patchRow"><label class="select mode"><select id="pasties" aria-label="Pasties"><option value="">No pasties</option>'+choices(decals)+'</select><i data-i="down"></i></label><input type="color" id="patchTint" title="Pastie color" aria-label="Pastie color"></div>'
@@ -98,36 +93,21 @@ export function ui(p,change,apply,phone,host={}){
  sections.forEach(([symbol,title,keys],i)=>{
    const details=document.createElement('details')
    details.dataset.section=title
-   details.open=i<2||title==='Tissue properties'
-   if(['Butt geometry','Butt tissue','Pelvis','Lower clothing'].includes(title))details.dataset.zone='lower'
-   if(['Tissue properties','Geometry','Anatomy','Clothing'].includes(title))details.dataset.zone='upper'
-   if(['Character','Face & hair','Scene & camera'].includes(title))details.dataset.zone='full'
+   details.open=title==='Motion'||title==='Tissue properties'
    if(symbol==='shirt')details.dataset.group='clothes'
    if(symbol==='hand')details.dataset.group='contact'
    const head='<summary><i data-i="'+symbol+'"></i>'+sectionNames[title]+'<i data-i="down"></i></summary>'
-   const visible=keys.includes('heelHeight')?4:3
-   details.innerHTML=head+(i<2?keys.slice(0,visible).map(field).join('')+'<details class="more"><summary>Advanced<i data-i="down"></i></summary>'+keys.slice(visible).map(field).join('')+'</details>':keys.map(field).join(''))
-   if(title==='Butt geometry')details.insertAdjacentHTML('beforeend','<div id="hipMassInfo"></div>')
+   const visible=4
+   details.innerHTML=head+(i===0?keys.slice(0,visible).map(field).join('')+'<details class="more"><summary>Advanced<i data-i="down"></i></summary>'+keys.slice(visible).map(field).join('')+'</details>':keys.map(field).join(''))
    settings.append(details)
-   details.ontoggle=()=>{if(i>1&&details.open&&details.matches(':focus-within'))details.scrollIntoView({block:'nearest',behavior:'smooth'})}
+   details.ontoggle=()=>{if(i>0&&details.open&&details.matches(':focus-within'))details.scrollIntoView({block:'nearest',behavior:'smooth'})}
  })
- // Keep the character tools above the open geometry groups.
- const character=$('stature').closest('details')
- const sizing=settings.querySelector('.sizing')
- sizing.before(character,$('jaw').closest('details'),$('locationSet').closest('details'))
- characterPanel(character,p,values=>{
-   if(!change('region'))return
-   apply({...p,...values})
-   sync()
-   notice('Character loaded')
- },notice)
  const modeRow=$('mode').closest('label')
  const motion=modeRow.closest('details')
  settings.prepend(motion)
  const quick=document.createElement('div')
  quick.className='setting'
  quick.id='feel'
- quick.dataset.zone='upper'
  quick.innerHTML=`<div><label for="softness">Softness</label><output id="softnessValue" for="softness"></output><button type="button" id="resetFeel" title="Reset softness to 50%" aria-label="Reset softness" data-i="reset"></button></div>
    <input id="softness" aria-label="Softness" type="range" min="0" max="${softnessMax}" step="${softnessStep}" value="50" title="Slider 0–1000%; click value to enter up to 10000%. Links elasticity, ligaments, damping, and support.">`
  const binding=document.createElement('section')
@@ -168,7 +148,6 @@ export function ui(p,change,apply,phone,host={}){
  const size=document.createElement('div')
  size.id='sizeControl'
  size.className='setting'
- size.dataset.zone='upper'
  const [sizeName,,minSize,maxSize]=ranges.breastSize
  size.innerHTML=`<div><label for="breastSize">${sizeName}</label><span class="sizeEdit"><input id="sizeInput" type="number" inputmode="numeric" step="1" min="${minSize}" max="${maxSize}" aria-label="Breast size percentage">%</span>
  <button type="button" id="resetSize" data-i="reset" title="Reset size to 100%" aria-label="Reset breast size"></button></div>
@@ -234,20 +213,27 @@ export function ui(p,change,apply,phone,host={}){
  }
  function syncGyroHud(state=phoneMode.getState()){
    const gyro=p.mode==='gyro'
-   const quickBtn=$('gyroQuick'),hud=$('gyroHud')
+   const quickBtn=$('gyroQuick'),dockBtn=$('dockGyro'),fab=$('gyroFab'),hud=$('gyroHud')
    const isOn=gyro&&(state.listening||state.pending)
-   if(quickBtn){
-     quickBtn.setAttribute('aria-pressed',String(isOn))
-     quickBtn.classList.toggle('selected',isOn)
-     quickBtn.dataset.status=isOn?state.status:''
+   for(const btn of [quickBtn,dockBtn])if(btn){
+     btn.setAttribute('aria-pressed',String(isOn))
+     btn.classList.toggle('selected',isOn)
+     btn.dataset.status=isOn?state.status:''
    }
+   if(fab)fab.hidden=gyro||peer
    if(hud){
      hud.hidden=!gyro||peer
      hud.dataset.status=state.status
-     $('gyroHudText').textContent=state.active?'Gyro · '+state.detail:
-       state.pending?'Allow motion sensors…':
-       state.listening?'Waiting for sensor…':
-       state.status==='error'?'Gyro unavailable':'Gyroscope ready'
+     $('gyroHudText').textContent=state.active?'Gyro':
+       state.pending?'Allow sensors…':
+       state.listening?'Waiting…':
+       state.status==='error'?'No sensor':'Gyro Shake'
+     if($('gyroMeter'))$('gyroMeter').hidden=!state.active
+     const boostBtn=$('gyroHudBoost')
+     if(boostBtn){
+       boostBtn.hidden=!state.active
+       boostBtn.textContent=(p.shakeGain/100).toFixed(p.shakeGain%100?1:0)+'×'
+     }
      const enableBtn=$('gyroHudEnable')
      enableBtn.hidden=state.listening||state.pending
      enableBtn.textContent=state.status==='error'?'Retry':'Enable'
@@ -255,11 +241,21 @@ export function ui(p,change,apply,phone,host={}){
    }
  }
  phoneMode.subscribe(syncGyroHud)
- if($('gyroQuick'))$('gyroQuick').onclick=()=>{
+ const toggleGyro=()=>{
    if(host.locked?.())return
    const state=phoneMode.getState()
    if(p.mode==='gyro'&&(state.listening||state.pending))exitGyro()
    else phoneMode.enable()
+ }
+ if($('gyroQuick'))$('gyroQuick').onclick=toggleGyro
+ if($('dockGyro'))$('dockGyro').onclick=toggleGyro
+ if($('gyroFab'))$('gyroFab').onclick=()=>{if(!host.locked?.())phoneMode.enable()}
+ if($('gyroHudBoost'))$('gyroHudBoost').onclick=()=>{
+   if(host.locked?.())return
+   const steps=[100,150,200,50]
+   const next=steps.find(v=>v>p.shakeGain)??steps[0]
+   setControl($('shakeGain'),next)
+   notice('Shake force '+next+'%')
  }
  if($('gyroHudEnable'))$('gyroHudEnable').onclick=()=>{if(!host.locked?.())phoneMode.enable()}
  if($('gyroHudCenter'))$('gyroHudCenter').onclick=()=>{phoneMode.recenter();notice('Gyroscope recentered')}
@@ -284,16 +280,14 @@ export function ui(p,change,apply,phone,host={}){
    $(id).setAttribute('aria-controls',key)
  }
  editNumber(softness,$('softnessValue'))
- const choiceLabels={...names,...palettes,bottomTint:'Lower color',nippleTint:'Nipple color',areolaTint:'Areola color',censor:'Censor anatomy'}
- for(const key of ['mode','binding','jointMode','bottom','garment','finish','pasties',...Object.keys(choiceLabels)]){
+ const choiceLabels={...names,nippleTint:'Nipple color',areolaTint:'Areola color',censor:'Censor anatomy'}
+ for(const key of ['mode','binding','jointMode','garment','finish','pasties',...Object.keys(choiceLabels)]){
    const label=$(key).closest('label')
    const wrapper=document.createElement('div')
    wrapper.className='paramChoice'
    label.before(wrapper)
    wrapper.append(label,addReset(key,choiceLabels[key]))
  }
- const shadowRow=$('shadows').closest('.paramChoice'),shadowHome=document.createComment('shadows')
- shadowRow.before(shadowHome)
  for(const key of ['patchTint','tint'])$(key).after(addReset(key,key==='tint'?'Garment color':'Pastie color'))
  const rate=$('rate')
  const rateReset=resetControl(rate,'Playback speed',()=>setControl(rate,parameterDefault(p,'rate')))
@@ -320,7 +314,6 @@ export function ui(p,change,apply,phone,host={}){
    })
    const section=settings.querySelector('[data-group="'+name+'"]')
    if(section)section.open=true
-   if(name==='clothes'&&p.region!=='breasts')$('bottom').closest('details').open=true
    settings.scrollTop=0
    if(name==='chart'&&chart.classList.contains('mini'))$('hideChart').click()
  }
@@ -336,54 +329,40 @@ export function ui(p,change,apply,phone,host={}){
      delete document.body.dataset.panel
    }
  }
- document.querySelectorAll('#dock button').forEach(btn=>btn.onclick=()=>panel(btn.dataset.panel===opened?'':btn.dataset.panel))
- const garmentControl=()=>(p.region==='butt'||(combined(p.region)&&!p.cloth&&p.bottom!=='none'))?$('bottom'):$('garment')
+ document.querySelectorAll('#dock button[data-panel]').forEach(btn=>btn.onclick=()=>panel(btn.dataset.panel===opened?'':btn.dataset.panel))
  $('wardrobe').onclick=()=>{
    $('showPanel').click()
-   const section=garmentControl().closest('details')
+   const section=$('garment').closest('details')
    section.open=true
    section.scrollIntoView({block:'nearest',behavior:'smooth'})
  }
  function sync(){
-   const lower=p.region!=='breasts',upper=p.region!=='butt'
-   const fullAofie=p.figure==='aofie'&&p.region==='full'
-   const canWearScene=!!outfits.aofie&&(usesVam(p)||fullAofie)
+   const canWearScene=!!outfits.aofie&&usesVam(p)
    if(p.cloth&&p.garment==='aofie'&&!canWearScene)wear(p,'sport')
-   const sceneSuit=fullAofie&&p.cloth&&p.garment==='aofie'
-   if(sceneSuit)p.bottom='briefs'
    syncSkin?.()
    if(syncMilk){
      syncMilk()
      const torsoOnly=isTorsoOnly(p.figure)
-     for(const id of ['figure','peerFigure'])for(const key of Object.keys(torsoFigures)){
-       const option=$(id).querySelector('option[value="'+key+'"]')
-       option.disabled=option.hidden=lower
-     }
-     if(lower&&isTorsoOnly($('peerFigure').value))$('peerFigure').value=referenceFigure(p.figure)
      $('binding').disabled=torsoOnly
      if($('compareNodes'))$('compareNodes').disabled=torsoOnly
      slider.closest('.setting').querySelector('label').textContent=torsoOnly?'Extra size':'Breast size'
    }
-   $('region').value=p.region
-   $('figureRow').hidden=lower&&p.region!=='full'
-   $('panelTitle').hidden=!$('figureRow').hidden
    $('figure').value=p.figure
-   const fitted=isCharacter(p.figure)&&!$('figureRow').hidden
+   const fitted=isCharacter(p.figure)
    const stock=isStock(p.figure)
    const badge=$('figureBadge'),pair=document.body.classList.contains('jointPair')
    const solver=globalThis.jigglePhysX&&usesVam(p)?(p.engine==='physx'?'PhysX':'Volume')+' · ':''
-   const labelName=$('figureRow').hidden?regions[p.region]:solver+figures[p.figure]
+   const labelName=solver+figures[p.figure]
    const weightPair=document.body.classList.contains('gravityPair')
    const scheme=weightPair?(peer?'Legacy gravity':p.mode==='supine'?'Supine spread':'Pose gravity'):jointModes[p.jointMode]
    badge.textContent=(peer?'B · ':'A · ')+(pair?scheme+' · ':'')+labelName
    if(pair)badge.dataset.scheme=weightPair&&peer?'classic':p.jointMode
    else delete badge.dataset.scheme
-   $('prevFigure').hidden=$('nextFigure').hidden=$('figureRow').hidden
    $('figureTools').hidden=peer||!fitted
    if(!$('stage').classList.contains('comparing')&&$('peerFigure').value===p.figure)$('peerFigure').value=referenceFigure(p.figure)
    $('figure').title=stock?'VaM · MeshedVR.PresetsPack.2 · '+figures[p.figure]:figures[p.figure]
    document.body.dataset.figure=fitted?'aofie':'lab'
-   binding.hidden=!fitted||lower
+   binding.hidden=!fitted
    $('binding').value=p.binding
    $('jointPanel').hidden=!usesVam(p)
    const original=!!p.BreastControl&&usesVam(p)
@@ -399,23 +378,16 @@ export function ui(p,change,apply,phone,host={}){
    $('grid').closest('.setting,.paramChoice').hidden=usesVam(p)
    $('wire').title=usesVam(p)?'Show VaM physics nodes':'Physics mesh'
    document.body.classList.toggle('canCompareNodes',!binding.hidden)
-   const matte=fitted&&(!p.cloth||stock||usesVam(p)||sceneSuit)
+   const matte=fitted&&(!p.cloth||stock||usesVam(p))
    $('finish').closest('.setting,.paramChoice').hidden=fitted&&!matte
-   const fixedSuit=fitted&&p.region==='full'
    const mapped=p.finish==='samSkin'
    $('garment').querySelector('option[value=""]').textContent=mapped?'Original skin · No top':fitted?'Unclothed · Matte':'No top'
    $('wardrobe').title=mapped?'Choose outer garment':matte&&!p.cloth?'Unclothed matte view — click to choose a garment':'Outfit'
-   $('wardrobe').disabled=fixedSuit&&stock
-   $('garment').closest('.setting,.paramChoice').hidden=fixedSuit&&stock
-   $('hairstyle').closest('.setting,.paramChoice').hidden=fixedSuit
-   $('jaw').closest('.setting,.paramChoice').hidden=fixedSuit
    for(const option of $('garment').options){
-     const hide=option.value==='aofie'?!canWearScene:fixedSuit&&option.value!==''&&option.value!=='sport'
-     if(option.value==='aofie')option.textContent=fullAofie?'Aofie · Scene Outfit':outfits.aofie.name
+     const hide=option.value==='aofie'&&!canWearScene
+     if(option.value==='aofie')option.textContent=outfits.aofie.name
      option.disabled=option.hidden=hide
    }
-   $('garment').querySelector('option[value="sport"]').textContent=fixedSuit?'Athletic Set':outfits.sport.name
-   for(const key of ['eyeColor','skinColor','hairColor'])$(key).closest('.setting,.paramChoice').hidden=fixedSuit&&matte
    const nativePatches=hasPasties&&usesVam(p)
    const patches=$('pasties')
    if(nativePatches!==(patches.dataset.source==='korisaki')){
@@ -424,48 +396,22 @@ export function ui(p,change,apply,phone,host={}){
        '<optgroup label="Korisaki · Pasties">'+choices(korisakiStyles)+'</optgroup>':choices(decals))
    }
    if(p.pasties&&isKorisaki(p.pasties)!==nativePatches){p.pasties='';p.peeled=0}
-   const hidePatches=fixedSuit||(matte&&!nativePatches)
+   const hidePatches=matte&&!nativePatches
    patches.closest('.patchRow').hidden=hidePatches
    $('patchSize').labels[0].textContent=nativePatches?'Pastie base size':'Pastie size'
-   $('hairColor').closest('label').firstChild.textContent=fixedSuit?'Cap color':'Hair color'
-   $('tint').setAttribute('aria-label',sceneSuit?'Top color':fixedSuit?'Suit color':'Custom color')
    for(const b of document.querySelectorAll('[data-tool]')){
-     b.disabled=(fixedSuit&&!['move','orbit'].includes(b.dataset.tool))||
-       (matte&&!p.cloth&&['fabric','slide','remove'].includes(b.dataset.tool)&&
-         !(nativePatches&&p.pasties&&b.dataset.tool==='remove'))
+     b.disabled=matte&&!p.cloth&&['fabric','slide','remove'].includes(b.dataset.tool)&&
+       !(nativePatches&&p.pasties&&b.dataset.tool==='remove')
      if(b.disabled&&b.classList.contains('selected'))document.querySelector('[data-tool="orbit"]').click()
    }
    $('censor').closest('.setting,.paramChoice').hidden=fitted
-   $('portraitOption').hidden=p.region!=='full'
-   document.body.dataset.region=p.region
-   $('trace').hidden=!combined(p.region)
-   $('bottom').value=p.bottom
-   $('bottomTint').value=p.bottomTint
    $('azimuth').labels[0].textContent=p.lightRig==='aofie'?'Rig azimuth':'Light direction'
-   const shadowAnchor=p.lightRig==='aofie'?$('lightRig').closest('.paramChoice'):shadowHome
-   if(shadowAnchor.nextSibling!==shadowRow)shadowAnchor.after(shadowRow)
+   $('shadows').closest('.paramChoice').hidden=p.lightRig!=='aofie'
    $('finish').value=p.finish
-   for(const key of [...Object.keys(menus),...Object.keys(palettes)])$(key).value=p[key]
-   $('focusDepth').closest('.setting,.paramChoice').hidden=!p.aperture
-   $('scattering').closest('.setting,.paramChoice').hidden=p.region!=='full'
-   $('hairMotion').closest('.setting,.paramChoice').hidden=fixedSuit||p.hairstyle==='bun'
-   settings.querySelector('.sizing').hidden=!upper
-   for(const d of settings.querySelectorAll('[data-zone]'))d.hidden=d.dataset.zone==='full'?p.region!=='full':d.dataset.zone==='upper'?!upper:!lower
-   if(original){
-     $('feel').hidden=true
-     $('mass').closest('details').hidden=true
-     $('gland').closest('details').hidden=true
-   }
-   const extended=combined(p.region)&&p.cloth&&[6,7,8].includes(outfits[p.garment]?.id)
-   if(lower){
-     const mass=side=>tissueMass(hipParameters(p),hipForm(p,side)).toFixed(2)
-     $('hipMassInfo').textContent='Mass  L '+mass(1)+' kg · R '+mass(-1)+' kg'
-   }
-   $('bottom').disabled=extended
-   $('bottom').closest('.setting,.paramChoice').hidden=extended||fixedSuit
-   for(const k of ['bottomTight','bottomFolds','bottomSupport','bottomSlip','bottomPull'])$(k).closest('.setting,.paramChoice').hidden=fixedSuit?matte||k!=='bottomSupport':!extended&&p.bottom==='none'
-   $('bottom').title=extended?'Controlled by dress or bodysuit':'Lower clothing'
-   $('bottomTint').closest('.setting,.paramChoice').hidden=!sceneSuit&&(matte||(!fixedSuit&&(extended||p.bottom==='none')))
+   for(const key of Object.keys(menus))$(key).value=p[key]
+   $('feel').hidden=original
+   $('mass').closest('details').hidden=original
+   $('gland').closest('details').hidden=original
    for(const [key,[,,min,max,step,unit]] of Object.entries(ranges)){
      const input=$(key),value=p[key]
      rangePosition(input,value,max)
@@ -487,36 +433,28 @@ export function ui(p,change,apply,phone,host={}){
      const {name,value}=morphControl(p.figure,p.breastSize)
      $('massInfo').textContent='VaM · '+name+'  '+value.toFixed(3)
    }else $('massInfo').textContent='Mass  L '+grams(1)+' g · R '+grams(-1)+' g'
-   $('garment').value=p.cloth?(fixedSuit&&!sceneSuit?'sport':p.garment):''
+   $('garment').value=p.cloth?p.garment:''
    $('tint').value=p.tint
-   $('palette').hidden=!p.cloth||(fixedSuit&&stock)
+   $('palette').hidden=!p.cloth
    $('pasties').value=p.pasties
-   refit.hidden=fixedSuit||(!p.cloth&&!p.pasties)
+   refit.hidden=!p.cloth&&!p.pasties
    $('censor').checked=p.censor
    for(const key of ['nippleTint','areolaTint'])$(key).value=p[key]
    for(const key of ['nippleDiameter','nippleHeight','areolaDiameter','nippleTint','areolaTint'])$(key).closest('.setting,.paramChoice').hidden=fitted||p.censor
    $('patchTint').value=p.patchTint
    $('patchSize').closest('.setting,.paramChoice').hidden=hidePatches||!p.pasties
-   const dressed=(upper&&p.cloth)||(lower&&p.bottom!=='none')
-   $('wardrobe').classList.toggle('selected',!!(dressed||(upper&&p.pasties)))
-   // Both panels share a solver. Keep its single control next to the active garment.
-   const garment=garmentControl().closest('.paramChoice'),solverRow=$('clothSolver').closest('.paramChoice')
-   if(garment.nextElementSibling!==solverRow)garment.after(solverRow)
-   solverRow.hidden=fixedSuit||!dressed
+   $('wardrobe').classList.toggle('selected',!!(p.cloth||p.pasties))
+   $('clothSolver').closest('.paramChoice').hidden=!p.cloth
    for(const b of document.querySelectorAll('[data-hex]'))b.classList.toggle('picked',b.dataset.hex===p.tint)
-   for(const k of ['support','compression','taut','folds','slipRate','pull'])$(k).closest('.setting,.paramChoice').hidden=!p.cloth||(fixedSuit&&!['support','compression'].includes(k))
+   for(const k of ['support','compression','taut','folds','slipRate','pull'])$(k).closest('.setting,.paramChoice').hidden=!p.cloth
    const clip=torsoClips[p.mode]
    const testing=p.mode==='gravityPose'
-   for(const option of $('mode').querySelectorAll('option[value=gravityPose],option[value=supine]')){
-     option.hidden=option.disabled=lower
-   }
    const canSpread=!original&&usesVam(p)&&p.jointMode==='joint'
    $('gravityControls').hidden=!testing&&!(p.mode==='supine'&&canSpread)
    $('poseAngle').closest('.setting').hidden=!testing
    $('gravitySpread').closest('.setting').hidden=!canSpread||(testing&&p.poseAngle>=0)
    $('compareGravity').hidden=original||peer||!usesVam(p)||p.jointMode!=='joint'||(!!$('compareView')&&!weightPair)
    document.body.classList.toggle('torsoClip',!!clip)
-   $('torsoOptions').hidden=$('torsoOptions').disabled=lower
    $('mode').value=p.mode
    period.hidden=!clip
    period.textContent=clip?(clip.duration/p.speed).toFixed(2)+' s':''
@@ -526,7 +464,7 @@ export function ui(p,change,apply,phone,host={}){
    period.title=p.mode==='milk'?'Single-person stroke test using the source scene two-segment timing and endpoint span':p.mode==='supine'?'Cycle duration and head-to-foot stroke distance':''
    $('heelHeight').closest('.setting,.paramChoice').hidden=p.mode!=='heels'
    const belt=p.mode==='treadmill'
-   for(const key of ['beltSpeed','incline'])$(key).closest('.setting,.paramChoice').hidden=!belt
+   $('beltSpeed').closest('.setting,.paramChoice').hidden=!belt
    $('freq').closest('.setting,.paramChoice').hidden=belt
    if(belt)$('freq').closest('.more').open=true
    const gyro=p.mode==='gyro'
@@ -550,7 +488,7 @@ export function ui(p,change,apply,phone,host={}){
  $('pasties').closest('.patchRow').after(refit)
  refit.onclick=()=>{change('refit');sync();notice('Garment & pasties refitted')}
  sync()
- $('figure').oninput=$('region').oninput=settings.oninput=e=>{
+ $('figure').oninput=settings.oninput=e=>{
    const key=e.target.id
    if(key==='peerFigure'||e.target.closest('[data-studio]'))return
    if(key==='softness'){
@@ -562,7 +500,6 @@ export function ui(p,change,apply,phone,host={}){
      const value=e.target.value
      if(change(key,value)){
        wear(p,value)
-       if(isCharacter(p.figure)&&p.region==='full')p.bottom=value==='aofie'?'briefs':value?'leggings':'none'
        if(!p.cloth&&isCharacter(p.figure)&&!isKorisaki(p.pasties)){p.pasties='';p.peeled=0}
      }
      sync()
@@ -575,31 +512,7 @@ export function ui(p,change,apply,phone,host={}){
    if(key==='lightRig'){
      for(const k of Object.keys(sceneLightDefaults))p[k]=parameterDefault(p,k)
    }
-   if(key==='figure'&&isCharacter(val)){
-     p.censor=true
-     if(p.region==='full'&&!p.cloth)p.bottom='none'
-   }
-   if(key==='region'){
-     if(val!=='breasts'&&(isTorsoMode(p.mode)||p.mode==='gravityPose')){
-       p.mode='heels';p.freq=initial.freq
-       if(p.bottom==='none'&&p.cloth)p.bottom='leggings'
-     }
-     if(val==='full'){
-       if(isCharacter(p.figure)){
-         p.censor=true
-         if(isStock(p.figure))p.cloth=false
-         if(!p.cloth)p.bottom='none'
-         else if(p.bottom==='none')p.bottom='leggings'
-       }else{
-         if(!p.cloth)wear(p,'sport')
-         if(p.bottom==='none')p.bottom='leggings'
-       }
-     }
-     settings.scrollTop=0
-     if(opened==='clothes')panel('clothes')
-   }
-   if(key==='muscle')p.fat=100-val
-   if(key==='fat')p.muscle=100-val
+   if(key==='figure'&&isCharacter(val))p.censor=true
    if(key==='mode'&&isTorsoMode(val)){
      // A clip can refit the sports top. Keep the chosen feel across clips.
      if(!usesVam(p)&&p.cloth&&p.garment!=='sport'){
@@ -704,12 +617,10 @@ export function ui(p,change,apply,phone,host={}){
    if(outfits.aofie){
      const scene={...aofieStart,mode:'rest',hz:60,lightRig:'aofie',...sceneLightDefaults}
      wear(scene,'aofie')
-     add('Aofie V2 · Scene Outfit',{...scene,region:'full',bottom:'briefs',locationSet:'neutral'},'Outfits')
      add('Aofie V2 · Loose Crop Top',{...scene,mode:'takeoff'},'Outfits')
    }
    add('Aofie V2 · Sports Bra',aofieStart,'Outfits')
    add('Aofie V2 · Matte',studyStart,'Figures')
-   add('Aofie V2 · Studio',{...aofieStart,region:'full',mode:'walk',bottom:'leggings',locationSet:'neutral'},'Figures')
    if(milkEdition){
      for(const key of ['luna','redux','sam'])add(torsoFigures[key]+' · Light Support',liftStudy(key),'Figures')
      const dress={...milkStudy,mode:'takeoff',clothSolver:'nedo'}
@@ -807,18 +718,15 @@ export function plot(samples,now){
  const ctx=canvas.getContext('2d'),m=$('metric').selectedIndex
  ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,w,h)
  $('units').textContent=['mm','cm/s','m/s²'][m]
- const zone=combined($('region').value)?$('trace').value:$('region').value
- const keys=zone==='both'?['data','hip']:zone==='butt'?['hip']:['data']
- const series=samples.filter(a=>a.t>=now-4&&a.t<=now+.00001&&keys.every(key=>a[key]?.[m]?.length===2))
+ const series=samples.filter(a=>a.t>=now-4&&a.t<=now+.00001&&a.data?.[m]?.length===2)
  let peak=0
- const ranges=keys.map(key=>[1,0].map(side=>{
+ $('span').textContent=[1,0].map(side=>{
    if(!series.length)return '—'
-   const values=series.map(s=>s[key][m][side][axis])
+   const values=series.map(s=>s.data[m][side][axis])
    const min=Math.min(...values),max=Math.max(...values)
    peak=Math.max(peak,Math.abs(min),Math.abs(max))
    return (max-min).toFixed(1)
- }).join(' / '))
- $('span').textContent=ranges.join(' · ')
+ }).join(' / ')
  const limit=Math.ceil(Math.max(peak,5)/5)*5
  ctx.font='10px Manrope';ctx.fillStyle='#92a1b4';ctx.textBaseline='middle'
  for(let i=-1;i<=1;i++){
@@ -827,10 +735,9 @@ export function plot(samples,now){
    ctx.beginPath();ctx.moveTo(26,y);ctx.lineTo(w,y);ctx.strokeStyle=i?'#ffffff16':'#ffffff32';ctx.setLineDash([3,3]);ctx.stroke()
  }
  ctx.setLineDash([])
- for(const key of keys)for(let i=0;i<2;i++){
-   ctx.setLineDash(key==='hip'&&keys.length===2?[4,3]:[])
+ for(let i=0;i<2;i++){
    ctx.beginPath();ctx.lineWidth=1.65;ctx.strokeStyle=i?'#b394ff':'#55e5c7'
-   for(const s of series)ctx.lineTo(w-(now-s.t)/4*(w-27),h/2-s[key][m][1-i][axis]/limit*(h/2-7))
+   for(const s of series)ctx.lineTo(w-(now-s.t)/4*(w-27),h/2-s.data[m][1-i][axis]/limit*(h/2-7))
    ctx.stroke()
  }
 }

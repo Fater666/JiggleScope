@@ -11,31 +11,22 @@ const {wear,outfit}=await import('../src/wardrobe.js')
 const {aofieStart}=await import('../src/settings.js')
 const {configurationLink,readConfiguration}=await import('../src/share.js')
 
-local('scene and garment overrides reach three different cloth material slots',async()=>{
+local('scene and garment overrides reach the top cloth material slot',async()=>{
   const {outfitMaterials}=await import('../src/aofieOutfit.js')
-  const [top,panel,trim]=[...outfitMaterials('top'),...outfitMaterials('bottom')]
-  for(const m of [top,panel,trim]){
-    assert.ok(m.isShaderMaterial&&m.lights&&m.vertexShader.includes('skinning_vertex'))
-    assert.equal(m.side,T.DoubleSide)
-    assert.equal(m.uniforms.glossPower.value,2)
-    assert.deepEqual(m.uniforms.specST.value.toArray(),[1,1,0,0])
-    assert.equal(m.uniforms.dye.value,m.color)
-  }
-  const t=top.uniforms,p=panel.uniforms,b=trim.uniforms
+  const [top]=outfitMaterials('top')
+  assert.ok(top.isShaderMaterial&&top.lights&&top.vertexShader.includes('skinning_vertex'))
+  assert.equal(top.side,T.DoubleSide)
+  assert.equal(top.uniforms.glossPower.value,2)
+  assert.deepEqual(top.uniforms.specST.value.toArray(),[1,1,0,0])
+  assert.equal(top.uniforms.dye.value,top.color)
+  const t=top.uniforms
   assert.equal(t.diffuseOffset.value,1)
   assert.equal(t.diffuseBump.value,.2149924)
   assert.equal(t.specBump.value,.2234674)
   assert.equal(t.fresnel.value,.7014921)
   assert.equal(t.iblFilter.value,.7)
   assert.deepEqual(t.subColor.value.toArray(),[1,1,1])
-  assert.deepEqual([p.diffuseBump.value,p.specBump.value,b.diffuseBump.value,b.specBump.value],[.8,1,1,2])
-  assert.deepEqual(p.bumpST.value.toArray(),[1,1,0,0])
-  assert.deepEqual(b.bumpST.value.toArray(),[2,2,0,0])
-  assert.equal(b.specIntensity.value,2)
-  assert.ok(Math.abs(b.specColor.value.r-.055288)<.00001)
-  assert.equal(b.fresnel.value,.3)
-  assert.equal(b.iblFilter.value,0)
-  for(const m of [top,panel,trim])m.dispose()
+  top.dispose()
 })
 
 function checkFrame(geo){
@@ -51,64 +42,14 @@ function checkFrame(geo){
   }
 }
 
-local('Aofie scene colors and full-body preset survive link round trip',()=>{
-  const p={...aofieStart,region:'full',mode:'rest',bottom:'briefs'}
+local('Aofie crop top preset survives link round trip',()=>{
+  const p={...aofieStart,mode:'rest'}
   wear(p,'aofie')
   assert.equal(p.tint,'#ffffff')
-  assert.equal(p.bottomTint,'#a1bf7a')
   const restored=readConfiguration(new URL(configurationLink(p,'file:///study.html')).hash)
   assert.equal(restored.garment,'aofie')
-  assert.equal(restored.bottomTint,p.bottomTint)
-  assert.equal(restored.bottom,'briefs')
+  assert.equal(restored.tint,p.tint)
   assert.equal(outfit(restored).id,11)
-})
-
-local('two VaM meshes follow the full rig, hide together and reuse their geometry',async()=>{
-  const {createAofieFull}=await import('../src/aofieFull.js')
-  const {proportions}=await import('../src/appearance.js')
-  const {skeleton}=await import('../src/skeleton.js')
-  const {newHipDrive}=await import('../src/hips.js')
-  const model=createAofieFull()
-  const p={...aofieStart,region:'full',mode:'walk',bottom:'briefs'}
-  wear(p,'aofie')
-  const spine=new Float32Array(6),pelvis=new T.Matrix4()
-  const rig=skeleton(p,0,spine,pelvis,newHipDrive(),null)
-  const marker=new T.Vector3(),b={baseline:marker.clone(),marker:()=>marker.clone()}
-  function update(fine=false){
-    model.update(p,spine,0,0,null,proportions(p),new Float32Array(21),rig,pelvis,[b,b],[b,b],fine)
-  }
-  update()
-  const [body,top,briefs]=model.group.children
-  const old=[]
-  for(const [part,uid,vertices,faces] of [[top,'xxxa:LooseCropTop',2571,4814],[briefs,'maru01:panty014',2710,4672]]){
-    assert.equal(part.name,uid)
-    assert.equal(part.skeleton,body.skeleton)
-    const {index,attributes:{position,uv,skinWeight}}=part.geometry
-    assert.equal(position.count,vertices)
-    assert.equal(uv.count,vertices)
-    assert.equal(index.count,faces*3)
-    assert.ok(index.array.every(i=>i<vertices))
-    for(let i=0;i<vertices;i++)assert.ok(Math.abs(new T.Vector4().fromBufferAttribute(skinWeight,i).manhattanLength()-1)<1e-5)
-    old.push(position.array.slice())
-  }
-  assert.equal(briefs.material.length,2)
-  marker.set(.3,1,.7)
-  update(true)
-  for(const [i,part] of [top,briefs].entries()){
-    checkFrame(part.geometry)
-    const points=part.geometry.attributes.position.array
-    assert.ok(points.every(Number.isFinite))
-    assert.ok(points.some((x,j)=>Math.abs(x-old[i][j])>.1))
-  }
-  wear(p,'')
-  update()
-  assert.ok(!top.visible&&!briefs.visible)
-  wear(p,'aofie')
-  update()
-  assert.ok(top.visible&&briefs.visible)
-  assert.equal(model.group.children.length,3)
-  model.dispose()
-  assert.equal(model.group.children.length,0)
 })
 
 local('VaM top keeps its seams closed on moving native surfaces without rewriting the source',async()=>{

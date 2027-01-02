@@ -3,9 +3,8 @@ import assert from 'node:assert/strict'
 import {Object3D,Quaternion,Vector3} from 'three'
 import {torsoModes,localStart} from '../src/settings.js'
 import {configurationLink,readConfiguration} from '../src/share.js'
-import {TorsoFrame} from '../src/motion.js'
+import {TorsoFrame,positionRig} from '../src/motion.js'
 import {Tissue} from '../src/physics.js'
-import {positionRig} from '../src/hips.js'
 import {torsoClips,sampleTorso,TorsoPlayer} from '../src/torsoClips.js'
 
 const tracks={sample:[60,120,2,11.05124],takeoff:[246,120,1,36.08831],
@@ -37,7 +36,7 @@ test('horizontal poses align the anterior normal with gravity throughout the loo
   const root=new Object3D()
   for(const mode of ['sample','v121'])for(let i=0;i<240;i++){
     const pose=sampleTorso(mode,i/120,zeros())
-    positionRig(root,null,pose,turn,localStart)
+    positionRig(root,pose,turn)
     const normal=new Vector3(0,0,1).applyQuaternion(root.quaternion)
     near(normal.distanceTo(new Vector3(0,-1,0)),0,1e-7)
     const {drive}=new TorsoFrame().sample(root.matrix,1/120,localStart)
@@ -68,7 +67,7 @@ test('real torso inertia drives JiggleLab tissue with support after all six tran
       const n=Math.ceil(torsoClips[mode].duration*hz/speed)
       for(let i=-hz;i<n*3;i++){
         player.advance(p,manual,dt,pose)
-        positionRig(root,null,pose,turn,p)
+        positionRig(root,pose,turn)
         const inertia=frame.sample(root.matrix,dt,p)
         body.step(dt,p,inertia.drive,[],inertia)
         assert.ok(body.x.every(Number.isFinite)&&body.vel.every(Number.isFinite))

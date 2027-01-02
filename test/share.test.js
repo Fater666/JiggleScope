@@ -25,13 +25,12 @@ test('cloth solver links preserve the wardrobe and reject runtime status names',
   assert.equal(milkStudy.clothSolver,'nedo')
   assert.equal(readConfiguration('#jl=1&cloth=true').clothSolver,'nedo')
   for(const clothSolver of ['classic','nedo']){
-    for(const p of [milkStudy,{...milkStudy,cloth:true,garment:'satin'},{...initial,region:'butt',bottom:'skirt'}]){
+    for(const p of [milkStudy,{...milkStudy,cloth:true,garment:'satin'}]){
       const hash=new URL(configurationLink({...p,clothSolver},base)).hash
       const restored=readConfiguration(hash)
       assert.equal(restored.clothSolver,clothSolver)
       assert.equal(restored.cloth,p.cloth)
       assert.equal(restored.garment,p.garment)
-      assert.equal(restored.bottom,p.bottom)
     }
   }
   for(const invalid of ['loading','fallback','interaction','constructor','']){
@@ -41,14 +40,14 @@ test('cloth solver links preserve the wardrobe and reject runtime status names',
 test('invalid or incompatible links cannot change the simulator',()=>{
   assert.equal(readConfiguration('#section'),undefined)
   for(const field of ['heelHeight=15.5','heelHeight=0.25','grid=9','grid=NaN','hz=900','mode=unknown','mode=toString','fit=7',
-    'peeled=2','censor=false','constructor=x','__proto__=x','tint=bad','freq=1&freq=2']){
+    'peeled=2','censor=false','constructor=x','__proto__=x','tint=bad','freq=1&freq=2','region=butt','region=both','region=full']){
     assert.equal(readConfiguration('#jl=1&'+field),null,field)
   }
   assert.equal(readConfiguration('#jl=2'),null)
 })
 
 test('legacy links keep flat walking while new heels links name the gait',()=>{
-  assert.equal(readConfiguration('#jl=1&region=butt').mode,'walk')
+  assert.equal(readConfiguration('#jl=1&region=breasts').mode,'walk')
   const url=new URL(configurationLink(initial,base))
   assert.match(url.hash,/mode=heels/)
   assert.equal(readConfiguration(url.hash).mode,'heels')

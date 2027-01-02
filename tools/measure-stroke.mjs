@@ -3,8 +3,7 @@
 // World-up is the same relative displacement projected onto world Y.
 import {Object3D,Quaternion} from 'three'
 import {TorsoPlayer,torsoClips} from '../src/torsoClips.js'
-import {TorsoFrame,advancePose} from '../src/motion.js'
-import {positionRig} from '../src/hips.js'
+import {TorsoFrame,advancePose,positionRig} from '../src/motion.js'
 import {supineStudy,nativeProfile} from '../src/settings.js'
 import {nativeTorso} from '../src/nativeTorso.js'
 import {VamTissue} from '../src/vamTissue.js'
@@ -20,7 +19,7 @@ export function measureStroke(p,cycles=5){
   const rig=new Object3D(),player=new TorsoPlayer(),frame=new TorsoFrame()
   const pose=new Float64Array(6),v=pose.slice(),manual=pose.slice(),transition={}
   const orient=()=>{
-    positionRig(rig,null,pose,turn,p)
+    positionRig(rig,pose,turn)
     return frame.sample(rig.matrix,dt,p)
   }
   const settle=(bodies,seconds)=>{

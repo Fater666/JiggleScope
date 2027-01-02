@@ -35,5 +35,5 @@ Upper-body soft tissue can switch live between two independent solvers or run bo
 - **Neural Solver (`src/nedoCloth.js`, `src/nedoMesh.js`)**
   - Integrates `nedo-web-sim` 0.7.0 with the embedded `nedo-2026-12-05` deformable checkpoint (113,574 parameters) to asynchronously solve cloth triangle stretch, bending, and gravity on WebGPU.
   - JiggleScope converts centimeter coordinates to meters, tracks the moving torso with fixed pins and springs, and layers seam constraints, skin anti-penetration collision, and interactive cloth dragging on top.
-- **Classic Cloth Fallback (`src/drape.js`, `src/nativeCloth.js`, `src/lowerCloth.js`)**
+- **Classic Cloth Fallback (`src/drape.js`, `src/nativeCloth.js`)**
   - Seamlessly falls back to the CPU/WASM classic cloth solver on initial frames, on devices without WebGPU, during unfastening/removal gestures, or during recorded replays.

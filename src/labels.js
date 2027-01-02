@@ -1,9 +1,8 @@
 // Keep the section keys used by the layout separate from displayed names.
 export const sectionNames={
-  Motion:'Motion','Butt geometry':'Butt Geometry',Character:'Body','Face & hair':'Face & Hair',
-  'Scene & camera':'Scene & Camera','Studio lighting':'Lighting','Butt tissue':'Butt Tissue',
-  Pelvis:'Pelvis','Tissue properties':'Chest Tissue',Geometry:'Contour & Position',Anatomy:'Tissue & Appearance',
-  Clothing:'Clothing','Lower clothing':'Lower Clothing',Environment:'Environment',Contact:'Contact',Simulation:'Simulation'
+  Motion:'Motion','Studio lighting':'Lighting',
+  'Tissue properties':'Chest Tissue',Geometry:'Contour & Position',Anatomy:'Tissue & Appearance',
+  Clothing:'Clothing',Environment:'Environment',Contact:'Contact',Simulation:'Simulation'
 }
 export const parameterTips={
   gravityPull:'Adjusts sustained forward pull toward the chest. Applies only to the new joint mode without altering global gravity or motion speed.',
@@ -35,8 +34,8 @@ export const parameterTips={
   pressure:'Controls the force of the press tool. Higher values indent deeper.',
   grip:'Controls how tightly tissue follows the pointer during grabs.',
   speed:'Changing motion cadence alters inertia. Use the playback speed menu at the bottom for slow motion.',
-  tiltGain:'How strongly tilting your phone rotates the body and shifts gravity. Set to 0% to keep the torso upright while shaking.',
-  shakeGain:'How strongly shaking your phone drives soft-tissue and cloth bounce.',
+  tiltGain:'Tilts the gravity pull on soft tissue and cloth as you tilt your phone, without rotating the body.',
+  shakeGain:'Scales the shake and wrist-flick force applied directly to soft tissue and cloth.',
   hz:'Physics solver substeps computed per second.',
   grid:'Higher resolution adds more physics nodes at increased compute cost.'
 }

@@ -8,8 +8,7 @@ import {measureStroke} from '../tools/measure-stroke.mjs'
 import {VamTissue} from '../src/vamTissue.js'
 import {nativeTorso} from '../src/nativeTorso.js'
 import {stepBreasts} from '../src/breastContact.js'
-import {positionRig} from '../src/hips.js'
-import {TorsoFrame} from '../src/motion.js'
+import {TorsoFrame,positionRig} from '../src/motion.js'
 import {TorsoPlayer} from '../src/torsoClips.js'
 import {prepareVamSurface} from '../src/vamBinding.js'
 import {createSculpture} from '../src/sculpt.js'
@@ -103,7 +102,7 @@ test('rising shoulder follows its connected anchors and replays without extra mo
   const model=createSculpture(pair,prepareVamSurface(ref,pair,p))
   const player=new TorsoPlayer(),rig=new Object3D(),turn=new Quaternion(),frame=new TorsoFrame()
   const manual=new Float64Array(6),pose=manual.slice()
-  const orient=()=>{positionRig(rig,null,pose,turn,p);return frame.sample(rig.matrix,dt,p)}
+  const orient=()=>{positionRig(rig,pose,turn);return frame.sample(rig.matrix,dt,p)}
   player.start(p,manual,pose,false)
   for(let i=-2;i<=0;i++){player.read(p.mode,i*dt,pose);orient()}
   const hold=new TorsoFrame().sample(rig.matrix,dt,p)
