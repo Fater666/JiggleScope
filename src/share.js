@@ -2,6 +2,7 @@ import {menus} from './appearance.js'
 import {initial,modes,torsoModes,isTorsoMode,ranges,finishes,figures,nodeModes,jointModes,clothSolvers,entryMax} from './settings.js'
 import {softnessLimit,softnessStep} from './softness.js'
 import {outfits} from './wardrobe.js'
+import {stockingStyles} from './stocking.js'
 import {decals} from './patterns.js'
 import {hasPasties,korisakiStyles} from './pastieStyles.js'
 import {hsDefaults} from './hsSkin.js'
@@ -18,7 +19,7 @@ const defaults={...initial,mode:'walk',fit:0,peeled:0}
 export {samMapDefaults}
 const samIntegerRanges={samOil:[0,samOilMax],samVeins:[0,samVeinMax],samVeinStyle:[1,samVeinStyles]}
 const colors=['tint','patchTint','nippleTint','areolaTint']
-const choices={...menus,binding:nodeModes,jointMode:jointModes,clothSolver:clothSolvers,figure:milk?{...figures,...torsoFigures}:figures,finish:milk?{...finishes,hs:'Skin · HS SSS'}:finishes,mode:{...modes,...torsoModes,...(milk?{milk:'Matched Stroke',frontPress:'Front Press'}:{})},garment:outfits,pasties:hasPasties?{...decals,...korisakiStyles}:decals}
+const choices={...menus,binding:nodeModes,jointMode:jointModes,clothSolver:clothSolvers,stockingStyle:stockingStyles,figure:milk?{...figures,...torsoFigures}:figures,finish:milk?{...finishes,hs:'Skin · HS SSS'}:finishes,mode:{...modes,...torsoModes,...(milk?{milk:'Matched Stroke',frontPress:'Front Press'}:{})},garment:outfits,pasties:hasPasties?{...decals,...korisakiStyles}:decals}
 
 export function configurationLink(p,base){
   const url=new URL(base)
@@ -114,6 +115,7 @@ export function readConfiguration(hash){
     }else if(Object.hasOwn(choices,key)&&Object.hasOwn(choices[key],value))result[key]=value
     else if(colors.includes(key)&&/^#[0-9a-f]{6}$/i.test(value))result[key]=value
     else if(key==='cloth'&&['true','false'].includes(value))result.cloth=value==='true'
+    else if(key==='stockingTear'&&['true','false'].includes(value))result.stockingTear=value==='true'
     else if(key==='fit'&&/^[0-7]$/.test(value))result.fit=Number(value)
     else if(key==='peeled'&&/^[0-2]$/.test(value))result.peeled=Number(value)
     else return null

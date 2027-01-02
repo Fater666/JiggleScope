@@ -166,7 +166,7 @@ function snapshot(){
    physicalSurface:storeSurface(state.bodies[0]),
    bodies:state.bodies.map(b=>({x:Float32Array.from(b.x),force:b.force,slide:b.motion?b.slide.slice():undefined,flatten:b.flatten})),sample:samples.at(-1),
    fit:p.fit,peeled:p.peeled,action:controller.pull?.action?{...controller.pull.action}:null,
-   cloth:p.cloth,clothSolver:p.clothSolver,garment:p.garment,tint:p.tint,pasties:p.pasties,patchSize:p.patchSize,patchTint:p.patchTint,
+   cloth:p.cloth,clothSolver:p.clothSolver,garment:p.garment,tint:p.tint,stockingStyle:p.stockingStyle,stockingDenier:p.stockingDenier,stockingElastic:p.stockingElastic,stockingTear:p.stockingTear,pasties:p.pasties,patchSize:p.patchSize,patchTint:p.patchTint,
    censor:p.censor,nippleDiameter:p.nippleDiameter,nippleHeight:p.nippleHeight,areolaDiameter:p.areolaDiameter,nippleTint:p.nippleTint,areolaTint:p.areolaTint,
    taut:p.taut,folds:p.folds,elastic:p.elastic,mode:p.mode,freq:p.freq,speed:p.speed,amplitude:p.amplitude,poseAngle:p.poseAngle}
 }
@@ -352,7 +352,7 @@ function change(key,val){
    // state, phase, pose and contacts when the garment is switched.
    if(!usesVam(p))changed=performance.now()
  }
- if(key==='garment'||key==='refit')p.fit=0
+ if(key==='garment'||key==='refit'){p.fit=0;scene.clothing.repair()}
  if(key==='pasties'||key==='refit')p.peeled=0
  if(['breastSize','samShape','samFat','samImprint','sag','fullness','size','asym','height','depth','spacing','roundness','grid'].includes(key)){
    if(recording){notice('Finish recording before changing the mesh');return false}
@@ -373,7 +373,7 @@ const panels=ui(p,change,values=>{
  people?.remember(p)
  Object.assign(p,{fit:0,peeled:0},prepare(values))
  rebuild()
-},phone,{play:()=>pause(false),locked:()=>recording||state.replay})
+},phone,{play:()=>pause(false),locked:()=>recording||state.replay,repair:()=>scene.clothing.repair(),undoTear:()=>scene.clothing.undoTear(),hasUndoTear:()=>scene.clothing.hasUndoTear,tearCount:()=>scene.clothing.tearCount})
 if(people)panels.onSync(()=>people.sync(p))
 for(const id of ['onePush','twoPush'])$(id).onclick=()=>{
  if(linked||state.replay)return

@@ -25,6 +25,7 @@ JiggleScope uses a **dual-license structure**:
 | NVIDIA PhysX 5.12 | BSD-3-Clause | https://github.com/NVIDIA-Omniverse/PhysX ([LICENSE-PHYSX.txt](tools/physx/LICENSE-PHYSX.txt)) |
 | esbuild | MIT | https://esbuild.github.io/ |
 | AssemblyScript | Apache-2.0 | https://www.assemblyscript.org/ |
+| filament-lab (stocking optical shader, procedural fishnet/lace textiles & tear/ladder engine adapted in `src/stocking.js`) | MIT | https://github.com/guishiw/filament-lab |
 
 > **NeDO Web Sim modification notice (Apache-2.0):** `build.mjs` replaces `nedo-web-sim`'s runtime file/network loader with a bundled loader for the `nedo-2026-12-05.fp32.nedw` deformable checkpoint so the standalone HTML runs completely offline.
 

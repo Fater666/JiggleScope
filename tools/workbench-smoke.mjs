@@ -67,7 +67,7 @@ try{
    return dims[2]
  }
  await page.goto(sam)
- await ready('aofie','sport')
+ await ready('aofie','stocking')
  assert.equal(await el('figure').inputValue(),'aofie')
  assert.equal(await el('BreastControl-mass').inputValue(),'0.6564909')
  assert.equal(await el('BreastControl-spring').inputValue(),'19.20954')

@@ -10,6 +10,7 @@ const bin=(x,size=pitch)=>Math.floor(x/size+32)
 export class SkinContact {
   constructor(source,apex){
     this.source=source
+    this.apex=apex
     this.lower=!apex
     // The lower mesh extends to the ankles. Cover it with the same number
     // of bins, including the back swing and deep hip flexion.

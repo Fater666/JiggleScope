@@ -297,6 +297,14 @@ export function controls(studio,canvas,p,state,notice){
      }
    }
    if(isCloth(tool)&&target?.grip){
+     if(target.grip.torn){
+       for(const [id,entry] of pointers)if(entry.grip===target.grip)pointers.delete(id)
+       for(let i=latched.length-1;i>=0;i--)if(latched[i].grip===target.grip)latched.splice(i,1)
+       hover=null;marker.visible=false;showHand(null)
+       document.dispatchEvent(new CustomEvent('jiggle-stocking-tear'))
+       notice('Stocking torn — pull to rip further or click Repair Stocking')
+       return list
+     }
      marker.visible=false
      const a=target,side=a.side||1
      a.closure=Math.min(1,a.closure+8*dt)

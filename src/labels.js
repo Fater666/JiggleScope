@@ -31,6 +31,8 @@ export const parameterTips={
   volume:'Higher values preserve original volume more strongly under local compression.',
   skin:'Higher values make the outer surface stiffer against stretching.',
   support:'How strongly the garment restricts motion. Lower values allow more movement.',
+  stockingDenier:'Nylon yarn density from 8D ultra-sheer to 60D opaque velvet. Lower denier shows more skin and pasties underneath.',
+  stockingElastic:'Controls stocking stretch resilience, recoil snap speed, and tear resistance (20% rips easily, 95% stretches far).',
   pressure:'Controls the force of the press tool. Higher values indent deeper.',
   grip:'Controls how tightly tissue follows the pointer during grabs.',
   speed:'Changing motion cadence alters inertia. Use the playback speed menu at the bottom for slow motion.',

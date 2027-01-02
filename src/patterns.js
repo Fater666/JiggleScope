@@ -35,6 +35,12 @@ export function neckline(id,hem,apex,opening){
     if(id===6)return min(arm,max(mix(10,a.y-2.2+1.43*x,front)-y,x-9.65),y+14.6)
     if(id===7)return min(arm,max(neck+.8-y,x-8.4),y+14.6)
     if(id===8)return min(arm,(opening?28.2:26)-y,y+30.7)
+    if(id===12){
+      const frontNeck=smooth(z,-5,1)
+      const frontDip=opening?max(a.y+8.6,16.4):max(a.y+7.2,15.4)
+      const scoop=mix(18.6,frontDip,frontNeck)+.052*x*x
+      return min(arm,max(scoop-y,x-7.8),(opening?28.2:26)-y,y+(opening?11.38:14.6))
+    }
     const top=mix(a.y+.6-y,3.85-.045*u*u-dy,front)
     return min(arm,top,y-(id===9?hem-3:-17+.27*x))
   }
@@ -142,7 +148,7 @@ export function cutSurface(source,field,spacing=0){
 // displacements drive the unsupported fabric between them. Lower panels
 // descend towards the waistband instead of tracing the inframammary fold.
 export function tailor(layer,item,apex,hem){
-  const stretch=[0,.96,.08,.12,0,0,.76,.91,.63,.42,.53][item.id]
+  const stretch=[0,.96,.08,.12,0,0,.76,.91,.63,.42,.53,0,.58][item.id]
   if(!stretch)return
   const {base,normal,geo,follow}=layer,rest=geo.attributes.original.array
   const edge=geo.attributes.edge.array,near=[0,0],best=[Infinity,Infinity]

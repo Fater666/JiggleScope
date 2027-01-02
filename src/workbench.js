@@ -21,7 +21,7 @@ const angles=[joint+'targetRotationX',joint+'targetRotationY']
 const response=[joint+'spring',joint+'damper']
 const common=[
   ['Motion',['speed','amplitude','freq','sway','tiltGain','shakeGain']],
-  ['Body & Outfit',['breastSize','support','peerSupport','compression','taut','folds','sag','fullness','depth','spacing','roundness','height','asym','samShape','samFat']],
+  ['Body & Outfit',['breastSize','support','peerSupport','compression','taut','folds','stockingDenier','stockingElastic','sag','fullness','depth','spacing','roundness','height','asym','samShape','samFat']],
   ['Physics Response',[...response,...angles,joint+'mass',joint+'positionSpringZ',joint+'positionDamperZ','gravity','keyLight','fillLight']]
 ]
 const defaultPins=['speed','amplitude','breastSize','support',...response]

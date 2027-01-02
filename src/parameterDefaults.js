@@ -12,7 +12,8 @@ export function parameterDefault(p,key){
     if(key==='hz')return 60
     if(p.figure==='aofie'&&globalThis.jiggleMaps&&globalThis.document?.body?.classList.contains('bench')){
       if(key==='mode')return 'walk'
-      if(key==='garment')return 'sport'
+      if(key==='garment')return 'stocking'
+      if(key==='pasties'&&globalThis.jiggleMaps.pasties)return 'kBlackHeart'
     }
     if((p.figure==='luna'||p.figure==='redux')&&key==='mode')return 'rest'
     if((p.figure==='luna'||p.figure==='redux')&&key==='garment')return 'sport'

@@ -2,11 +2,18 @@ import {editNumber,rangePosition} from './parameterDefaults.js'
 import {hsDefaults} from './hsSkin.js'
 import {milkStudy,liftStudy,usesVam} from './settings.js'
 import {samMapDefaults,samOilMax,samVeinMax,samVeinStyles} from './samShader.js'
+import {wear} from './wardrobe.js'
 
 export function physxStart(){
   if(globalThis.document?.documentElement.hasAttribute('data-luna'))return liftStudy('luna')
   if(globalThis.document?.documentElement.hasAttribute('data-milk')&&!new URLSearchParams(location.search).has('classic')){
-    return {...liftStudy('aofie'),mode:'walk',engine:'lab',tint:'#686bd4',support:80,finish:globalThis.jiggleMaps?'samSkin':'hs'}
+    const profile={...liftStudy('aofie'),mode:'walk',engine:'lab',finish:globalThis.jiggleMaps?'samSkin':'hs'}
+    wear(profile,'stocking')
+    if(globalThis.jiggleMaps?.pasties){
+      profile.pasties='kBlackHeart'
+      profile.patchTint='#202020'
+    }
+    return profile
   }
   return {...milkStudy,mode:'frontPress',...(globalThis.jiggleMaps?{finish:'samSkin'}:{})}
 }

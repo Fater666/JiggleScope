@@ -10,12 +10,14 @@ test('The main workbench starts with Aofie physics while Luna and classic keep t
   const flags=new Set(['data-milk'])
   globalThis.document={documentElement:{hasAttribute:key=>flags.has(key)}}
   globalThis.location={search:''}
-  globalThis.jiggleMaps={}
+  globalThis.jiggleMaps={pasties:{}}
   const main=physxStart()
   assert.equal(main.figure,'aofie')
   assert.equal(main.mode,'walk')
-  assert.equal(main.garment,'sport')
+  assert.equal(main.garment,'stocking')
   assert.equal(main.cloth,true)
+  assert.equal(main.pasties,'kBlackHeart')
+  assert.equal(main.patchTint,'#202020')
   assert.equal(main.milkLock,false)
   assert.equal(main.engine,'lab')
   assert.deepEqual(main.BreastControl,personDefaults('aofie').BreastControl)

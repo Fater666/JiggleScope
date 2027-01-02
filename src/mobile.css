@@ -24,6 +24,8 @@
 .patchRow select{min-width:0}
 #refit+.setting{margin-top:13px}
 #refit{width:100%;margin-top:12px;color:var(--mint)}
+#stockingActions{display:flex;gap:8px;margin-top:12px}
+#stockingActions button{flex:1;color:var(--mint);white-space:nowrap}
 #patchTint,.tintRow input{width:40px;height:38px;padding:3px;border:1px solid #ffffff29;border-radius:9px;background:#202832}
 #patchTint::-webkit-color-swatch,.tintRow input::-webkit-color-swatch{border:none;border-radius:4px}
 #patchTint::-webkit-color-swatch-wrapper,.tintRow input::-webkit-color-swatch-wrapper{padding:0}

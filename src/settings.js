@@ -6,6 +6,7 @@ import {personDefaults,personSettings,physicsReference} from './vamParameters.js
 import {magicDefaults,readMagic} from './tittyMagic.js'
 import {milk,milkEdition,samControls} from './milk.js'
 import {wear} from './wardrobe.js'
+import {stockingDefaults} from './stocking.js'
 
 // Label, initial value, minimum, maximum, step, unit
 export const jointModes={joint:'New Joint',classic:'Legacy'}
@@ -50,6 +51,7 @@ export const ranges={
   areolaDiameter:['Areola diameter',35,20,65,1,'mm'],
   support:['Support',55,0,200,1,'%'],compression:['Compression',48,0,200,1,'%'],
   taut:['Fabric tension',48,0,100,1,'%'],folds:['Folds',65,0,100,1,'%'],
+  stockingDenier:['Denier',20,8,60,1,'D'],stockingElastic:['Elasticity',60,20,95,1,'%'],
   slipRate:['Slip rate',100,0,250,5,'%'],
   pull:['Pull distance',4,0,10,.1,'cm'],patchSize:['Pastie size',5.5,3,8,.1,'cm'],
   gravity:['Gravity',9.81,0,100,.01,'m/s²'],drag:['Air drag',10,0,500,1,'%'],
@@ -62,7 +64,7 @@ export const ranges={
 export const figures={...characterNames,lab:'JiggleLab'}
 export const nodeModes={vam:'VaM Surface Nodes',grid:'JiggleLab Volume Grid'}
 export const usesVam=p=>isCharacter(p.figure)&&p.binding==='vam'
-export const initial={binding:'grid',jointMode:'joint',figure:'lab',...sceneDefaults,...Object.fromEntries(Object.entries(ranges).map(([k,r])=>[k,r[1]])),finish:'ice',mode:'heels',cloth:false,clothSolver:'nedo',garment:'sport',tint:'#246071',pasties:'',patchTint:'#a52151',
+export const initial={binding:'grid',jointMode:'joint',figure:'lab',...sceneDefaults,...Object.fromEntries(Object.entries(ranges).map(([k,r])=>[k,r[1]])),...stockingDefaults,finish:'ice',mode:'heels',cloth:false,clothSolver:'nedo',garment:'sport',tint:'#246071',pasties:'',patchTint:'#a52151',
   censor:true,nippleTint:'#796e9a',areolaTint:'#978fae',softnessExtra:0}
 export const modes={rest:'Rest',supine:'Supine Stroke',gravityPose:'Static Prone',heels:'Heels Walk',walk:'Flat Walk',treadmill:'Treadmill',run:'Run',jump:'Jump',bend:'Bend Over',gyro:'Gyroscope',squat:'Squat',lunge:'Lunge',circle:'Hip Circle',hips:'Hip Sway',stairs:'Stairs',dance:'Dance'}
 export const torsoModes={...(milkEdition?{milk:'Matched Stroke',frontPress:'Front Press'}:{}),sample:'Horizontal Prone',takeoff:'Takeoff',groove:'Groove',v101:'V101',v121:'V121',bounce:'Bounce · 54°'}
@@ -135,7 +137,7 @@ export const sections=[
   ['layers','Tissue properties',['mass','elastic','viscosity','density','rigidity','stretch','compress','volume']],
   ['body','Geometry',['size','depth','roundness','spacing','height','asym']],
   ['dna','Anatomy',['censor','nippleDiameter','nippleHeight','areolaDiameter','nippleTint','areolaTint','gland','ligament','skin']],
-  ['shirt','Clothing',['garment','clothSolver','tint','pasties','patchSize','taut','folds','slipRate','pull','support','compression']],
+  ['shirt','Clothing',['garment','clothSolver','stockingStyle','stockingDenier','stockingElastic','stockingTear','tint','pasties','patchSize','taut','folds','slipRate','pull','support','compression']],
   ['earth','Environment',['gravity','drag','ax','ay','az']],
   ['hand','Contact',['curl','pressure','grip','handOpacity','push','friction','radius']],
   ['cpu','Simulation',['finish','grid','iterations','hz']]

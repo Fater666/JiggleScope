@@ -141,6 +141,10 @@ export function studio(canvas,axes){
  const base=platform(),upper=layers(root,material.uniforms)
  const clothing={
    reset(){upper.reset()},
+   repair(){upper.repairStocking()},
+   undoTear(){return upper.undoTear()},
+   get hasUndoTear(){return upper.hasUndoTear},
+   get tearCount(){return upper.tearCount},
    snapshot(live){return upper.snapshot(live)},
    get status(){return upper.nedo.status}
  }
@@ -404,7 +408,7 @@ export function studio(canvas,axes){
    if(canvas.dataset.nedoSteps!==nedoSteps)canvas.dataset.nedoSteps=nedoSteps
    if(renderer.shadowMap.enabled)root.traverseVisible(m=>{
      if(m.isMesh&&m.material.depthTest){
-       m.castShadow=true
+       m.castShadow=!m.material.transparent
        m.receiveShadow=!!(m.material.isMeshStandardMaterial||m.material.lights)
      }
    })

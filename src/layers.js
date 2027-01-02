@@ -11,6 +11,7 @@ import {looseCropTop,outfitMaterials} from './aofieOutfit.js'
 import {korisakiPasties} from './korisakiPasties.js'
 import {isKorisaki} from './pastieStyles.js'
 import {RemovalSurface} from './removal.js'
+import {StockingDamage,createStockingMaterial} from './stocking.js'
 
 const vertexShader=`
 attribute vec3 original;
@@ -88,6 +89,7 @@ export function layers(root,uniforms){
   const patchColor=new T.Vector3()
   const outer=new T.Mesh(new T.BufferGeometry(),new T.ShaderMaterial({side:T.DoubleSide,uniforms,vertexShader,fragmentShader}))
   const patterned=outer.material,physical=physicalCloth(uniforms)
+  const stockingDamage=new StockingDamage(),stockingMat=createStockingMaterial(uniforms,stockingDamage)
   const patches=new T.Mesh(new T.BufferGeometry(),new T.ShaderMaterial({vertexShader,fragmentShader:patchShader,uniforms:{color:{value:patchColor}}}))
   const patchMaterial=patches.material
   patchMaterial.side=T.DoubleSide
@@ -109,6 +111,7 @@ export function layers(root,uniforms){
   let active,patchKey,sticker,top,bottom,removal,previous=0,crop
   function reset(){
     nedo.reset()
+    stockingDamage.clear()
     active=patchKey=top=bottom=sticker=removal=null
     outer.visible=patches.visible=skirt.mesh.visible=false
     for(const b of buckles)b.visible=false
@@ -153,7 +156,13 @@ export function layers(root,uniforms){
     for(const b of buckles)b.visible=false
     outer.visible=!!item
     outer.material=p.lightRig==='aofie'&&!uniforms.heat.value?physical:patterned
-    if(item?.id===11&&!uniforms.heat.value){
+    outer.renderOrder=0
+    if(item?.sheer){
+      stockingMat.sync(p,time)
+      stockingMat.side=(top?.sheerActive||removal?.amount)?T.DoubleSide:T.FrontSide
+      outer.material=stockingMat
+      outer.renderOrder=1
+    }else if(item?.id===11&&!uniforms.heat.value){
       crop??=outfitMaterials('top')[0]
       crop.color.set(p.tint)
       outer.material=crop
@@ -164,6 +173,7 @@ export function layers(root,uniforms){
     }
     if(item!==active){
       nedo.reset()
+      stockingDamage.clear()
       active=item
       outer.geometry.dispose()
       top=bottom=null
@@ -174,10 +184,13 @@ export function layers(root,uniforms){
         // armholes. A horizontal cut would also dress the separate arm caps.
         const pattern=edge&&item.id===1?(x,y,z,i)=>edge[i]+.04:cut
         const layer=item.id===11?looseCropTop(source):cutSurface(source,pattern,edge?(item.id===1?0:.25):0)
-        if(opening)fitNativePanel(layer,item,source)
-        else if(!edge||item.id!==1)tailor(layer,item,uniforms.apex.value,uniforms.hem.value)
+        if(!item.sheer){
+          if(opening)fitNativePanel(layer,item,source)
+          else if(!edge||item.id!==1)tailor(layer,item,uniforms.apex.value,uniforms.hem.value)
+        }
         outer.geometry=layer.geo
         top=new Drape(layer,item,false)
+        if(item.sheer)top.damage=stockingDamage
         if(hasClasp(item.id))top.join=seam(layer.geo,uniforms.hem.value)
         top.contact=new SkinContact(source,uniforms.apex.value)
         if(item.skirt){
@@ -208,7 +221,9 @@ export function layers(root,uniforms){
       top.sample()
       bottom?.sample()
     }
-    nedo.update(top,bottom,p,elapsed,drive,removal,replay)
+    if(item.sheer){
+      if(nedo.status!=='idle')nedo.reset('idle')
+    }else nedo.update(top,bottom,p,elapsed,drive,removal,replay)
     const steps=Math.ceil(elapsed*(top.fit||top.open?120:90)-1e-6)
     // Advance both dress panels together so they exchange contact impulses
     // before velocities are committed. Preserve the fit during removal.
@@ -217,6 +232,19 @@ export function layers(root,uniforms){
       bottom?.restore(replay.lower,p)
     }else if(!detached){
       for(let step=0;step<steps;step++)top.step(elapsed/steps,p,drive,pull,inertia,bottom)
+      if(item?.sheer&&p.stockingTear!==false&&pull?.drape===top&&!pull.sliding&&!pull.removal&&!pull.action&&!pull.torn){
+        const pullDist=Math.hypot(pull.delta[0],pull.delta[1],pull.delta[2])
+        const elastic=(p.stockingElastic??60)*.01
+        const denier=p.stockingDenier??20
+        // filament-lab tear threshold scaled to cm: elasticity & denier govern break stretch.
+        const limit=2.9+4.4*elastic+denier*.022
+        if(pullDist>=limit){
+          const c=pull.center
+          stockingDamage.addTear([top.rest[c],top.rest[c+1],top.rest[c+2]],[pull.delta[0],pull.delta[1]],denier,p.stockingStyle||'black')
+          pull.torn=true
+          stockingMat.sync(p,time)
+        }
+      }
     }
     top.render(p,removal,clearance,item.skirt,bottom)
     top.layer.updateTangents?.()
@@ -240,8 +268,18 @@ export function layers(root,uniforms){
   function pick(ray,details){
     const objects=top?(bottom?[outer,skirt.mesh]:[outer]):[]
     if(details&&patches.visible)objects.push(patches)
-    const result=ray.intersectObjects(objects,false).find(hit=>
-      hit.object!==patches||!sticker.contains||sticker.contains(hit.uv))
+    const result=ray.intersectObjects(objects,false).find(hit=>{
+      if(hit.object===patches)return !sticker.contains||sticker.contains(hit.uv)
+      if(hit.object===outer&&active?.sheer&&stockingDamage.count>0&&hit.face){
+        const r=outer.geometry.attributes.original
+        const {a,b,c}=hit.face
+        const x=(r.getX(a)+r.getX(b)+r.getX(c))/3
+        const y=(r.getY(a)+r.getY(b)+r.getY(c))/3
+        const z=(r.getZ(a)+r.getZ(b)+r.getZ(c))/3
+        if(stockingDamage.missingAt(x,y,z)>.72)return false
+      }
+      return true
+    })
     if(!result)return
     const patch=result.object===patches
     const drape=patch?sticker:result.object===outer?top:bottom
@@ -273,6 +311,10 @@ export function layers(root,uniforms){
     return {point,normal:n,drape,index,distance:result.distance,action,patch}
   }
   return {update,reset,pick,nedo,
+    repairStocking(){stockingDamage.clear()},
+    undoTear(){return stockingDamage.undo()},
+    get hasUndoTear(){return stockingDamage.hasUndo},
+    get tearCount(){return stockingDamage.count},
     snapshot:(live=false)=>top?{upper:live?top.live():top.pack(),lower:live?bottom?.live():bottom?.pack(),
       removal:!live&&removal?{amount:removal.amount,grab:removal.grab}:null}:null}
 }

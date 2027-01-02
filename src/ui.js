@@ -12,6 +12,7 @@ import {torsoClips} from './torsoClips.js'
 import {shape,tissueMass} from './physics.js'
 import {morphControl} from './nativeTorso.js'
 import {outfits,wear} from './wardrobe.js'
+import {stockingStyles,stockingPresets} from './stocking.js'
 import {decals} from './patterns.js'
 import {hasPasties,isKorisaki,korisakiStyles,pastiePreset} from './pastieStyles.js'
 import {bindPhone} from './gyro.js'
@@ -24,7 +25,7 @@ import {vamPanel} from './vamPanel.js'
 import {Search,ArrowBigUp,Undo2,Redo2} from 'lucide'
 const icons={prev:ChevronLeft,next:ChevronRight,paths:Spline,slide:MoveHorizontal,pin:Pin,bookmark:Bookmark,down:ChevronDown,help:CircleHelp,box:Box,orbit:Orbit,move:Move,hand:Hand,grab:HandGrab,press:Pointer,focus:Scan,reset:RotateCcw,pause:Pause,play:Play,step:StepForward,replay:Repeat2,panel:PanelRight,settings:SlidersHorizontal,activity:Activity,layers:Layers,shirt:Shirt,dna:Dna,earth:Earth,cpu:Cpu,chart:ChartSpline,expand:Maximize2,minus:Minus,close:X,trash:Trash2,sphere:Volleyball,mesh:Waypoints,heat:Flame,vectors:Move3d,body:PersonStanding,walk:Footprints,plus:Plus,stop:Square,gyro:Vibrate}
 export const $=id=>document.getElementById(id)
-const menus={...appearanceMenus,clothSolver:clothSolvers}
+const menus={...appearanceMenus,clothSolver:clothSolvers,stockingStyle:stockingStyles}
 const clothStatus={loading:'NeDO · Loading',fallback:'NeDO · Classic fallback',interaction:'NeDO · Classic (interactive)'}
 export function updateClothSolverStatus(status){
  const input=$('clothSolver')
@@ -73,17 +74,18 @@ export function ui(p,change,apply,phone,host={}){
  }
  $('prevFigure').onclick=()=>selectFigure(adjacentFigure(p.figure,-1))
  $('nextFigure').onclick=()=>selectFigure(adjacentFigure(p.figure,1))
- const names={shadows:'Shadows',clothSolver:'Cloth solver',lightRig:'Light rig'}
+ const names={shadows:'Shadows',clothSolver:'Cloth solver',lightRig:'Light rig',stockingStyle:'Weave'}
  function field(key){
    if(Object.hasOwn(menus,key))return '<label class="menuLine">'+names[key]+'<select id="'+key+'">'+choices(menus[key])+'</select></label>'
    if(key==='finish')return '<label class="select mode"><select id="finish" aria-label="Material">'+choices(finishes)+'</select><i data-i="down"></i></label>'
    if(key==='censor')return '<label class="row switch">Censor anatomy<input id="censor" type="checkbox" checked></label>'
+   if(key==='stockingTear')return '<label class="row switch">Tear on hard pull<input id="stockingTear" type="checkbox" checked></label>'
    if(key==='nippleTint'||key==='areolaTint')return '<label class="row switch tintRow">'+(key==='nippleTint'?'Nipple color':'Areola color')+'<input type="color" id="'+key+'"></label>'
    if(key==='pasties')return '<div class="patchRow"><label class="select mode"><select id="pasties" aria-label="Pasties"><option value="">No pasties</option>'+choices(decals)+'</select><i data-i="down"></i></label><input type="color" id="patchTint" title="Pastie color" aria-label="Pastie color"></div>'
    if(key==='mode')return '<label class="select mode"><i data-i="walk"></i><select id="mode" aria-label="Motion"><optgroup id="torsoOptions" label="Imported Clips">'+choices(torsoModes)+'</optgroup><optgroup label="Built-in Motion">'+choices(modes)+'</optgroup></select><i data-i="down"></i></label>'
    if(key==='garment')return '<label class="select mode"><i data-i="shirt"></i><select id="garment" aria-label="Garment"><option value="">No top</option>'+Object.entries(outfits).map(([id,item])=>'<option value="'+id+'">'+item.name+'</option>').join('')+'</select><i data-i="down"></i></label>'
    if(key==='tint'){
-     const colors={'Graphite':'#232438','Ivory':'#e6dbc7','Cherry':'#991e46','Lilac':'#9771ca','Ocean':'#246071','Jade':'#136860','Sienna':'#874329'}
+     const colors={'Noir':'#18171e','Ivory':'#e6dbc7','Cherry':'#991e46','Lilac':'#9771ca','Ocean':'#246071','Jade':'#136860','Sienna':'#874329'}
      return '<div id="palette">'+Object.entries(colors).map(([name,hex])=>'<button title="'+name+'" data-hex="'+hex+'" style="background:'+hex+'"></button>').join('')+'<input id="tint" type="color" aria-label="Custom color" title="Custom color"></div>'
    }
    const [name,,min,max,step]=ranges[key]
@@ -280,7 +282,7 @@ export function ui(p,change,apply,phone,host={}){
    $(id).setAttribute('aria-controls',key)
  }
  editNumber(softness,$('softnessValue'))
- const choiceLabels={...names,nippleTint:'Nipple color',areolaTint:'Areola color',censor:'Censor anatomy'}
+ const choiceLabels={...names,nippleTint:'Nipple color',areolaTint:'Areola color',censor:'Censor anatomy',stockingTear:'Tear on hard pull'}
  for(const key of ['mode','binding','jointMode','garment','finish','pasties',...Object.keys(choiceLabels)]){
    const label=$(key).closest('label')
    const wrapper=document.createElement('div')
@@ -415,7 +417,7 @@ export function ui(p,change,apply,phone,host={}){
    for(const [key,[,,min,max,step,unit]] of Object.entries(ranges)){
      const input=$(key),value=p[key]
      rangePosition(input,value,max)
-     $('val-'+key).textContent=value.toFixed(step===1||step>1?0:step<.1?2:1)+(['×','°','%',''].includes(unit)?'':' ')+unit
+     $('val-'+key).textContent=value.toFixed(step===1||step>1?0:step<.1?2:1)+(['×','°','%','D',''].includes(unit)?'':' ')+unit
      if(key==='gland')$('val-'+key).textContent+=' · Fat '+(100-value)+'%'
      if(key==='jointMassOverride'&&!value)$('val-'+key).textContent='Auto'
    }
@@ -445,6 +447,17 @@ export function ui(p,change,apply,phone,host={}){
    $('patchSize').closest('.setting,.paramChoice').hidden=hidePatches||!p.pasties
    $('wardrobe').classList.toggle('selected',!!(p.cloth||p.pasties))
    $('clothSolver').closest('.paramChoice').hidden=!p.cloth
+   const sheer=p.cloth&&p.garment==='stocking'
+   $('stockingStyle').closest('.paramChoice').hidden=!sheer
+   $('stockingDenier').closest('.setting').hidden=!sheer
+   $('stockingElastic').closest('.setting').hidden=!sheer
+   $('stockingTear').closest('.paramChoice').hidden=!sheer
+   $('stockingTear').checked=p.stockingTear!==false
+   const tears=host.tearCount?.()??0
+   stockingActions.hidden=!sheer
+   undoTear.disabled=!host.hasUndoTear?.()
+   repair.disabled=!tears
+   repair.textContent=tears?'Repair ('+tears+')':'Repair (Intact)'
    for(const b of document.querySelectorAll('[data-hex]'))b.classList.toggle('picked',b.dataset.hex===p.tint)
    for(const k of ['support','compression','taut','folds','slipRate','pull'])$(k).closest('.setting,.paramChoice').hidden=!p.cloth
    const clip=torsoClips[p.mode]
@@ -482,6 +495,20 @@ export function ui(p,change,apply,phone,host={}){
    }
    for(const refresh of listeners)refresh()
  }
+ const stockingActions=document.createElement('div')
+ stockingActions.id='stockingActions'
+ stockingActions.hidden=true
+ const undoTear=document.createElement('button')
+ undoTear.id='undoTear';undoTear.className='box';undoTear.type='button'
+ undoTear.textContent='Undo Tear'
+ const repair=document.createElement('button')
+ repair.id='repairStocking';repair.className='box';repair.type='button'
+ repair.textContent='Repair (Intact)'
+ stockingActions.append(undoTear,repair)
+ $('stockingTear').closest('.paramChoice').after(stockingActions)
+ undoTear.onclick=()=>{if(host.undoTear?.()){sync();notice('Last tear undone')}}
+ repair.onclick=()=>{host.repair?.();sync();notice('Stocking repaired')}
+ document.addEventListener('jiggle-stocking-tear',sync)
  const refit=document.createElement('button')
  refit.id='refit';refit.className='box'
  refit.textContent='Refit Garment & Pasties'
@@ -508,6 +535,7 @@ export function ui(p,change,apply,phone,host={}){
    const val=e.target.type==='range'?+e.target.value:e.target.type==='checkbox'?e.target.checked:e.target.value
    if(!change(key,val)){sync();return}
    p[key]=val
+   if(key==='stockingStyle'&&stockingPresets[val])p.tint=stockingPresets[val].color
    if(key==='pasties'&&isKorisaki(val))p.patchTint=pastiePreset(val).slots[0].color
    if(key==='lightRig'){
      for(const k of Object.keys(sceneLightDefaults))p[k]=parameterDefault(p,k)
@@ -626,6 +654,9 @@ export function ui(p,change,apply,phone,host={}){
      const dress={...milkStudy,mode:'takeoff',clothSolver:'nedo'}
      wear(dress,'satin')
      add('Sam · NeDO Satin Dress Takeoff',dress,'Outfits')
+     const nylon={...milkStudy,mode:'rest',finish:globalThis.jiggleMaps?'samSkin':'hs',stockingStyle:'black',stockingDenier:20,stockingElastic:60,stockingTear:true}
+     wear(nylon,'stocking')
+     add('Sam · Sheer Black Bodystocking',nylon,'Outfits')
      if(hasPasties)add('Sam · Korisaki Large Round Pasties',{...milkStudy,mode:'rest',finish:'samSkin',pasties:'kWhiteFull',patchTint:'#ffffff'},'Outfits')
      add('Sam · Matched Stroke',milkStudy,'Motion')
      add('Sam · Takeoff',{...milkStudy,mode:'takeoff'},'Motion')

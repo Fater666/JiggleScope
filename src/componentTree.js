@@ -141,6 +141,20 @@ export function componentTree(p,panels,{show,icon,notice,locked,slider}){
   const cloth=branch(root,'cloth','Clothing',{symbol:'shirt',value:()=>outfits[p.garment]?.name,
     on:()=>p.cloth,set:panels.toggleCloth})
   field(cloth,'garment','Top')
+  const isStocking=()=>p.cloth&&p.garment==='stocking'
+  field(cloth,'stockingStyle','Weave',isStocking)
+  range(cloth,'stockingDenier',isStocking)
+  range(cloth,'stockingElastic',isStocking)
+  field(cloth,'stockingTear','Tear on pull',isStocking)
+  const treeRepair=node(cloth,'button','treeLink','Repair Stocking')
+  treeRepair.id='component-repairStocking'
+  treeRepair.type='button'
+  treeRepair.onclick=()=>$('repairStocking')?.click()
+  updates.push(()=>{
+    const src=$('repairStocking')
+    treeRepair.hidden=!isStocking()||!src||src.disabled
+    if(!treeRepair.hidden)treeRepair.textContent=src.textContent
+  })
   field(cloth,'tint','Color',()=>p.cloth)
   field(cloth,'clothSolver','Cloth solver',()=>p.cloth)
   for(const key of ['support','compression'])range(cloth,key,()=>p.cloth&&p.engine!=='physx')

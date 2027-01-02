@@ -63,9 +63,12 @@ function lattice(geo,spacing,separable,faces=geo.index.array){
     starts:Uint32Array.from(starts),indices:Uint32Array.from(indices),weights:Float32Array.from(weights)}
 }
 
-function project(x,edges,stiffness,scale,stress,invMass){
+function project(x,edges,stiffness,scale,stress,invMass,liveBase){
   for(let e=0;e<edges.length;e+=3){
-    const a=edges[e],b=edges[e+1],l=edges[e+2]*scale
+    const a=edges[e],b=edges[e+1]
+    const l=liveBase
+      ?Math.hypot(liveBase[b]-liveBase[a],liveBase[b+1]-liveBase[a+1],liveBase[b+2]-liveBase[a+2])*scale
+      :edges[e+2]*scale
     const u=x[b]-x[a],v=x[b+1]-x[a+1],w=x[b+2]-x[a+2]
     const d=Math.sqrt(u*u+v*v+w*w)||.0001
     const ma=invMass?invMass[a]:1,mb=invMass?invMass[b]:1
@@ -107,6 +110,7 @@ export class Drape {
       this.fold[i/3]=(.09+.64*wave*wave)*(.72+.28*Math.cos(x*.78-z*.26))
     }
     this.rigid=[4,5,10].includes(item.id)
+    this.sheer=!!item.sheer
     this.slack=item.slack??[0,.52,.3,.65,.12,.12,1,.8,.24,.21,.18][item.id]
     for(let i=0;i<this.rest.length;i+=3){
       const y=this.rest[i+1]
@@ -180,7 +184,7 @@ export class Drape {
   }
   grab(index,sliding=false){
     const center=this.owner[index]*3,{rest,grip}=this
-    const r=sliding?(this.rigid?9:12):(this.rigid?2.45:3.45)
+    const r=sliding?(this.rigid?9:12):(this.sheer?4.6:this.rigid?2.45:3.45)
     for(let a=0;a<rest.length;a+=3){
       if(this.split&&rest[a+2]>4&&rest[center+2]>4&&sideBit(rest[a])!==sideBit(rest[center])){
         grip[a]=0
@@ -240,6 +244,29 @@ export class Drape {
     }
   }
   step(dt,p,drive,pull,inertia,skirt){
+    if(this.sheer){
+      const pulling=pull?.drape===this&&!pull.removal
+      if(!pulling&&!this.sheerActive){
+        this.stress.fill(0)
+        return
+      }
+      this.predict(dt,p,drive,pull,inertia)
+      this.commit(dt)
+      let active=pulling
+      if(!active){
+        for(let i=0;i<this.offset.length;i++){
+          if(Math.abs(this.offset[i])>.004||Math.abs(this.velocity[i])>.05){active=true;break}
+        }
+        if(!active){
+          for(let i=0;i<this.stick.length;i++)if(this.stick[i]>0){active=true;break}
+        }
+        if(!active){
+          this.offset.fill(0);this.velocity.fill(0);this.stress.fill(0)
+        }
+      }
+      this.sheerActive=active
+      return
+    }
     const topology=this.split?this.opened:this.closed
     if(!topology.collision||topology.collision.parts[1]!== (skirt??undefined)){
       topology.collision=new SelfContact(skirt?[this,skirt]:[this])
@@ -255,10 +282,11 @@ export class Drape {
     const {x,velocity:v,offset:o,base,stress,anchor,grip}=this
     const tension=p.taut/100,folds=p.folds/100
     const tight=this.rigid ? .88 : .27+.59*tension
-    const damping=Math.exp(-dt*(9+8*tight))
-    const stretch=1+(folds*.042*this.slack-.044*tension)
+    const elastic=(p.stockingElastic??60)*.01
     const pulling=pull?.drape===this&&!pull.removal
     const sliding=pulling&&pull.sliding
+    const damping=this.sheer?Math.exp(-dt*(pulling?34:11.5+3*(1-elastic))):Math.exp(-dt*(9+8*tight))
+    const stretch=this.sheer?1:1+(folds*.042*this.slack-.044*tension)
     if(sliding)this.slideTargets(pull)
     this.moved=sliding&&Math.hypot(...pull.delta)>.15
     stress.fill(0)
@@ -283,7 +311,9 @@ export class Drape {
       const arm=14-Math.abs(r[a]),depth=r[a+2]-6
       const angle=panel*(1.12+.32*tight)
       const sin=Math.sin(angle),cos=Math.cos(angle)
-      const k=loose?0:(74+136*tight)*(1-.28*panel)+anchor[a]*780
+      const heldGrip=pulling?grip[a]:0
+      const k=this.sheer?(pulling?760*(1-.86*heldGrip):180+100*elastic)+anchor[a]*900
+        :loose?0:(74+136*tight)*(1-.28*panel)+anchor[a]*780
       const px=base[a]+o[a],py=base[a+1]+o[a+1],pz=base[a+2]+o[a+2]
       const vx=v[a],vy=v[a+1],vz=v[a+2]
       for(let j=0;j<3;j++){
@@ -294,19 +324,19 @@ export class Drape {
           force-=2*(rate[j]*vx+rate[3+j]*vy+rate[6+j]*vz)
         }
         const recoil=j===0?side*(arm*(1-cos)+depth*sin):j===2?arm*sin+depth*(cos-1):0
-        const gravity=loose?1:.16+.24*panel
+        const gravity=this.sheer?0:loose?1:.16+.24*panel
         v[i]=v[i]*(loose?freeDrag:damping)+dt*(clamp(force,-4500,4500)*gravity-k*(o[i]-this.slide[i]-recoil))
         x[i]=base[i]+o[i]+v[i]*dt
       }
     }
     // Keep a light seam pass for one-dimensional ribbons omitted by the
     // triangle solver. Both paths share live grabs and collision projection.
-    const passes=neural?1:fit||open?6:3
+    const passes=neural?1:this.sheer?(pulling?4:2):fit||open?6:3
     const mass=(fit&3)?this.invMass:null
-    const stiffness=passes>3 ? .78+.18*tight : .28+.52*tight
+    const stiffness=this.sheer?.42+.32*tension:passes>3 ? .78+.18*tight : .28+.52*tight
     for(let pass=0;pass<passes;pass++){
-      project(x,this.links,neural?.12:stiffness,stretch,pass===passes-1?stress:null,mass)
-      if(!neural)project(x,this.bend,.04+.25*tight,1,null,mass)
+      project(x,this.links,neural?.12:stiffness,stretch,pass===passes-1?stress:null,mass,this.sheer?base:null)
+      if(!neural&&!this.sheer)project(x,this.bend,.04+.25*tight,1,null,mass)
       for(let a=0;a<x.length;a+=3){
         const loose=this.free[a]
         const held=pulling&&grip[a]>0
@@ -316,7 +346,7 @@ export class Drape {
           for(let i=a;i<a+3;i++)x[i]+=(base[i]+this.slide[i]-x[i])*weight
         }
         if(held){
-          const weight=grip[a]*(sliding ? .38 : .78)*(loose?1:1-anchor[a]*.82)
+          const weight=grip[a]*(sliding ? .38 : this.sheer ? .84 : .78)*(loose?1:1-anchor[a]*.82)
           for(let j=0;j<3;j++){
             const i=a+j
             const goal=sliding?pull.target[i]:base[i]+pull.start[i]+pull.delta[j]
@@ -333,7 +363,7 @@ export class Drape {
         x[a]=base[a]+o[a]+dx*t
         x[a+1]=base[a+1]+o[a+1]+dy*t
         x[a+2]=base[a+2]+o[a+2]+dz*t
-        this.contact.project(x,a,loose ? .13:0,this.nodeContact)
+        this.contact.project(x,a,this.sheer?.08:loose ? .13:0,this.nodeContact)
         if(loose&&pass===passes-1&&this.nodeContact[a]>=0){
           // Friction acts only on a ribbon bearing against the skin.
           const n=this.contact.n,j=this.nodeContact[a],q=this.contact.points
@@ -365,6 +395,13 @@ export class Drape {
   }
   render(p,removal,surface,dress,skirt){
     this.interpolate(p,removal,surface,dress)
+    if(this.sheer){
+      const {geo}=this.layer
+      geo.attributes.tension.needsUpdate=geo.attributes.position.needsUpdate=true
+      clothNormals(geo)
+      geo.boundingSphere=null
+      return
+    }
     skirt?.interpolate(p,removal,surface,dress)
     if(!this.surfaceSolver||this.surfaceSolver.parts[1]!== (skirt??undefined)){
       this.surfaceSolver=new SurfaceContact(skirt?[this,skirt]:[this])
@@ -384,15 +421,85 @@ export class Drape {
     const {indices,weights,starts,offset,stress}=this
     const pos=geo.attributes.position.array
     const tension=geo.attributes.tension.array
-    const slack=this.slack*p.folds*.01*(1-.74*p.taut*.01)
+    const slack=this.sheer?0:this.slack*p.folds*.01*(1-.74*p.taut*.01)
     const fitted=this.contact.source?.userData?.aofieEdge||this.contact.source?.userData?.nativeOpening
-    const thickness=this.skirt ? .03 : this.contact.lower ? .36 : this.rigid ? .29 : fitted ? .24 : .2
+    // Match filament-lab's ~0.8 mm textile shell clearance + live elastic cleavage bridge.
+    const skinGap=.08
+    const thickness=this.sheer?skinGap:this.skirt ? .03 : this.contact.lower ? .36 : this.rigid ? .29 : fitted ? .24 : .2
+    const restCoords=this.sheer?geo.attributes.original.array:null
+    const patchR2=this.sheer&&p.pasties?(p.patchSize*.62)**2:0
+    const apex=this.sheer?this.contact.apex:null
+    const removed=removal&&Math.abs(removal.amount)>=.1
+    // Track live breast apex heights/depths for taut cleavage bridging across the sternum.
+    let liveZL=0,liveZR=0,liveYL=0,liveYR=0,liveXL=-7,liveXR=7
+    if(this.sheer&&apex){
+      if(!this.sheerApex){
+        const best=[Infinity,Infinity],idx=[0,0]
+        for(let i=0;i<restCoords.length;i+=3){
+          const side=+(restCoords[i]>0),a=apex[side]
+          const d=(restCoords[i]-a.x)**2+(restCoords[i+1]-a.y)**2+(restCoords[i+2]-a.z)**2
+          if(d<best[side]){best[side]=d;idx[side]=i}
+        }
+        this.sheerApex=idx
+      }
+      const [iL,iR]=this.sheerApex
+      liveXL=base[iL];liveYL=base[iL+1];liveZL=base[iL+2]
+      liveXR=base[iR];liveYR=base[iR+1];liveZR=base[iR+2]
+    }
+    const bridgeSpan=Math.max(4.5,.5*(liveXR-liveXL))
+    const bridgeY=.5*(liveYL+liveYR)
+    const bridgeZ=.5*(liveZL+liveZR)
+    const damage=this.sheer&&this.damage?.count?this.damage:null
     for(let i=0;i<pos.length;i+=3){
       const k=i/3
       let u=0,v=0,w=0,s=0
       for(let j=starts[k];j<starts[k+1];j++){
         const a=indices[j],f=weights[j]
         u+=offset[a]*f;v+=offset[a+1]*f;w+=offset[a+2]*f;s+=stress[a]*f
+      }
+      if(this.sheer){
+        let gap=skinGap,bridgeLift=0,bridgeStrain=0
+        const rx=restCoords[i],ry=restCoords[i+1],rz=restCoords[i+2]
+        if(patchR2&&apex){
+          const side=+(rx>0),bit=side?2:1
+          if(!(p.peeled&bit)){
+            const a=apex[side]
+            const d2=(rx-a.x)**2+(ry-a.y)**2+(rz-a.z)**2
+            if(d2<patchR2)gap+=.12*(1-d2/patchR2)
+          }
+        }
+        // Real stretched nylon bridges tautly across the concave cleavage valley
+        // between the medial breast slopes, tapering cleanly above the under-bust fold.
+        if(apex&&base[i+2]>4.0&&Math.abs(base[i])<bridgeSpan*.88){
+          const nx=clamp(Math.abs(base[i])/(bridgeSpan*.84),0,1)
+          const horiz=(1-nx*nx)**2
+          const rawDy=(base[i+1]-(bridgeY+1.4))/Math.max(4.8,bridgeSpan*.72)
+          const dy=rawDy<0?rawDy*1.9:rawDy*1.05
+          const vert=Math.exp(-dy*dy*1.45)
+          const chord=bridgeZ-.18*dy*dy*bridgeSpan
+          const dip=Math.max(0,chord-base[i+2])
+          const front=clamp((base[i+2]-4.0)/4.0,0,1)
+          bridgeLift=dip*horiz*vert*front*.72
+          bridgeStrain=clamp(bridgeLift*.06,0,.26)
+        }
+        // Filament-lab 3D tear-lip relief: edges framing an opening lift slightly.
+        if(damage){
+          const open=damage.reliefAt(rx,ry,rz)
+          gap+=.20*4*open*(1-open)
+        }
+        const lifted=u*u+v*v+w*w>1e-5
+        if(lifted){
+          const inward=Math.min(0,u*n[i]+v*n[i+1]+w*n[i+2])
+          pos[i]=base[i]+u+n[i]*(gap-inward)
+          pos[i+1]=base[i+1]+v+n[i+1]*(gap-inward)
+          pos[i+2]=base[i+2]+w+n[i+2]*(gap-inward)+bridgeLift
+        }else{
+          pos[i]=base[i]+n[i]*gap
+          pos[i+1]=base[i+1]+n[i+1]*gap
+          pos[i+2]=base[i+2]+n[i+2]*gap+bridgeLift
+        }
+        tension[k]=Math.max(s,bridgeStrain)
+        continue
       }
       const ease=slack*clamp(1-2.5*s,0,1)
       const fold=ease*this.fold[k]
@@ -415,8 +522,17 @@ export class Drape {
     if(removal?.amount)surface.move(pos,removal,dress)
     // Once the garment wraps the outer clearance surface, its original
     // skin contacts are obsolete and can pull it into the wrong fold.
-    if(!removal||Math.abs(removal.amount)<.1){
-      for(let i=0;i<pos.length;i+=3)this.contact.project(pos,i,this.contact.lower ? .36 : .21,this.surfaceContact)
+    if(!removed){
+      if(this.sheer){
+        for(let i=0;i<pos.length;i+=3){
+          const a=3*this.owner[i/3]
+          if(offset[a]*offset[a]+offset[a+1]*offset[a+1]+offset[a+2]*offset[a+2]>1e-5){
+            this.contact.project(pos,i,skinGap,this.surfaceContact)
+          }
+        }
+      }else{
+        for(let i=0;i<pos.length;i+=3)this.contact.project(pos,i,this.contact.lower ? .36 : .21,this.surfaceContact)
+      }
     }
   }
   pack(){
@@ -437,8 +553,9 @@ export class Drape {
       if(data?.length!==this.offset.length)return
       for(let i=0;i<data.length;i++)this.offset[i]=data[i]*.1
     }
+    this.sheerActive=this.sheer&&this.offset.some(v=>Math.abs(v)>.004)
     for(let i=0;i<this.x.length;i++)this.x[i]=this.base[i]+this.offset[i]
     this.stress.fill(0)
-    project(this.x,this.links,0,1+(p.folds*.00042*this.slack-.00044*p.taut),this.stress)
+    project(this.x,this.links,0,1+(p.folds*.00042*this.slack-.00044*p.taut),this.stress,null,this.sheer?this.base:null)
   }
 }
