@@ -4,7 +4,7 @@ body.bench{--mint:#67e7ca;--panel:clamp(368px,28vw,432px);--muted:#aab6c5;--line
 .bench main{background:radial-gradient(ellipse farthest-side at 36% 43%,#354455,#212933 58%,#111720 114%)}
 .bench #stage:before{background-size:42px 42px;opacity:.95}
 .bench .glass{background-color:#181e28f5}
-.bench #savePreset{background:var(--mint);color:#102d2a;padding:0 15px;gap:8px;width:auto;font-weight:750}
+.bench #savePreset{background:var(--mint);color:#102d2a;padding:0 13px;gap:7px;width:auto;font-weight:750;white-space:nowrap;flex-shrink:0}
 .bench #savePreset:hover,#applyPins:hover{background:#92f8e0}
 .bench #compareEntry{width:auto;gap:8px;padding:0 12px;border:1px solid #ffffff26;background:#222731;color:#ebeff7}
 .bench #compareEntry:hover{background:#2b3441}
@@ -40,9 +40,12 @@ body.bench{--mint:#67e7ca;--panel:clamp(368px,28vw,432px);--muted:#aab6c5;--line
 .quickHeading{height:26px}
 .quickHeading button{font-size:14px;font-weight:540;margin-right:-6px;max-width:72%;height:32px;overflow:hidden}
 .quickHeading button:hover{color:var(--mint)}
-.motionList{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:7px}
-.motionList button{border:1px solid #ffffff0d;border-radius:10px;color:#c4cddb;gap:6px;flex-direction:column;width:100%;height:clamp(56px,8vh,78px);background:var(--tile);font-size:14px;font-weight:550}
-.motionList i svg{width:23px;height:23px}
+.motionList{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
+.motionList button{border:1px solid #ffffff0d;border-radius:10px;color:#c4cddb;gap:5px;flex-direction:column;width:100%;min-width:0;padding:0 2px;height:clamp(56px,8vh,78px);background:var(--tile);font-size:12.5px;font-weight:550}
+.motionList i svg{width:20px;height:20px}
+.quickGyro{grid-column:1/-1;padding:6px 0 2px}
+.treeGyro{padding:2px 0 8px}
+.treeGyro button,.quickGyro button{height:33px;font-size:12px}
 .motionList button:hover{border-color:#ffffff3a;background:#2e3844}
 .motionList button[aria-pressed=true]{color:var(--mint);border-color:#67e7ca94;background:#67e7ca1a}
 .bench .setting>div,.bench .switch{font-size:14px;color:#d4dce8}
@@ -104,7 +107,6 @@ body.bench{--mint:#67e7ca;--panel:clamp(368px,28vw,432px);--muted:#aab6c5;--line
 .bench .personTree .shortcut:has(input[type=range]:disabled){opacity:.45;pointer-events:none}
 .benchNav:has(#page-components:not([hidden])) button{font-size:13px;flex:1 1 auto;min-width:0;padding-inline:3px;white-space:nowrap}
 @media(max-width:390px){
- .benchNav:has(#page-components:not([hidden])) button{font-size:12px;padding-inline:2px}
  .personTree .treeChildren{padding-left:14px}
  .treeChildren>.treeBranch:before{left:-14px;width:11px}
 }
@@ -152,54 +154,60 @@ body.bench{--mint:#67e7ca;--panel:clamp(368px,28vw,432px);--muted:#aab6c5;--line
 @media(max-height:760px){
  .quickSection,.supportPair .quickSection{padding:7px 0;gap:5px}
 }
+@media(max-width:1360px){.bench header{gap:8px;padding-inline:16px}}
 @media(max-width:1100px){
  .bench header{gap:6px;padding-inline:14px}
  .bench #savePreset{font-size:0;width:39px;gap:0;padding:0}
  .bench .logo{font-size:21px;gap:6px}
 }
 @media(max-width:900px),(max-height:540px){
- .bench{--rim:16px}
- .bench aside.glass{height:clamp(225px,47dvh,490px);border-left:0;border-top:1px solid var(--line)}
+ .bench{--rim:14px}
+ .bench aside.glass{height:clamp(228px,35dvh,302px);border-left:0;border-top:1px solid #ffffff1f;background:#141a23f8}
+ .bench.sheetExpanded aside.glass{height:clamp(340px,56dvh,490px)}
  .bench #settings>details[data-group]:not([hidden],.excluded){display:block!important}
- .bench #settings>details>summary{height:42px}
- .bench .panelHead.row{min-height:42px;padding:0 8px}
- .bench .panelHead button{width:30px;height:35px}
- .bench #figure{width:110px;font-size:15px}
- .benchNav{height:42px;padding:0 10px}
- .benchNav button{font-size:14px}
- .benchFoot{padding:2px 10px}
- .benchFoot button{height:35px}
- .bench .quickSection{display:grid;grid-template-columns:1fr 1fr;column-gap:14px;row-gap:7px;padding:9px 0}
+ .bench #settings>details>summary{height:38px;font-size:14px}
+ .bench .panelHead.row{min-height:36px;padding:0 10px;gap:4px}
+ .bench .panelHead button{width:30px;height:30px;border-radius:9px}
+ .bench #figureRow{height:30px;padding:0 8px;border-radius:999px;background:#202935}
+ .bench #figure{width:96px;font-size:13.5px}
+ .benchNav{height:40px;padding:5px 10px;gap:6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;justify-content:flex-start}
+ .benchNav::-webkit-scrollbar{display:none}
+ .benchNav button,.benchNav:has(#page-components:not([hidden])) button{flex:0 0 auto;width:auto;height:28px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:620;background:#ffffff0a;color:#aebbc9;white-space:nowrap}
+ .benchNav button[aria-pressed=true],.benchNav:has(#page-components:not([hidden])) button[aria-pressed=true]{background:#67e7ca24;color:var(--mint);box-shadow:inset 0 0 0 1px #67e7ca52}
+ .benchNav button[aria-pressed=true]:after{display:none}
+ .bench #findParam,.benchNav:has(#page-components:not([hidden])) #findParam{min-width:30px;width:30px;padding:0;margin-left:auto}
+ .benchFoot{padding:3px 10px;min-height:32px}
+ .benchFoot button{height:28px;font-size:12px}
+ .bench .quickSection{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;row-gap:6px;padding:8px 0}
  .bench .quickHeading,.bench .motionList{grid-column:1/-1}
- .bench .shortcut input[type=range]{height:28px;touch-action:pan-y}
- .bench .shortcut .editableValue,.bench #settings .shortcut .parameterNumber{min-width:50px;max-width:88px;font-size:13px;padding-inline:5px}
- .bench .shortcut>div{gap:1px;font-size:13px;min-height:27px}
+ .bench .shortcut input[type=range]{height:26px;touch-action:pan-y}
+ .bench .shortcut .editableValue,.bench #settings .shortcut .parameterNumber{min-width:48px;max-width:84px;font-size:12.5px;padding-inline:5px;height:24px;line-height:18px}
+ .bench .shortcut>div{gap:2px;font-size:12.5px;min-height:24px}
  .bench .shortcutReset{width:20px}
  .bench .shortcut>div label{white-space:normal}
- .bench .motionList button{height:54px;gap:5px}
- .bench .motionList i svg{width:21px;height:21px}
+ .bench .motionList{gap:4px}
+ .bench .motionList button{height:48px;gap:3px;font-size:11px;border-radius:10px}
+ .bench .motionList i svg{width:18px;height:18px}
+ .bench .personTree .treeLabel{height:38px;font-size:14px}
+ .bench .personTree .treeChildren .treeLabel{height:35px;font-size:13px}
  .bench #compareEntry,.bench #savePreset{display:none}
- .bench #dock{height:52px}
- .bench #dock button{font-size:12px}
+ .bench #dock{height:54px}
+ .bench #dock button{font-size:11px}
  .bench #live{display:none}
- .bench #tools button{height:34px;width:34px}
- .bench #stage #player{padding:4px;gap:1px}
  .bench #stage #player .resetOne{display:none}
 }
 @media(max-width:390px){
- .bench .logo{font-size:18px}
- .bench header{gap:4px;padding-inline:8px}
- .benchNav{padding-inline:5px}
- .bench #region{min-width:46px;max-width:90px}
- .bench .benchFoot button{font-size:12px;padding-inline:3px}
+ .bench .logo{font-size:15px}
+ .bench header{gap:5px;padding-inline:8px}
+ .bench .benchFoot button{font-size:11.5px;padding-inline:4px}
  .bench #samControls{grid-template-columns:1fr}
 }
 @media(max-height:540px) and (orientation:landscape){
  .bench main{flex-direction:row}
- .bench aside.glass{width:min(46%,390px);height:100%}
+ .bench aside.glass,.bench.sheetExpanded aside.glass{width:min(44%,340px);height:100%;border-radius:16px 0 0 0}
  .bench .quickSection{display:flex}
- .bench .panelHead.row{min-height:37px}
- .benchNav{height:39px}
+ .bench .panelHead.row{min-height:36px}
+ .benchNav{height:36px}
 }
 
 

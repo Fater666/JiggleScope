@@ -20,7 +20,7 @@ const joint='BreastControl-'
 const angles=[joint+'targetRotationX',joint+'targetRotationY']
 const response=[joint+'spring',joint+'damper']
 const common=[
-  ['Motion',['speed','amplitude','freq','sway']],
+  ['Motion',['speed','amplitude','freq','sway','tiltGain','shakeGain']],
   ['Body & Outfit',['breastSize','support','peerSupport','compression','taut','folds','sag','fullness','depth','spacing','roundness','height','asym','samShape','samFat']],
   ['Physics Response',[...response,...angles,joint+'mass',joint+'positionSpringZ',joint+'positionDamperZ','gravity','keyLight','fillLight']]
 ]
@@ -102,6 +102,37 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
   nav.setAttribute('role','group')
   settings.before(nav)
   settings.after(foot)
+  const handle=el('button','sheetHandle')
+  handle.id='sheetHandle'
+  handle.type='button'
+  handle.title='Expand or collapse panel'
+  handle.setAttribute('aria-label','Expand or collapse panel')
+  handle.setAttribute('aria-expanded','false')
+  handle.innerHTML='<i></i>'
+  handle.onclick=()=>{
+    const expanded=body.classList.toggle('sheetExpanded')
+    handle.setAttribute('aria-expanded',String(expanded))
+  }
+  aside.prepend(handle)
+  const topBar=$('top'),displayBar=$('display')
+  if(topBar&&displayBar&&!$('displayToggle')){
+    const toggle=button('displayToggle','Display overlays',()=>{
+      const open=topBar.classList.toggle('displayOpen')
+      toggle.setAttribute('aria-pressed',String(open))
+      toggle.classList.toggle('selected',open)
+    },'layers','')
+    toggle.classList.add('glass')
+    toggle.setAttribute('aria-pressed','false')
+    displayBar.before(toggle)
+  }
+  const syncMobileChrome=()=>{
+    icon($('hidePanel'),compact.matches?'close':'panel')
+    $('hidePanel').title=compact.matches?'Close panel':'Hide panel'
+    if(!compact.matches||aside.hidden){
+      body.classList.remove('sheetExpanded')
+      handle.setAttribute('aria-expanded','false')
+    }
+  }
   let current='quick',pins=favorites()
   const tabs=['quick','body','clothes','physics','scene','tools']
   if(globalThis.jiggleMaps)tabs.unshift('components')
@@ -165,13 +196,34 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
   modeGroup.before(back)
   // The existing schema decides which sections are present and what each
   // model accepts. Keep native inputs and all delegated listeners in settings.
-  const modeNames={rest:['Rest','body'],walk:['Walk','walk'],run:['Run','activity'],takeoff:['Jump','jump'],groove:['Groove','paths']}
+  const modeNames={rest:['Rest','body'],walk:['Walk','walk'],run:['Run','activity'],takeoff:['Jump','jump'],groove:['Groove','paths'],gyro:['Gyro','gyro']}
   const actionBar=el('div','motionList')
   for(const [id,[name,symbol]] of Object.entries(modeNames)){
-    const b=button('move-'+id,name,()=>setControl($('mode'),id),symbol)
+    const b=button('move-'+id,name,id==='gyro'?()=>{
+      if(locked())return
+      panels.gyro.enable()
+      if(p.mode!=='gyro')setControl($('mode'),'gyro')
+    }:()=>setControl($('mode'),id),symbol)
     b.dataset.motion=id
     actionBar.append(b)
   }
+  const quickGyro=el('div','quickGyro')
+  quickGyro.id='quickGyro'
+  quickGyro.hidden=true
+  const quickGyroStatus=el('p','gyroStatus')
+  const quickGyroRow=el('div','row')
+  const quickGyroToggle=button('quickEnableGyro','Enable Sensors',()=>{if(!locked())panels.gyro.toggle()},null,'Enable Sensors')
+  quickGyroToggle.className='box gyroPrimary'
+  const quickGyroCenter=button('quickRecenter','Recenter',()=>{panels.gyro.recenter();notice('Gyroscope recentered')},null,'Recenter')
+  quickGyroCenter.className='box'
+  quickGyroRow.append(quickGyroToggle,quickGyroCenter)
+  quickGyro.append(quickGyroStatus,quickGyroRow)
+  panels.gyro.subscribe(state=>{
+    quickGyroStatus.textContent=state.message
+    quickGyroToggle.disabled=state.pending
+    quickGyroToggle.textContent=state.listening?'Disable Sensors':state.pending?'Requesting…':'Enable Sensors'
+    quickGyroCenter.disabled=!state.canRecenter
+  })
   const more=button('allMotion','More motions',()=>show('motion'),null,'More ›')
   const wardrobe=button('chooseWardrobe','Choose outfit',()=>show('clothes'))
   const adjust=button('morePhysics','Physics tuning',()=>show('physics'),null,'')
@@ -179,7 +231,7 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
     const container=el('section','quickSection'),head=el('div','quickHeading')
     head.append(el('h3','',name),[more,wardrobe,adjust][i])
     container.append(head)
-    if(!i)container.append(actionBar)
+    if(!i)container.append(actionBar,quickGyro)
     const entries=keys.filter(id=>$(id)).map(id=>[id,shortcut(id,icon)])
     container.append(...entries.map(([,item])=>item.row))
     quick.append(container)
@@ -198,7 +250,7 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
   const physicsHeading=el('h3','fieldTitle','Chest Shape')
   physicsHeading.dataset.page='body'
   size.before(physicsHeading)
-  const tree=globalThis.jiggleMaps?componentTree(p,panels,{show,icon,slider:id=>shortcut(id,icon,'component')}):null
+  const tree=globalThis.jiggleMaps?componentTree(p,panels,{show,icon,notice,locked,slider:id=>shortcut(id,icon,'component')}):null
   if(tree)settings.prepend(tree.root)
   const home=()=>tree&&usesVam(p)?'components':'quick'
   const original=()=>usesVam(p)&&p.engine==='physx'
@@ -227,10 +279,12 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
     for(const [i,{container,entries}] of quickGroups.entries()){
       let any=false
       for(const [key,item] of entries){
-        const forced=body.classList.contains('supportPair')&&['support','peerSupport'].includes(key)
+        const forced=(body.classList.contains('supportPair')&&['support','peerSupport'].includes(key))||
+          (p.mode==='gyro'&&['tiltGain','shakeGain'].includes(key))
         item.row.hidden=(!pins.has(key)&&!forced)||!available(key)
         if(!item.row.hidden){item.update();any=true}
       }
+      if(!i)quickGyro.hidden=p.mode!=='gyro'
       container.hidden=!any&&(i===2||i===1&&wardrobe.hidden)
     }
     const anglesActive=usesVam(p)&&!p.TittyMagic?.enabled
@@ -269,12 +323,14 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
       if(shown&&item.tagName==='DETAILS'&&page!=='all'&&['Geometry','Character','Butt geometry','Clothing','Lower clothing','Motion','Studio lighting','Environment'].includes(item.dataset.section))item.open=true
     }
     for(const key of tabs)$('page-'+key).setAttribute('aria-pressed',String(key===page||page==='motion'&&key==='quick'))
+    if(compact.matches)$('page-'+(page==='motion'?'quick':page))?.scrollIntoView({inline:'nearest',block:'nearest'})
     all.setAttribute('aria-pressed',String(page==='all'))
     prefs.hidden=page!=='quick'
     resetPage.hidden=['all','tools','components'].includes(page)
     if(tree)tree.fold.hidden=page!=='components'
     settings.dataset.current=page
     settings.scrollTop=0
+    syncMobileChrome()
     updateQuick()
     if(focus)reveal(focus)
   }
@@ -283,12 +339,12 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
     const target={settings:'quick',clothes:'clothes',contact:'tools'}[b.dataset.panel]
     if(target)b.onclick=()=>{
       const page=target==='quick'?home():target
-      if(!aside.hidden&&current===page){panels.panel('');return}
+      if(!aside.hidden&&current===page){panels.panel('');syncMobileChrome();return}
       show(page)
       if(b.dataset.panel==='contact')reveal($('pressure'))
     }
   }
-  const resize=()=>{if(!compact.matches||innerHeight>580)show(current)}
+  const resize=()=>{if(!compact.matches||innerHeight>580)show(current);syncMobileChrome()}
   compact.addEventListener('change',resize)
   document.addEventListener('jiggle-support-demo',()=>{
     if($('compareView'))$('closeB').click()
@@ -358,7 +414,7 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
     for(const [label,keys] of common){
       options.append(el('h3','',label))
       for(const key of keys){
-        if(!$(key)||key==='peerSupport')continue
+        if(!$(key)||['peerSupport','tiltGain','shakeGain'].includes(key))continue
         const input=el('input')
         input.type='checkbox'
         input.value=key
@@ -433,6 +489,8 @@ export function installWorkbench(p,panels,{notice,icon,locked,play}){
   if(tree)foot.append(tree.fold)
   update()
   show(home())
-  if(compact.matches&&innerHeight<=580)panels.panel('')
+  if(compact.matches)panels.panel('')
+  syncMobileChrome()
+  new MutationObserver(syncMobileChrome).observe(aside,{attributes:true,attributeFilter:['hidden']})
 }
 

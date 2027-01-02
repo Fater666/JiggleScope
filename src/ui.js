@@ -7,7 +7,7 @@ import {sectionNames,parameterTips,helpText,nativeHelp} from './labels.js'
 import {characterPanel} from './characterPanel.js'
 import {menus as appearanceMenus,palettes,sceneLightDefaults} from './appearance.js'
 import {combined,figures,aofieStart,studyStart,galleryStart,jumpStudy,gravityStudy,softStudy,nodeModes,usesVam,jointModes,jointRanges,clothSolvers} from './settings.js'
-import {ChevronLeft,ChevronRight,Spline,MoveHorizontal,Pin,createElement,Bookmark,ChevronDown,CircleHelp,Box,Orbit,Move,Hand,HandGrab,Pointer,Scan,RotateCcw,Pause,Play,StepForward,Repeat2,PanelRight,SlidersHorizontal,Activity,Layers,Shirt,Dna,Earth,Cpu,ChartSpline,Maximize2,Minus,X,Trash2,Volleyball,Waypoints,Flame,Move3d,PersonStanding,Footprints,Plus,Square} from 'lucide'
+import {ChevronLeft,ChevronRight,Spline,MoveHorizontal,Pin,createElement,Bookmark,ChevronDown,CircleHelp,Box,Orbit,Move,Hand,HandGrab,Pointer,Scan,RotateCcw,Pause,Play,StepForward,Repeat2,PanelRight,SlidersHorizontal,Activity,Layers,Shirt,Dna,Earth,Cpu,ChartSpline,Maximize2,Minus,X,Trash2,Volleyball,Waypoints,Flame,Move3d,PersonStanding,Footprints,Plus,Square,Vibrate} from 'lucide'
 import {regions,bottoms,finishes,ranges,modes,torsoModes,isTorsoMode,localStart,sections,initial,presets,presetLabels} from './settings.js'
 import {torsoClips} from './torsoClips.js'
 import {hipForm,hipParameters} from './hips.js'
@@ -24,7 +24,7 @@ import {skinPanel,physxStart} from './hsPanel.js'
 import {milkPanel} from './milkPanel.js'
 import {vamPanel} from './vamPanel.js'
 import {Search,ArrowBigUp,Undo2,Redo2} from 'lucide'
-const icons={prev:ChevronLeft,next:ChevronRight,paths:Spline,slide:MoveHorizontal,pin:Pin,bookmark:Bookmark,down:ChevronDown,help:CircleHelp,box:Box,orbit:Orbit,move:Move,hand:Hand,grab:HandGrab,press:Pointer,focus:Scan,reset:RotateCcw,pause:Pause,play:Play,step:StepForward,replay:Repeat2,panel:PanelRight,settings:SlidersHorizontal,activity:Activity,layers:Layers,shirt:Shirt,dna:Dna,earth:Earth,cpu:Cpu,chart:ChartSpline,expand:Maximize2,minus:Minus,close:X,trash:Trash2,sphere:Volleyball,mesh:Waypoints,heat:Flame,vectors:Move3d,body:PersonStanding,walk:Footprints,plus:Plus,stop:Square}
+const icons={prev:ChevronLeft,next:ChevronRight,paths:Spline,slide:MoveHorizontal,pin:Pin,bookmark:Bookmark,down:ChevronDown,help:CircleHelp,box:Box,orbit:Orbit,move:Move,hand:Hand,grab:HandGrab,press:Pointer,focus:Scan,reset:RotateCcw,pause:Pause,play:Play,step:StepForward,replay:Repeat2,panel:PanelRight,settings:SlidersHorizontal,activity:Activity,layers:Layers,shirt:Shirt,dna:Dna,earth:Earth,cpu:Cpu,chart:ChartSpline,expand:Maximize2,minus:Minus,close:X,trash:Trash2,sphere:Volleyball,mesh:Waypoints,heat:Flame,vectors:Move3d,body:PersonStanding,walk:Footprints,plus:Plus,stop:Square,gyro:Vibrate}
 export const $=id=>document.getElementById(id)
 const menus={...appearanceMenus,clothSolver:clothSolvers}
 const clothStatus={loading:'NeDO · Loading',fallback:'NeDO · Classic fallback',interaction:'NeDO · Classic (interactive)'}
@@ -59,7 +59,7 @@ export function notice(text){
  $('tip').textContent=text;$('tip').hidden=false
  toast=setTimeout(()=>$('tip').hidden=true,3200)
 }
-export function ui(p,change,apply,phone){
+export function ui(p,change,apply,phone,host={}){
  const settings=$('settings')
  const choices=items=>Object.entries(items).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')
  $('region').innerHTML=choices(regions)
@@ -209,7 +209,61 @@ export function ui(p,change,apply,phone){
  modeRow.insertAdjacentHTML('afterend',`<div id="gyroPanel" hidden>
    <p role="status"></p><div class="row"><button class="box" id="enableGyro">Enable Sensors</button><button class="box" id="recenter" disabled>Recenter</button></div>
    ${field('tiltGain')}${field('shakeGain')}</div>`)
- const phoneMode=bindPhone(phone,$('gyroPanel'))
+ let previousMode=p.mode==='gyro'?'rest':p.mode
+ const phoneMode=bindPhone(phone,$('gyroPanel'),{
+   onActivate(){
+     if(host.locked?.())return
+     if(p.mode!=='gyro'){
+       previousMode=p.mode
+       setControl($('mode'),'gyro')
+     }
+     host.play?.()
+   },
+   onConnected(){
+     notice('Gyroscope active — tilt or shake your phone')
+   },
+   onError(text){
+     notice(text)
+   }
+ })
+ function exitGyro(){
+   if(host.locked?.())return
+   phoneMode.disable()
+   if(p.mode==='gyro')setControl($('mode'),previousMode&&previousMode!=='gyro'?previousMode:'rest')
+   notice('Gyroscope off')
+ }
+ function syncGyroHud(state=phoneMode.getState()){
+   const gyro=p.mode==='gyro'
+   const quickBtn=$('gyroQuick'),hud=$('gyroHud')
+   const isOn=gyro&&(state.listening||state.pending)
+   if(quickBtn){
+     quickBtn.setAttribute('aria-pressed',String(isOn))
+     quickBtn.classList.toggle('selected',isOn)
+     quickBtn.dataset.status=isOn?state.status:''
+   }
+   if(hud){
+     hud.hidden=!gyro||peer
+     hud.dataset.status=state.status
+     $('gyroHudText').textContent=state.active?'Gyro · '+state.detail:
+       state.pending?'Allow motion sensors…':
+       state.listening?'Waiting for sensor…':
+       state.status==='error'?'Gyro unavailable':'Gyroscope ready'
+     const enableBtn=$('gyroHudEnable')
+     enableBtn.hidden=state.listening||state.pending
+     enableBtn.textContent=state.status==='error'?'Retry':'Enable'
+     $('gyroHudCenter').hidden=!state.canRecenter
+   }
+ }
+ phoneMode.subscribe(syncGyroHud)
+ if($('gyroQuick'))$('gyroQuick').onclick=()=>{
+   if(host.locked?.())return
+   const state=phoneMode.getState()
+   if(p.mode==='gyro'&&(state.listening||state.pending))exitGyro()
+   else phoneMode.enable()
+ }
+ if($('gyroHudEnable'))$('gyroHudEnable').onclick=()=>{if(!host.locked?.())phoneMode.enable()}
+ if($('gyroHudCenter'))$('gyroHudCenter').onclick=()=>{phoneMode.recenter();notice('Gyroscope recentered')}
+ if($('gyroHudClose'))$('gyroHudClose').onclick=exitGyro
  const resets=[]
  const controlDefault=key=>key==='finish'&&globalThis.jiggleMaps&&usesVam(p)?'samSkin':parameterDefault(p,key)
  function addReset(key,name){
@@ -476,7 +530,9 @@ export function ui(p,change,apply,phone){
    $('freq').closest('.setting,.paramChoice').hidden=belt
    if(belt)$('freq').closest('.more').open=true
    const gyro=p.mode==='gyro'
+   if(!gyro)previousMode=p.mode
    phoneMode(gyro)
+   syncGyroHud()
    for(const key of ['speed','amplitude'])$(key).closest('.setting,.paramChoice').hidden=gyro||belt||testing
    $('freq').closest('.more').hidden=gyro||!!clip||testing
    for(const {key,input,button,label} of resets){
@@ -581,6 +637,7 @@ export function ui(p,change,apply,phone){
  }
  $('help').onclick=()=>{
    const blocks=[p.BreastControl&&usesVam(p)?nativeHelp:helpText]
+   blocks.push('<p><strong>Phone Gyroscope</strong> — Tap <strong>Gyro</strong> in the top bar (or select <strong>Gyroscope</strong> under Motion) on a phone over HTTPS to tilt and shake the model in real time. Use <strong>Recenter</strong> anytime to match your holding posture, or set <strong>Tilt sensitivity</strong> to 0% for pure shake bounce.</p>')
    if(p.TittyMagic?.enabled&&usesVam(p))blocks.unshift('<p><strong>TittyMagic</strong> — Joint softness controls overall swing, soft softness governs local surface deformation, and quickness offset tunes rebound cadence; recalibrates automatically when shape or softness changes.</p>')
    if(globalThis.jigglePhysX)blocks.push('<p><strong>Dual Physics &amp; Neural Cloth</strong> — Switch live between Volume-Preserving and browser PhysX 5.12 or open synchronized A/B comparison; WebGPU devices also support NeDO neural cloth simulation.</p>')
    if(globalThis.jiggleMaps)blocks.push('<p><strong>Community CC Skin &amp; Assets</strong> — Includes PetaZwega Sam skin &amp; decals (CC BY), 12 SCAMP breast vein patterns (CC BY), 17 Korisaki pasties (CC BY), and SupaRioAmateur Geoshell oil sheen (CC BY-NC-SA), configurable under Parts → Skin / Clothing.</p>')
@@ -736,7 +793,7 @@ export function ui(p,change,apply,phone){
    }
    sync()
  }
- return {sync,panel,selectFigure,mirror,toggleCloth,apply(values){apply(values);sync()},onSync(callback){listeners.add(callback)}}
+ return {sync,panel,selectFigure,mirror,toggleCloth,gyro:phoneMode,apply(values){apply(values);sync()},onSync(callback){listeners.add(callback)}}
 }
 let axis=1
 document.querySelectorAll('[data-axis]').forEach(button=>button.onclick=()=>{

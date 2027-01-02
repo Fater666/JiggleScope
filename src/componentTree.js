@@ -14,7 +14,7 @@ function node(parent,tag,cls,text=''){
 
 // A person owns the values. The tree is a second view of the live controls,
 // including validation, comparison, undo and the current solver's limits.
-export function componentTree(p,panels,{show,icon,slider}){
+export function componentTree(p,panels,{show,icon,notice,locked,slider}){
   const root=node(null,'section','personTree')
   root.id='componentTree'
   root.dataset.page='components'
@@ -161,6 +161,28 @@ export function componentTree(p,panels,{show,icon,slider}){
   const motion=branch(root,'motion','Motion',{symbol:'walk',value:()=>name('mode'),on:moving,
     set:on=>panels.mirror({mode:on?memory.get(motionKey())??'walk':'rest'})})
   field(motion,'mode','Motion type')
+  const treeGyro=node(motion,'div','treeGyro')
+  treeGyro.id='componentGyro'
+  treeGyro.hidden=true
+  const treeGyroStatus=node(treeGyro,'p','gyroStatus')
+  const treeGyroRow=node(treeGyro,'div','row')
+  const treeGyroToggle=node(treeGyroRow,'button','box gyroPrimary','Enable Sensors')
+  treeGyroToggle.type='button'
+  treeGyroToggle.id='componentEnableGyro'
+  treeGyroToggle.onclick=()=>{if(!locked?.())panels.gyro.toggle()}
+  const treeGyroCenter=node(treeGyroRow,'button','box','Recenter')
+  treeGyroCenter.type='button'
+  treeGyroCenter.id='componentRecenter'
+  treeGyroCenter.onclick=()=>{panels.gyro.recenter();notice?.('Gyroscope recentered')}
+  panels.gyro.subscribe(state=>{
+    treeGyroStatus.textContent=state.message
+    treeGyroToggle.disabled=state.pending
+    treeGyroToggle.textContent=state.listening?'Disable Sensors':state.pending?'Requesting…':'Enable Sensors'
+    treeGyroCenter.disabled=!state.canRecenter
+  })
+  updates.push(()=>{treeGyro.hidden=p.mode!=='gyro'})
+  range(motion,'tiltGain',()=>p.mode==='gyro')
+  range(motion,'shakeGain',()=>p.mode==='gyro')
   const timed=()=>!['rest','manual','gyro','gravityPose','sit','treadmill'].includes(p.mode)
   range(motion,'speed',timed)
   range(motion,'amplitude',()=>timed()||p.mode==='sit')

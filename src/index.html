@@ -44,6 +44,7 @@
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg>
     <span>Install</span>
   </button>
+  <button class="box" id="gyroQuick" aria-pressed="false" title="Phone gyroscope &amp; shake sensing"><i data-i="gyro"></i><span>Gyro</span></button>
   <button class="box" id="wardrobe" title="Wardrobe"><i data-i="shirt"></i>Outfit</button>
   <button class="box" id="presets"><i data-i="bookmark"></i>Presets<i data-i="down"></i></button>
   <a class="box xLink" id="xAccount" href="https://x.com/ChengBroth67598" target="_blank" rel="noopener noreferrer" title="Author on X (@ChengBroth67598)" aria-label="Author X account @ChengBroth67598"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg><span>@ChengBroth67598</span></a>
@@ -64,6 +65,13 @@
         <button id="paths" title="Motion paths (last second)" data-i="paths"></button>
         <button id="vectors" title="Force vectors" data-i="vectors"></button>
       </div>
+    </div>
+    <div id="gyroHud" class="glass row" hidden>
+      <span class="gyroDot" aria-hidden="true"></span>
+      <span id="gyroHudText">Gyroscope</span>
+      <button id="gyroHudEnable" class="box" type="button" hidden>Enable</button>
+      <button id="gyroHudCenter" class="box" type="button" hidden title="Recenter holding angle">Recenter</button>
+      <button id="gyroHudClose" type="button" data-i="close" title="Exit gyroscope mode" aria-label="Exit gyroscope mode"></button>
     </div>
     <div class="glass" id="touchActions" hidden>
       <button id="lock" aria-pressed="false" title="Pin contact"><i data-i="pin"></i></button>

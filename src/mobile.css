@@ -1,4 +1,4 @@
-#dock{display:none}
+#dock,#sheetHandle,#displayToggle{display:none}
 #install{color:var(--mint);border-color:#55e5c74d;background:#55e5c712;gap:6px}
 #install:hover{background:#55e5c725}
 #installStatus{font-size:12px;color:var(--muted);margin:0 0 12px}
@@ -33,100 +33,106 @@
 #touchActions button{width:42px;height:42px}
 #touchActions .selected{background:var(--mint);color:#132b29}
 @media(min-width:901px) and (pointer:fine){#touchActions{display:none}}
-@media(max-width:860px){.xLink{width:36px;padding:0;justify-content:center}.xLink span{display:none}}
-@media(max-width:1020px){#wardrobe{font-size:0;gap:0}}
+@media(max-width:960px){.xLink{width:36px;padding:0;justify-content:center}.xLink span{display:none}}
+@media(max-width:480px){#gyroQuick{width:36px;padding:0;gap:0;justify-content:center}#gyroQuick span{display:none}}
+@media(max-width:1120px){#wardrobe{font-size:0;gap:0}}
 @media(max-width:900px),(max-height:540px){
- :root{--edge:10px;--head:52px;--dock:60px;--pad:env(safe-area-inset-bottom,0px)}
+ :root{--edge:10px;--head:46px;--dock:54px;--pad:env(safe-area-inset-bottom,0px)}
  body{padding:env(safe-area-inset-top) env(safe-area-inset-right) var(--pad) env(safe-area-inset-left);height:100vh;height:100dvh;display:flex;flex-direction:column;overscroll-behavior:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
- header{height:var(--head);flex-shrink:0;padding:0 10px 0 14px;gap:7px}
- .logo{font-size:20px;gap:6px}.logo svg{width:27px}
- .tagline,#wardrobe,#showPanel,#axes,#expand{display:none!important}
- #presets{padding:0 10px;font-size:12px;gap:6px}#presets svg:last-child{display:none}
- #live{font-size:10px;margin-right:4px;gap:5px}
+ header{height:var(--head);flex-shrink:0;padding:0 10px;gap:6px;background:#10151de8;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+ .logo{font-size:15.5px;gap:6px;letter-spacing:-0.4px;flex-shrink:0}.logo svg{width:24px;height:24px}
+ .tagline,#wardrobe,#showPanel,#axes,#expand,.xLink,#live{display:none!important}
+ #region{height:30px;padding:0 8px;font-size:12px;max-width:110px;min-width:0;border-radius:999px;background:#19232f;border-color:#67e7ca36}
+ #install{height:30px;padding:0 9px;font-size:11.5px;border-radius:999px;gap:5px}
+ #install svg{width:15px;height:15px}
+ #gyroQuick,#presets,#help{width:32px;height:32px;border-radius:10px;padding:0}
+ #presets{font-size:0;gap:0}#presets svg:last-child{display:none}
  main{height:auto;flex:1;min-height:0;flex-direction:column}
  #stage{min-height:0;container-type:size}
- #dock{display:flex;height:var(--dock);flex-shrink:0;border-top:1px solid var(--border);background:#101720;padding:4px 6px;gap:4px}
- #dock button{flex:1;flex-direction:column;height:100%;gap:4px;font-size:11px}
- #dock button svg{width:20px;height:20px}
- #top{right:var(--edge);justify-content:space-between;gap:4px}
- #top .glass{padding:2px;gap:1px}
- #top label{padding:0 8px!important;gap:3px!important;min-width:0}
- #camera{min-width:0;max-width:136px;text-overflow:ellipsis}
- #display button{width:36px;height:36px}
- #tools{top:48%;transform:translateY(-50%);gap:2px;padding:3px}
- #tools button{width:39px;height:40px}
- #tools hr{margin:1px auto}
- #touchActions{top:44%;right:var(--edge)}
- #player{bottom:8px;gap:3px;padding:5px 8px;border-radius:16px;max-width:98%}
- #player button{width:39px;height:40px;flex-shrink:0}
- #player em{display:none}
- #timer{font-size:12px;white-space:nowrap;padding:0 2px}
- #rate{height:38px;width:61px}
- #scale{bottom:66px;right:8px;padding:5px;font-size:10px}
- #removalMeter{bottom:62px;font-size:12px;padding:8px 12px 10px}
- #tip{z-index:3;bottom:68px;max-width:94%;width:max-content;white-space:normal;text-align:center}
- aside.glass,#chart,#chart.large,#chart:not(.large),#chart:not(.mini){position:relative;inset:auto;flex-shrink:0;width:100%;height:clamp(198px,36dvh,385px);margin:0;border-radius:16px 16px 0 0;border-bottom:none}
- #chart{display:flex;flex-direction:column;justify-content:center}
- #chart #plot{height:calc(100% - 104px);min-height:36px}
- #chart button{width:36px;height:36px}
+ #dock{display:flex;height:var(--dock);flex-shrink:0;border-top:1px solid #ffffff14;background:#0e141cf5;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding:5px 8px;gap:6px}
+ #dock button{flex:1;flex-direction:column;height:100%;gap:3px;font-size:11px;font-weight:650;border-radius:12px;color:#8f9eae}
+ #dock button.selected{background:#67e7ca1c;color:var(--mint)}
+ #dock button svg{width:19px;height:19px}
+ #top{top:10px;left:10px;right:10px;justify-content:space-between;align-items:center;gap:6px;pointer-events:none}
+ #top>*{pointer-events:auto}
+ #top .glass{padding:2px;gap:2px}
+ #top label{height:32px;padding:0 10px!important;gap:5px!important;min-width:0;border-radius:999px;background:#141c27b8;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #ffffff1c}
+ #top label svg:first-child{display:none}
+ #camera{min-width:0;max-width:120px;font-size:12px;text-overflow:ellipsis}
+ #displayToggle{display:flex;width:32px;height:32px;border-radius:999px;background:#141c27b8;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #ffffff1c;color:#c9d6e4;margin-left:auto;flex-shrink:0}
+ #displayToggle svg{width:16px;height:16px}
+ #displayToggle.selected{color:var(--mint);border-color:#67e7ca55;background:#162c2ee0}
+ #display{display:none;border-radius:999px;background:#141c27de;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #ffffff1c}
+ #top.displayOpen #display{display:flex}
+ #display button{width:30px;height:28px;border-radius:999px}
+ #tools{top:auto;bottom:10px;left:50%;right:auto;transform:translateX(-50%);display:flex;flex-direction:row;align-items:center;gap:2px;padding:4px 6px;border-radius:16px;max-width:calc(100% - 16px);overflow-x:auto;scrollbar-width:none;background:#131b26cc;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid #ffffff1c;box-shadow:0 8px 24px #0006}
+ #tools::-webkit-scrollbar{display:none}
+ #tools button{width:36px;height:36px;flex:none;border-radius:11px}
+ #tools button.selected{background:#67e7ca29;color:var(--mint);box-shadow:inset 0 0 0 1px #67e7ca52}
+ #tools hr{width:1px;height:18px;margin:0 3px;flex:none;border:none;border-left:1px solid #ffffff1f}
+ #touchActions{top:48px;right:10px;left:auto;transform:none;flex-direction:row;gap:2px;padding:3px;border-radius:999px;background:#141c27cc;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+ #touchActions button{width:34px;height:34px;border-radius:999px}
+ #player{bottom:60px;left:50%;transform:translateX(-50%);gap:4px;padding:3px 6px;border-radius:999px;max-width:92%;background:#131b26c4;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #ffffff1c}
+ #player button{width:32px;height:32px;border-radius:999px;flex-shrink:0}
+ #player #play{width:34px;height:34px}
+ #player :is(#step,#timer,#record,#replay,em,[data-reset-for=rate]){display:none}
+ #rate{height:28px;width:48px;padding:0 18px 0 8px;border-radius:999px;font-size:11.5px}
+ body.compact[data-panel]:not([data-panel=""]) #tools{display:none!important}
+ body.compact[data-panel]:not([data-panel=""]) #player{bottom:10px;right:10px;left:auto;transform:none;padding:3px;gap:0}
+ body.compact[data-panel]:not([data-panel=""]) #player :is(#reset,label){display:none}
+ body.compact[data-panel]:not([data-panel=""]) :is(#tip,#removalMeter){bottom:12px}
+ #scale{bottom:106px;right:10px;padding:6px 8px;font-size:10px;border-radius:10px}
+ #removalMeter{bottom:106px;font-size:12px;padding:7px 14px 10px;border-radius:12px}
+ #tip{z-index:3;bottom:106px;max-width:90%;width:max-content;white-space:normal;text-align:center;padding:6px 12px;border-radius:999px;font-size:11.5px;background:#101720dd;backdrop-filter:blur(10px)}
+ #gyroHud{top:48px;left:50%;transform:translateX(-50%);padding:3px 6px 3px 10px;gap:6px;font-size:11px;white-space:nowrap;border-radius:999px}
+ #sheetHandle{display:flex;align-items:center;justify-content:center;width:100%;height:20px;flex:none;border-radius:18px 18px 0 0;background:transparent;padding:0}
+ #sheetHandle i{display:block;width:38px;height:4px;border-radius:99px;background:#ffffff30;transition:background .15s,width .15s}
+ #sheetHandle:active i,body.sheetExpanded #sheetHandle i{background:var(--mint);width:48px}
+ aside.glass,#chart,#chart.large,#chart:not(.large),#chart:not(.mini){position:relative;inset:auto;flex-shrink:0;width:100%;height:clamp(224px,34dvh,296px);margin:0;border-radius:18px 18px 0 0;border-bottom:none;box-shadow:0 -10px 30px #0006;transition:height .18s ease}
+ body.sheetExpanded aside.glass{height:clamp(340px,56dvh,490px)}
+ #chart,#chart.large,#chart:not(.large),#chart:not(.mini){display:flex;flex-direction:column;justify-content:center;height:clamp(184px,28dvh,238px);padding:10px 14px 8px}
+ #chart #plot{height:calc(100% - 92px);min-height:36px}
+ #chart button{width:34px;height:34px}
  .plotAxis{margin-top:4px}
- #settings{overflow-y:auto;overscroll-behavior:contain;padding:0 18px 14px}
- .panelHead{min-height:44px;font-size:15px;padding:0 10px 0 17px}
- .panelHead button{width:42px;height:42px}
- .mode{height:44px}
- .setting+.setting{margin-top:12px}
- .setting input[type=range]{height:28px;margin:2px 0 0;touch-action:pan-y}
- input[type=range]::-webkit-slider-thumb{width:19px;height:19px;margin-top:-7.5px}
- input[type=range]::-moz-range-thumb{width:19px;height:19px}
- #palette{justify-content:flex-start;gap:clamp(6px,2.7vw,15px)}
- #palette button,#tint{width:clamp(22px,7vw,32px);height:clamp(22px,7vw,32px)}
+ #settings{overflow-y:auto;overscroll-behavior:contain;padding:4px 14px 12px}
+ .panelHead{min-height:38px;font-size:14px;padding:0 10px 0 14px}
+ .panelHead button{width:34px;height:34px}
+ .mode{height:40px}
+ .setting+.setting{margin-top:10px}
+ .setting input[type=range]{height:26px;margin:2px 0 0;touch-action:pan-y}
+ input[type=range]::-webkit-slider-thumb{width:18px;height:18px;margin-top:-7px}
+ input[type=range]::-moz-range-thumb{width:18px;height:18px}
+ #palette{justify-content:flex-start;gap:clamp(6px,2.7vw,14px)}
+ #palette button,#tint{width:clamp(24px,7vw,30px);height:clamp(24px,7vw,30px)}
  body[data-panel="clothes"] #settings>:not([data-group="clothes"]),body[data-panel="contact"] #settings>:not([data-group="contact"]){display:none}
- body:is([data-panel="contact"],[data-panel="clothes"]) #settings>details>summary{height:38px;pointer-events:none}
+ body:is([data-panel="contact"],[data-panel="clothes"]) #settings>details>summary{height:36px;pointer-events:none}
  body:is([data-panel="contact"],[data-panel="clothes"]) #settings>details>summary svg:last-child{display:none}
  body[data-panel="settings"] #settings>[data-group]{display:none}
  form input{font-size:16px}
  summary::-webkit-details-marker{display:none}
- @container (max-width:365px){
-   #top label svg:first-child,#timer{display:none}
-   #display button{width:32px}
-   #camera{font-size:12px}
- }
- @container (max-height:522px){
-   #tools{gap:0;top:49%}
-   #tools hr{display:none}
-   #tools button{width:36px;height:36px}
-   #touchActions{top:38%}
- }
- @container (max-height:446px){
-   #tools{grid-template-columns:repeat(2,34px);top:48%}
-   #tools button{width:34px;height:38px}
-   #player{bottom:3px}
-   #top{top:4px}
-   #tip{bottom:52px;padding:5px 8px}
- }
- @container (max-height:317px){
-   #tools{grid-template-columns:repeat(3,32px)}
-   #tools button{height:31px}
-   #tools{top:50%}
- }
+}
+@media(max-width:365px){
+ #install{width:32px;padding:0}#install span{display:none}
+ .logo{font-size:14px}
+}
+@media(max-width:330px){
+ .logo{font-size:0;gap:0}
 }
 @media(max-height:725px) and (max-width:900px) and (orientation:portrait){
- :root{--head:46px;--dock:53px}
- aside.glass,#chart:not(.large){height:33dvh}
-}
-@media(max-width:379px){
- #live{display:none}
+ :root{--head:44px;--dock:50px}
+ aside.glass{height:33dvh}
 }
 @media(orientation:landscape) and (max-width:900px),(max-height:540px) and (orientation:landscape){
- :root{--head:43px;--dock:72px}
+ :root{--head:42px;--dock:66px}
  body{padding-right:calc(var(--dock) + env(safe-area-inset-right))}
  main{flex-direction:row}
- #dock{position:absolute;top:env(safe-area-inset-top);bottom:var(--pad);right:env(safe-area-inset-right);height:auto;width:var(--dock);flex-direction:column;border-left:1px solid var(--border);padding:4px 2px}
+ #dock{position:absolute;top:env(safe-area-inset-top);bottom:var(--pad);right:env(safe-area-inset-right);height:auto;width:var(--dock);flex-direction:column;border-top:0;border-left:1px solid #ffffff14;padding:4px 3px}
  #dock button{font-size:10px;min-height:0;padding:0;min-width:0}
- aside.glass,#chart,#chart.large,#chart:not(.large),#chart:not(.mini){width:clamp(226px,35vw,310px);height:100%;border-radius:14px 0 0 0}
- #settings{padding:0 12px 14px}
+ #sheetHandle{display:none}
+ aside.glass,#chart,#chart.large,#chart:not(.large),#chart:not(.mini),body.sheetExpanded aside.glass{width:clamp(240px,38vw,324px);height:100%;border-radius:16px 0 0 0}
+ #settings{padding:4px 12px 12px}
  #palette{gap:5px;justify-content:space-between}
- #palette button,#tint{width:clamp(18px,3vw,27px);height:clamp(18px,3vw,27px)}
+ #palette button,#tint{width:clamp(18px,3vw,26px);height:clamp(18px,3vw,26px)}
 }
 @media(orientation:landscape) and (max-width:665px){
  :root{--dock:64px}
@@ -136,27 +142,24 @@
 }
 #offlineNotice{position:fixed;top:calc(env(safe-area-inset-top) + 76px);left:50%;transform:translateX(-50%);z-index:100;background:#13232b;color:var(--mint);border:1px solid #55e5c74d;border-radius:12px;padding:9px 15px;font-size:12px;text-align:center;pointer-events:none}
 #region,#trace{background:#1b242e;color:#64ead0;border:1px solid #344453;border-radius:9px;padding:8px 10px;font-weight:700;cursor:pointer}
+@media(max-width:900px),(max-height:540px){
+ #region{height:30px;padding:0 8px;line-height:28px;font-size:12px;max-width:110px;min-width:0;border-radius:999px;background:#19232f;border-color:#67e7ca36}
+}
 #trace{width:100%;padding:4px 7px;margin-top:7px;font-size:11px}
 #chart.mini #trace{display:none}
 body:is([data-region=both],[data-region=full]) #span{font-size:10px;white-space:normal;text-align:right}
 #settings [hidden]{display:none!important}
 @media(max-width:620px){
- #region{max-width:31vw;font-size:11px;padding:7px 3px}
- header #live{display:none}
- header #presets{font-size:0;gap:0;padding:4px}
- header #presets svg:last-child{display:none}
- #chart:has(#trace:not([hidden])) #plot{height:calc(100% - 143px)}
+ #chart:has(#trace:not([hidden])) #plot{height:calc(100% - 130px)}
 }
-@media(max-width:395px){header .logo{font-size:0;gap:0}header{padding:0 6px;gap:4px}#region{max-width:39vw}}
 #hipMassInfo{color:var(--muted);font-size:12px;margin-top:12px}
 #region,#chart #trace{appearance:auto;cursor:pointer}
 #chart #trace{margin:6px 0 0;padding:4px 6px}
 #region:focus-visible,#trace:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
 #settings #bottom,#settings #finish{padding-left:0}
 body:is([data-region=both],[data-region=full]) .plotAxis output{max-width:120px}
-@media(max-width:450px){#display button{width:32px}#camera{max-width:111px}#top label svg:first-child{display:none}}
-@media(max-width:360px){#display button{width:28px}#camera{max-width:91px}}
-@media(min-width:396px) and (max-width:480px){header .logo{font-size:17px}#install span{display:none}#install{width:34px;padding:0}}
+@media(max-width:450px){#camera{max-width:112px}}
+@media(max-width:360px){#camera{max-width:94px}}
 
 body:not([data-region=full]) #poseStudio{display:none}
 [data-studio] p{font-size:12px;line-height:1.5;color:var(--muted);margin:10px 0}
@@ -174,7 +177,7 @@ body:not([data-region=full]) #poseStudio{display:none}
 .comparing #top{right:auto}
 .comparing #closeB{right:calc(50% + 10px);color:var(--mint)}
 .comparing #player{left:25%}
-.comparing :is(#tools,#axes,#display,#chart,#touchActions),.peer :is(.logo,#live,#install,#wardrobe,#tools,#axes,#display,#chart,#touchActions,#help,#dock,#showPanel){display:none!important}
+.comparing :is(#tools,#axes,#display,#chart,#touchActions,#gyroHud),.peer :is(.logo,#live,#install,#gyroQuick,#gyroHud,#wardrobe,#tools,#axes,#display,#chart,#touchActions,#help,#dock,#showPanel){display:none!important}
 .peer header{position:absolute;inset:0 0 auto;z-index:2;background:transparent;border:0;height:46px;padding:0 8px;gap:5px}
 .peer #region{width:auto;max-width:42%;min-width:52px}
 .peer #presets{padding:0 7px;font-size:12px}

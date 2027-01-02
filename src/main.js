@@ -150,10 +150,10 @@ function tick(dt,contacts){
  // treating a fast slider drag as a throw or a sudden torso acceleration.
  if(p.mode==='gravityPose')torsoFrame.reset()
  const inertia=torsoFrame.sample(root.matrix,dt,p)
- if(!linked&&p.mode==='gyro')phone.applyAcceleration(inertia,p.shakeGain)
+ if(!linked&&p.mode==='gyro')phone.applyAcceleration(inertia,p.shakeGain,scene.cameraRotation,torsoFrame.inverse)
  if(state.lower.length){
    hipInertia=hipFrame.sample(hipMatrix.multiplyMatrices(root.matrix,scene.pelvis.matrix),dt,p)
-   if(!linked&&p.mode==='gyro')phone.applyAcceleration(hipInertia,p.shakeGain)
+   if(!linked&&p.mode==='gyro')phone.applyAcceleration(hipInertia,p.shakeGain,scene.cameraRotation,hipFrame.inverse)
  }
  drive=inertia.drive
  clothInertia=inertia
@@ -237,6 +237,7 @@ function stopRecord(){
 function lockSettings(value){
  $('region').disabled=value
  $('figure').disabled=value
+ if($('gyroQuick'))$('gyroQuick').disabled=value
  for(const section of $('settings').children)if(section.id!=='output')section.inert=value
 }
 function exitReplay(){
@@ -453,7 +454,7 @@ const panels=ui(p,change,values=>{
  people?.remember(p)
  Object.assign(p,{fit:0,peeled:0},prepare(values))
  rebuild()
-},phone)
+},phone,{play:()=>pause(false),locked:()=>recording||state.replay})
 if(people)panels.onSync(()=>people.sync(p))
 for(const id of ['onePush','twoPush'])$(id).onclick=()=>{
  if(linked||state.replay)return

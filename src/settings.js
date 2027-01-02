@@ -29,7 +29,7 @@ export const entryMax={
   softness:softnessLimit,jointSoftness:softnessLimit,skinSoftness:softnessLimit,
   excursion:1000,rotationDamping:5000,depthDamping:5000,gravityPull:10000,
   rotationSpring:10000,depthSpring:10000,surfaceSpring:10000,surfaceDamping:10000,
-  surfaceTravel:1000,surfaceMass:5000
+  surfaceTravel:1000,surfaceMass:5000,tiltGain:300,shakeGain:500
 }
 export const finishes={ice:'Ice Blue',jade:'Jade Green',clay:'Terracotta',graphite:'Graphite'}
 export const bottoms={none:'None',briefs:'Briefs',thong:'Thong',shorts:'Shorts',leggings:'Leggings',jeans:'Jeans',skirt:'Skirt',rubber:'Latex Shorts',sport:'Running Shorts',harness:'Hip Harness'}

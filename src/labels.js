@@ -35,6 +35,8 @@ export const parameterTips={
   pressure:'Controls the force of the press tool. Higher values indent deeper.',
   grip:'Controls how tightly tissue follows the pointer during grabs.',
   speed:'Changing motion cadence alters inertia. Use the playback speed menu at the bottom for slow motion.',
+  tiltGain:'How strongly tilting your phone rotates the body and shifts gravity. Set to 0% to keep the torso upright while shaking.',
+  shakeGain:'How strongly shaking your phone drives soft-tissue and cloth bounce.',
   hz:'Physics solver substeps computed per second.',
   grid:'Higher resolution adds more physics nodes at increased compute cost.'
 }

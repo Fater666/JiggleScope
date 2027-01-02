@@ -392,7 +392,8 @@ export function stepPerson(bodies,dt,p,acc,contacts,rotation){
     for(const b of bodies)configureJoint(s,b,p)
     rig.control=p.BreastControl
   }
-  s.scene.setGravity(rotation?.rigMatrix?s.vec(-p.ax,-p.gravity-p.ay,-p.az):
+  const extra=rotation?.extraGravity
+  s.scene.setGravity(rotation?.rigMatrix?s.vec(-p.ax+(extra?.[0]??0),-p.gravity-p.ay+(extra?.[1]??0),-p.az+(extra?.[2]??0)):
     s.vec(acc[0]*.01,acc[1]*.01,acc[2]*.01))
   rig.chest.setKinematicTarget(s.pose(rig.root,rig.turn))
   normals(rig)
